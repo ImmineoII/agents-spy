@@ -43,6 +43,7 @@ Session state comes from hooks that write one word to `data/state/<session>`, co
 | `toolbox.js` | The Skills panel |
 | `demo.js` | The Demo project. It answers `/api` requests in the page, so nothing reaches the server |
 | `egypt.js`, `whip.js` | Egypt: artwork, chains, whip and motion |
+| `sound.js`, `tick.js` | The sound when a session needs you; a clock that also runs on time in a background tab |
 | `logo.svg` | The logo, also the tab icon and in README.md |
 | `banter.js` | Small talk in every illustrated theme: phrases and speech bubbles |
 | `orchestra.js` | Orchestra: artwork, staves and motion |

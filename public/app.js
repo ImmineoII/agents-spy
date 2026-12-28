@@ -12,6 +12,7 @@ import { copyButton } from '/markdown.js';
 import { drawWhips } from '/whip.js';
 import { createToolbox } from '/toolbox.js';
 import { createBanter } from '/banter.js';
+import { SOUND_NAMES, chooseSound, chosenSound, playSound, ringFor } from '/sound.js';
 
 const $ = (s) => document.querySelector(s);
 const STATE = { starting: 'Starting', working: 'Working', needs: 'Needs you', idle: 'Your turn', failed: 'Failed' };
@@ -100,6 +101,8 @@ const ICONS = { // 24x24, filled, even-odd so inner shapes are holes
   })(),
   pencil: 'M3 21l1.2-5L15 5.2 18.8 9 8 19.8Z M16.3 3.9l1.5-1.5a1.4 1.4 0 0 1 2 0l1.8 1.8a1.4 1.4 0 0 1 0 2l-1.5 1.5Z',
   edit: 'M4 4h9v2H6v12h12v-7h2v9H4Z M9.300 14.700l.9-3.700 8.500-8.500 2.800 2.800-8.500 8.500Z', // a pencil writing on a page
+  bell: 'M12 2a1.500 1.500 0 0 1 1.500 1.500v.700A6 6 0 0 1 18 10v5l2 2.500V19H4v-1.500L6 15v-5a6 6 0 0 1 4.500-5.800v-.700A1.500 1.500 0 0 1 12 2Z M9.500 20.300h5a2.500 2.500 0 0 1-5 0Z',
+  play: 'M7 4.500L19.500 12 7 19.500Z',
   trash: 'M9 3h6l1 2h4v2H4V5h4Z M5.5 8.5h13L17.6 21H6.4Z M9 11v7.5h1.6V11Z M13.4 11v7.5H15V11Z',
   user: 'M16.5 7.5a4.5 4.5 0 1 0-9 0 4.5 4.5 0 1 0 9 0Z M3.5 21c0-4.6 3.6-7.5 8.5-7.5s8.5 2.900 8.5 7.500Z',
   // The same person in a suit: open collar with a tie.
@@ -378,6 +381,27 @@ themeMenu.addEventListener('beforetoggle', (e) => {
   themeMenu.replaceChildren(...Object.entries(THEMES).map(([name, label]) => h('button', { 'aria-current': name === root.dataset.theme && 'true',
     onclick: () => { themeMenu.hidePopover(); setTheme(name); $('#bar .themepick').focus(); } }, label)));
 });
+const soundMenu = h('div', { id: 'sounds', class: 'dropdown', popover: 'auto' });
+const listen = async (name) => { if (!await playSound(name)) toast('The browser does not allow sound on this page'); };
+function drawSounds() {
+  soundMenu.replaceChildren(h('p', { class: 'dim small' }, 'When a session needs you or fails'),
+    ...Object.entries(SOUND_NAMES).map(([name, label]) => h('div', { class: 'item' },
+      h('button', { 'data-sound': name, 'aria-current': name === chosenSound() && 'true', onclick: () => {
+        chooseSound(name); listen(name); drawSounds();
+        soundMenu.querySelector(`[data-sound=${name}]`).focus();
+        $('#bar .soundpick').replaceWith(soundButton());
+      } }, label),
+      name !== 'off' && h('button', { class: 'listen', title: 'Play', 'aria-label': `Play ${label}`, onclick: () => listen(name) }, icon('play')))));
+}
+soundMenu.addEventListener('beforetoggle', (e) => {
+  if (e.newState !== 'open') return;
+  const at = $('#bar .soundpick').getBoundingClientRect();
+  soundMenu.style.top = `${at.bottom + 6}px`;
+  soundMenu.style.left = `${Math.max(12, Math.min(at.left, innerWidth - 232))}px`;
+  drawSounds();
+});
+const soundButton = () => h('button', { class: `soundpick ${chosenSound() === 'off' ? 'off' : ''}`, popovertarget: 'sounds', title: `Sound: ${SOUND_NAMES[chosenSound()]}`,
+  'aria-label': `Sound when a session needs you, now ${SOUND_NAMES[chosenSound()]}` }, icon('bell'));
 function renderBar(current) {
   const pick = (pid) => { menu.hidePopover(); restore(pid); go(pid); render(); };
   const item = (p) => {
@@ -401,11 +425,12 @@ function renderBar(current) {
       gauges,
       usageMeter('5h', '5-hour', data.usage?.five_hour, 5),
       usageMeter('Week', 'weekly', data.usage?.seven_day, 7 * 24),
+      soundButton(),
       h('button', { class: 'themepick', popovertarget: 'themes', title: 'Theme', 'aria-label': `Theme, now ${THEMES[root.dataset.theme]}` },
         h('span', { class: 'label' }, THEMES[root.dataset.theme]), h('span', { class: 'chevron', 'aria-hidden': 'true' }))),
     art() ? art().ornament() : '');
 }
-$('#bar').after(menu, themeMenu);
+$('#bar').after(menu, themeMenu, soundMenu);
 
 // ---------- project strip: every project at a glance, and what Claude wants from you in it ----------
 const wants = (s) => s.activity || (s.waitingFor ? `waiting for ${s.waitingFor}` : 'waiting for your answer');
@@ -489,6 +514,52 @@ function gitLine(p) {
   return [p.git.branch, p.git.changes ? plural(p.git.changes, 'uncommitted file') : 'clean'].join(', ');
 }
 
+/** Lets a project's card be dragged to another place. A press that hardly moves is still a click. */
+function dragCard(e, card) {
+  if (e.button || e.pointerType === 'touch') return; // a finger scrolls
+  const cards = card.parentElement;
+  const slot = card.getBoundingClientRect();
+  const grab = { x: (e.clientX - slot.left) / slot.width, y: (e.clientY - slot.top) / slot.height }; // a card's height depends on its row
+  const listening = new AbortController();
+  const on = (type, fn) => addEventListener(type, fn, { signal: listening.signal, capture: true });
+  let moving = false;
+  let over = null;
+  const end = () => { listening.abort(); card.classList.remove('dragging'); card.style.translate = ''; };
+  const cancel = () => { end(); if (moving) render(); };
+  on('pointermove', (m) => {
+    if (!card.isConnected) return end();
+    if (!moving && Math.hypot(m.clientX - e.clientX, m.clientY - e.clientY) < 6) return;
+    moving = true;
+    card.classList.add('dragging'); // lets the pointer reach the card below
+    const target = document.elementFromPoint(m.clientX, m.clientY)?.closest('.card');
+    if (target !== over) { // once per card, or two of different heights would keep changing places
+      over = target;
+      if (target?.parentElement === cards) {
+        const later = card.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING;
+        if (later && target.dataset.project) target.after(card); else target.before(card); // the demo stays last
+      }
+    }
+    card.style.translate = '';
+    const at = card.getBoundingClientRect();
+    card.style.translate = `${m.clientX - grab.x * at.width - at.left}px ${m.clientY - grab.y * at.height - at.top}px`;
+  });
+  on('pointerup', () => {
+    end();
+    if (!moving || !card.isConnected) return;
+    const swallow = (c) => { c.stopPropagation(); c.preventDefault(); }; // dropping is not a click
+    addEventListener('click', swallow, { capture: true, once: true });
+    setTimeout(() => removeEventListener('click', swallow, true));
+    const ids = [...cards.children].map((c) => c.dataset.project).filter(Boolean);
+    if (ids.join() !== data.projects.filter((p) => !p.demo).map((p) => p.id).join()) saveOrder(ids);
+  });
+  on('pointercancel', cancel);
+  on('blur', (b) => { if (b.target === window) cancel(); });
+  on('keydown', (k) => { if (k.key === 'Escape') cancel(); });
+}
+const saveOrder = act(async (ids) => {
+  try { await api('PUT', '/projects/order', { ids }); } catch (e) { render(); throw e; } // back to where it was
+});
+
 function renderOverview() {
   $('#head').replaceChildren(h('h1', { class: 'unseen' }, 'Overview'));
   const none = data.projects.every((p) => p.demo);
@@ -496,7 +567,7 @@ function renderOverview() {
   const waiting = data.sessions.filter((s) => !s.demo && (s.state === 'needs' || s.state === 'failed'));
   const card = (p) => {
     const sessions = data.sessions.filter((s) => s.projectId === p.id);
-    return h('article', { class: 'card' },
+    return h('article', { class: 'card', 'data-project': !p.demo && p.id, onpointerdown: !p.demo && ((e) => dragCard(e, e.currentTarget)) },
       art()?.mini(p.stones || 0),
       h('h3', { class: 'clip' }, h('button', { onclick: () => go(p.id) }, p.name), p.demo && demoTag()),
       h('div', { class: 'dim clip' }, gitLine(p)),
@@ -972,6 +1043,7 @@ async function refresh(force) {
   const liveJson = JSON.stringify([minute, next.sessions]);
   data = next;
   loaded = true;
+  ringFor(data.sessions);
   if (force || (json !== last && !busy())) {
     last = json;
     lastLive = liveJson;
@@ -985,8 +1057,13 @@ async function refresh(force) {
   if (session && !agent) { drawTokens(session); chat.show(session); }
 }
 addEventListener('hashchange', render);
+let timer;
+let ticker = new Worker('/tick.js'); // keeps time in a background tab too
+const later = () => { clearTimeout(timer); timer = setTimeout(poll, 1500); };
+ticker.onmessage = () => poll();
+ticker.onerror = () => { ticker = null; later(); };
 async function poll() {
   await refresh().catch(() => {});
-  setTimeout(poll, 1500);
+  if (ticker) ticker.postMessage(1500); else later();
 }
 poll();

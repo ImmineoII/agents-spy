@@ -480,6 +480,12 @@ const routes = [
     save();
     return project;
   }],
+  ['PUT', '/api/projects/order', async (_, b) => {
+    if (!Array.isArray(b.ids) || b.ids.some((id) => typeof id !== 'string')) throw new HttpError(400, 'Expected a list of project ids');
+    const place = (p) => { const i = b.ids.indexOf(p.id); return i < 0 ? b.ids.length : i; }; // one the page did not know yet goes last
+    db.projects.sort((p, q) => place(p) - place(q));
+    save();
+  }],
   ['PATCH', '/api/projects/:pid', async ({ pid }, b) => {
     const p = find(db.projects, pid, 'Project');
     if ('name' in b) p.name = required(b.name, 'Name').slice(0, 100);
@@ -560,6 +566,8 @@ const STATIC = {
   '/fonts/marcellus.woff2': [path.join(ROOT, 'node_modules/@fontsource/marcellus/files/marcellus-latin-400-normal.woff2'), 'font/woff2'],
   '/fonts/figtree.woff2': [path.join(ROOT, 'node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2'), 'font/woff2'],
   '/toolbox.js': [path.join(ROOT, 'public/toolbox.js'), 'text/javascript'],
+  '/sound.js': [path.join(ROOT, 'public/sound.js'), 'text/javascript'],
+  '/tick.js': [path.join(ROOT, 'public/tick.js'), 'text/javascript'],
   '/banter.js': [path.join(ROOT, 'public/banter.js'), 'text/javascript'],
   '/whip.js': [path.join(ROOT, 'public/whip.js'), 'text/javascript'],
   '/git.js': [path.join(ROOT, 'public/git.js'), 'text/javascript'],
