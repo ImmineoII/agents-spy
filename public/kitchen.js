@@ -1,7 +1,7 @@
 // Artwork for the Hell's Kitchen look: dinner service, seen from the pass. The session is the head chef, its agents are
 // the line cooks, and the tokens a project uses plate dishes. New class names start with k-, as all stylesheets are loaded.
 import { LAYOUTS, el, gradient, placeOf, standing, turn, widthOf } from '/egypt.js';
-import { EYE, HEAD, course, f1, group, lengthOf, part, pick, pointAt, still } from '/orchestra.js';
+import { EYE, HEAD, carryBubbles, course, f1, group, lengthOf, part, pick, pointAt, still } from '/orchestra.js';
 
 const UNIT = 42; // ingredients for one dish
 const circle = (cls, cx, cy, r) => el('circle', { class: cls, cx, cy, r });
@@ -248,64 +248,171 @@ function scene(total, fresh) {
     part('k-front', 'M0 231H1600V260H0Z'), part('k-gleam', 'M0 232H1600'));
 }
 
+// ---------- the rush: the chef darts from cook to cook to look at the food, and the cooks hurry ----------
+const between = ([a, b]) => a + Math.random() * (b - a);
+const ease = (t) => t * t * (3 - 2 * t);
+const DASH = [90, 135]; // px a second on average: brisk, but the text can still be followed
+const LOOK = [500, 1500]; // ms he stays with a cook
+const chefs = new Map(); // session -> { at, from, to, start, end, rest, sid: the cook he goes to }, so a redraw finds him where he was
+function inspect(chef, now, passed) {
+  const { sid, node, cooks, low, high } = chef;
+  let c = chefs.get(sid);
+  if (!c) chefs.set(sid, c = { at: [0, 0], from: [0, 0], to: [0, 0], start: 0, end: 0, rest: now + 600, sid: null });
+  if (still() || !chef.row) { chefs.delete(sid); return [0, 0]; }
+  if (node.matches(':hover, :has(:focus-visible)')) { // waits, so that it can be clicked, and carries on from the same spot
+    c.start += passed; c.end += passed; c.rest += passed;
+    return c.at;
+  }
+  const go = (x, y, who) => {
+    const to = [x, Math.min(high, Math.max(low, y))];
+    const far = Math.hypot(to[0] - c.at[0], to[1] - c.at[1]);
+    Object.assign(c, { from: c.at, to, sid: who, start: now, end: now + Math.max(420, (far / between(DASH)) * 1000) });
+    c.rest = c.end + between(LOOK);
+  };
+  const lost = c.sid && !cooks.some((k) => k.sid === c.sid); // that cook has finished
+  if (!cooks.length) { if (c.to[0] || c.to[1]) go(0, 0, null); } // back to his place
+  else if (now >= c.rest || lost) {
+    const others = cooks.filter((k) => k.sid !== c.sid);
+    const any = () => others[Math.floor(Math.random() * others.length)] ?? cooks[0];
+    const near = (k) => Math.abs(k.y - c.at[1]);
+    const [one, two] = [any(), any()];
+    const next = near(one) < near(two) ? one : two; // more often one close by
+    go(between([5, 13]), next.y + between([-9, 9]), next.sid);
+  }
+  const t = ease(Math.min(1, Math.max(0, (now - c.start) / (c.end - c.start || 1))));
+  c.at = [0, 1].map((i) => c.from[i] + (c.to[i] - c.from[i]) * t);
+  if (now <= c.end || now >= c.rest || !cooks.length) return c.at;
+  const calm = Math.min(1, (now - c.end) / 200, (c.rest - now) / 200);
+  return [c.at[0] + 2.4 * calm * Math.sin((now - c.end) / 95), c.at[1]]; // leaning in, impatiently
+}
+// A cook takes a few quick steps to another spot, works there for a moment, and hurries on. Follows from the clock.
+const chance = (seed, k) => { const x = Math.sin((seed + 1) * 12.9898 + (k % 9973) * 78.233) * 43758.5453; return x - Math.floor(x); };
+function hurry(now, sid) {
+  const seed = pick(sid, 1000, 11);
+  const beat = now / (850 + seed * 0.45) + seed / 1000;
+  const k = Math.floor(beat);
+  const t = Math.min(1, (beat - k) / 0.42);
+  const spot = (i) => [(chance(seed, i) - 0.5) * 11, (chance(seed + 0.37, i) - 0.5) * 7];
+  const [a, b] = [spot(k - 1), spot(k)];
+  return [a[0] + (b[0] - a[0]) * ease(t), a[1] + (b[1] - a[1]) * ease(t) - 1.3 * Math.sin(t * Math.PI * 2) ** 2]; // two small steps
+}
+const pace = new Map(); // cook -> how much of its movement it makes: none, some, or all of it while the chef is watching
+function move(now, passed) {
+  for (const s of stage) {
+    if (s.boss) s.at = inspect(s, now, passed);
+    else {
+      const goal = !s.moves || still() || s.node.querySelector(':scope > .box').matches(':hover, :focus-visible') ? 0 : chefs.get(s.lead.sid)?.sid === s.sid ? 1 : 0.7;
+      const was = pace.get(s.sid) ?? goal;
+      const part = was + Math.sign(goal - was) * Math.min(Math.abs(goal - was), passed / 500);
+      pace.set(s.sid, part);
+      const mine = part ? hurry(now, s.sid).map((v) => v * part) : [0, 0];
+      s.own = mine;
+      s.at = s.parent ? [mine[0] + s.parent.at[0], mine[1] + s.parent.at[1]] : mine; // agents of an agent move along with it
+    }
+    const [x, y] = s.boss ? s.at : s.own;
+    s.node.style.translate = x || y ? `${x.toFixed(2)}px ${y.toFixed(2)}px` : '';
+  }
+  carryBubbles(stage);
+}
+
 // ---------- the ticket rail from a chef to each cook, with orders sliding along it while the cook is at work ----------
 const SPEED = 34; // px a second
-let runs = []; // { pts, time, tickets: [{ node, shift }] }
+let stage = []; // who moves: { node, sid, at: [x, y] }, parents first
+let fans = []; // the rails from one box: { a, from, stacked, pin, runs: [{ b, to, paths, stop, time, tickets: [{ node, shift }] }] }
 let running = false;
+let before = 0;
 const ticket = () => group({ class: 'k-ticket' }, part('k-paper', 'M-6 -2H6V15L4 13.300L2 15L0 13.300L-2 15L-4 13.300L-6 15Z'), part('k-order', 'M-3.500 3H3.500M-3.500 6H1.500M-3.500 9H2.500'), part('k-clip', 'M-3 -2.500H3'));
 /** Draws the rails of every session on the board. Needs the board to be on the page, as it measures the boxes. */
 export function drawRails(live) {
   live.querySelectorAll('.k-rails').forEach((s) => s.remove());
-  runs = [];
+  stage = [];
+  fans = [];
   if (!live.isConnected || document.documentElement.dataset.theme !== 'kitchen') return;
-  for (const n of live.querySelectorAll('.box, .branch, .branch li')) { n.style.translate = ''; n.style.rotate = ''; } // another theme may have moved them
+  for (const n of live.querySelectorAll('.box, .branch, .branch li')) { n.style.translate = ''; n.style.rotate = ''; } // measured at rest
   for (const tree of live.querySelectorAll('.tree')) {
+    const session = tree.querySelector(':scope > .box.session');
     const o = tree.getBoundingClientRect();
+    const r = session.getBoundingClientRect();
     const link = parseFloat(getComputedStyle(tree).getPropertyValue('--link-y')) || 34;
+    const row = getComputedStyle(tree).flexDirection === 'row'; // where boxes are stacked (phones) nobody has room to move
+    // He stays beside his cooks, give or take a few px.
+    const chef = { node: session, sid: session.dataset.sid, boss: true, row, cooks: [], low: Math.min(0, o.top - r.top) - 4, high: Math.max(0, o.bottom - r.bottom) + 4, at: [0, 0] };
+    stage.push(chef);
+    const known = new Map([[session, chef]]);
     const svg = el('svg', { class: 'k-rails', width: Math.ceil(o.width), height: Math.ceil(o.height), 'aria-hidden': 'true' });
-    for (const list of tree.querySelectorAll('.branch')) { // every box that has agents of its own
+    for (const list of tree.querySelectorAll('.branch')) { // every box that has agents of its own, parents first
       const owner = list.parentElement.querySelector(':scope > .box');
       const boxes = [...list.querySelectorAll(':scope > li > .box.agent')];
-      if (owner && boxes.length) svg.append(...rails(o, owner, boxes, link));
+      if (!owner || !boxes.length) continue;
+      for (const box of boxes) {
+        const working = box.classList.contains('working');
+        const cook = { node: box.parentElement, sid: box.dataset.sid, lead: chef, moves: row && working, parent: owner === session ? null : known.get(owner), at: [0, 0] };
+        known.set(box, cook);
+        stage.push(cook);
+        if (owner === session && working) chef.cooks.push({ sid: cook.sid, y: box.getBoundingClientRect().top - r.top });
+      }
+      svg.append(...rails(o, owner, boxes, link, known));
     }
     if (svg.childElementCount) tree.append(svg);
   }
-  slide(Date.now());
-  if (runs.length && !running && !still()) { running = true; requestAnimationFrame(frame); }
+  before = Date.now();
+  slide(before, 0);
+  if (fans.length && !running && !still()) { running = true; requestAnimationFrame(frame); }
 }
-function rails(o, owner, boxes, link) {
+/** The course of every rail of a fan, with its ends where the boxes are now. */
+function courses({ a, from, stacked, runs }) {
+  const start = { x: a.x + from.at[0], y: a.y + from.at[1] };
+  const ends = runs.map(({ b, to }) => ({ x: b.x + to.at[0], y: b.y + to.at[1] }));
+  const reach = Math.max(1, ...ends.map((b) => Math.abs(b.y - start.y)));
+  return { start, ends, rows: ends.map((b) => course(start, b, 0.6 - 0.32 * (Math.abs(b.y - start.y) / reach), stacked)) };
+}
+function rails(o, owner, boxes, link, known) {
   const from = owner.getBoundingClientRect();
   const rects = boxes.map((b) => b.getBoundingClientRect());
   const stacked = rects[0].left < from.right;
   const lead = owner.classList.contains('session');
   const a = stacked ? { x: Math.max(from.left - o.left + 8, rects[0].left - o.left - 20), y: from.bottom - o.top + 4 }
     : { x: from.right - o.left + 5, y: from.top - o.top + (lead ? from.height / 2 : link) };
-  const ends = rects.map((r) => ({ x: r.left - o.left - 5, y: r.top - o.top + link }));
-  const reach = Math.max(1, ...ends.map((b) => Math.abs(b.y - a.y)));
-  const drawn = boxes.map((box, i) => {
-    const working = box.classList.contains('working');
-    const pts = course(a, ends[i], 0.6 - 0.32 * (Math.abs(ends[i].y - a.y) / reach), stacked);
-    const d = `M${pts.map(([x, y]) => `${f1(x)} ${f1(y)}`).join('L')}`;
-    const length = lengthOf(pts);
-    const count = working ? Math.max(1, Math.round(length / 58)) : 0;
-    const tickets = Array.from({ length: count }, (_, k) => ({ node: ticket(), shift: k / count }));
-    if (count) runs.push({ pts, time: (length / SPEED) * 1000, tickets });
-    return { rail: group({ class: `k-run${working ? ' working' : ''}` }, part('k-bar', d), part('k-shine', d), circle('k-stop', ends[i].x, ends[i].y, 3.500)), tickets };
+  const fan = { a, from: known.get(owner), stacked, pin: circle('k-stop', a.x, a.y, 4.500),
+    runs: boxes.map((box, i) => ({ b: { x: rects[i].left - o.left - 5, y: rects[i].top - o.top + link }, to: known.get(box), working: box.classList.contains('working') })) };
+  const { rows } = courses(fan); // nobody has moved yet, so the number of orders does not change with the chef
+  fan.runs.forEach((run, i) => {
+    const length = lengthOf(rows[i]);
+    const count = run.working ? Math.max(1, Math.round(length / 58)) : 0;
+    run.time = (length / SPEED) * 1000;
+    run.tickets = Array.from({ length: count }, (_, k) => ({ node: ticket(), shift: k / count }));
+    run.paths = [part('k-bar', 'M0 0'), part('k-shine', 'M0 0')];
+    run.stop = circle('k-stop', 0, 0, 3.500);
   });
-  return [...drawn.map((x) => x.rail), circle('k-stop', a.x, a.y, 4.500), ...drawn.flatMap((x) => x.tickets.map((t) => t.node))]; // orders hang in front of every rail
+  fans.push(fan);
+  return [...fan.runs.map((run) => group({ class: `k-run${run.working ? ' working' : ''}` }, ...run.paths, run.stop)), fan.pin,
+    ...fan.runs.flatMap((run) => run.tickets.map((t) => t.node))]; // orders hang in front of every rail
 }
-/** Where the orders are follows from the clock, so redrawing the board changes nothing. */
-function slide(now) {
-  for (const run of runs) for (const { node, shift } of run.tickets) {
-    const t = still() ? 0.15 + shift * 0.7 : (now / run.time + shift) % 1;
-    const [x, y] = pointAt(run.pts, t);
-    node.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${still() ? 0 : (6 * Math.sin(now / 420 + shift * 9)).toFixed(1)})`);
-    node.setAttribute('opacity', Math.min(1, t / 0.12, (1 - t) / 0.12).toFixed(2));
+/** Puts everybody, the rails and the orders where they belong at this moment. */
+function slide(now, passed) {
+  move(now, passed);
+  const put = (dot, { x, y }) => { dot.setAttribute('cx', f1(x)); dot.setAttribute('cy', f1(y)); };
+  for (const fan of fans) {
+    const { start, ends, rows } = courses(fan);
+    put(fan.pin, start);
+    fan.runs.forEach((run, i) => {
+      const d = `M${rows[i].map(([x, y]) => `${f1(x)} ${f1(y)}`).join('L')}`;
+      for (const path of run.paths) path.setAttribute('d', d);
+      put(run.stop, ends[i]);
+      for (const { node, shift } of run.tickets) {
+        const t = still() ? 0.15 + shift * 0.7 : (now / run.time + shift) % 1;
+        const [x, y] = pointAt(rows[i], t);
+        node.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${still() ? 0 : (6 * Math.sin(now / 420 + shift * 9)).toFixed(1)})`);
+        node.setAttribute('opacity', Math.min(1, t / 0.12, (1 - t) / 0.12).toFixed(2));
+      }
+    });
   }
 }
 function frame() {
-  if (!runs.length || !runs[0].tickets[0].node.isConnected || document.documentElement.dataset.theme !== 'kitchen') { running = false; return; }
-  slide(Date.now());
+  if (!fans.length || !stage[0].node.isConnected || document.documentElement.dataset.theme !== 'kitchen') { running = false; return; }
+  const now = Date.now();
+  slide(now, Math.min(1000, now - before));
+  before = now;
   requestAnimationFrame(frame);
 }
 

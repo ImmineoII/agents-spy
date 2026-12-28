@@ -401,6 +401,13 @@ function staves(o, owner, boxes, link, known) {
   edges.at(-1).pin = pin;
   return [...rows, pin];
 }
+/** Small talk (banter.js) stays with whoever says it. `actors` have a sid, and in `at` how far they are from their place at rest. */
+export function carryBubbles(actors) {
+  for (const b of document.getElementsByClassName('bubble')) {
+    const s = actors.find((x) => x.sid === b.dataset.sid);
+    if (s) b.style.translate = `${s.at[0].toFixed(2)}px ${s.at[1].toFixed(2)}px`;
+  }
+}
 /** Puts everything where it belongs at this moment. All of it follows from the clock, so redrawing the board changes nothing. */
 function draw(now, passed) {
   for (const s of stage) {
@@ -430,10 +437,7 @@ function draw(now, passed) {
     }
   }
   for (const w of wands) conduct(w, now, passed);
-  for (const b of document.querySelectorAll('.score ~ .bubble')) { // small talk (banter.js) stays with whoever says it
-    const s = stage.find((x) => x.sid === b.dataset.sid);
-    if (s) b.style.translate = `${s.at[0].toFixed(2)}px ${s.at[1].toFixed(2)}px`;
-  }
+  carryBubbles(stage);
 }
 function frame() {
   if (!edges.length || !stage[0].node.isConnected || document.documentElement.dataset.theme !== 'orchestra') { playing = false; return; }

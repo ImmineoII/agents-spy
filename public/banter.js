@@ -293,7 +293,7 @@ export function createBanter(live) {
       if (!tree) continue;
       const el = document.createElement('div');
       el.className = `bubble ${b.who}`;
-      el.dataset.sid = b.sid; // whip.js and orchestra.js move it along with its box
+      el.dataset.sid = b.sid; // whip.js and carryBubbles() move it along with its box
       el.setAttribute('aria-hidden', 'true'); // decoration only
       el.textContent = b.text;
       el.style.animationDuration = `${SHOWN}ms`;
