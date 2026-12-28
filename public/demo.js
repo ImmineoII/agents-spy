@@ -124,9 +124,15 @@ function history(all) {
 const project = { id: DEMO, name: 'Demo', path: 'Made up, no folder', demo: true, createdAt: T0, missing: false, git: { branch: 'main', changes: 2, lastCommit: { at: LOG[0].at, subject: LOG[0].subject } }, notes: [
   { id: 'demo-n1', text: 'This project is made up. Click anything: nothing here is real, and it costs no tokens.' }, { id: 'demo-n2', text: 'Before the release:\n- test the card form on a phone\n- ask Grace about refunds' }] };
 const fail = (m) => { throw new Error(m); };
+const TOOLBOX = { seen: true,
+  skills: [{ name: 'review', about: 'Review the latest changes', from: 'project' }, { name: 'release-notes', about: 'Write the notes for a release from its commits', from: 'user' }, { name: 'design:critique', about: 'Look at a page the way a designer would', from: 'plugin' }, { name: 'init', about: 'Write a CLAUDE.md for this folder', from: 'builtin' }],
+  mcp: [{ name: 'shop-database', about: 'Runs on this computer', from: 'project', note: 'Not approved yet' }, { name: 'browser', about: 'Runs on this computer', from: 'user', tools: 24 }, { name: 'tickets', about: 'Remote, at mcp.example.com', from: 'user', note: 'Needs sign-in' }, { name: 'maps', about: 'Remote, at maps.example.com', from: 'user', off: true }],
+  plugins: [{ name: 'design', about: 'Skills for looking at pages', from: 'project' }, { name: 'old-linter', about: 'Checks code style', from: 'user', off: true }],
+  agents: [{ name: 'test-writer', about: 'Writes tests for the files that changed', from: 'project' }, { name: 'Explore', about: 'Searches the code without changing it', from: 'builtin' }] };
 const NOT_HERE = 'The demo has no real session behind it, so this does nothing here';
 const routes = [
   ['GET', /^\/projects\/demo\/skills$/, () => [{ name: 'review', about: 'Review the latest changes', kind: 'skill' }, { name: 'compact', about: 'Shorten the conversation so far', kind: 'command' }]],
+  ['GET', /^\/projects\/demo\/toolbox$/, () => TOOLBOX],
   ['GET', /^\/projects\/demo\/git$/, (_, q) => ({ head: LOG[0].hash, branch: 'main', changes: 2, more: false, commits: history(q.get('all') !== '0') })],
   ['GET', /^\/projects\/demo\/git\/commit$/, (_, q) => ({ message: `${LOG.find((c) => c.hash === q.get('hash'))?.subject ?? ''}\n\nA made-up commit, for the demo.`, files: FILES })],
   ['GET', /^\/projects\/demo\/git\/changes$/, (_, q) => ({ text: q.get('file') === FILES[0].path ? `@@ -3,3 +3,3 @@\n${DIFF}` : '@@ -0,0 +1,3 @@\n+export function Checkout() {\n+  return <Summary cart={useCart()} />;\n+}' })],

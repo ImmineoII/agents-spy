@@ -1,4 +1,6 @@
-# Maestro
+<img src="public/logo.svg" width="88" alt="">
+
+# Agents Spy
 
 A local web page that shows what Claude Code is doing in all your projects, and lets you start, watch and answer
 sessions from the browser. Each session and each agent it starts is a box on the project's board.
@@ -11,7 +13,7 @@ sessions from the browser. Each session and each agent it starts is a box on the
 Needs Linux or WSL with Node 20+, `tmux` and the `claude` CLI, already logged in. `git` is used for the Git panel.
 Developed and tested on WSL only; macOS is untested.
 
-Then press **Add project** and choose a folder, or open **Demo** at the bottom of the projects menu to look around first.
+Then press **Add project** and type or **Browse** to a folder, or open **Demo** at the bottom of the projects menu to look around first.
 The demo is made up: it uses no tokens and touches no files.
 
 ## What it does
@@ -24,6 +26,8 @@ The demo is made up: it uses no tokens and touches no files.
 - **Terminal.** A shell in the project's folder, in the same panel. There is one per project, and it keeps running when you
   close the panel. Type `exit` or press **End terminal** to stop it.
 - **Git.** The repository's branches, tags, commits and uncommitted changes as a graph. It only reads, never changes anything.
+- **Skills.** The skills, MCP servers, plugins and agents Claude can use in the project, and which are off or need you to sign in.
+  It only reads: servers are not started, and their keys and commands are not shown.
 - **Notes.** Boxes you can write, edit and copy on the board.
 - **Project strip.** All your projects at a glance, with what needs an answer from you.
 - **Header.** Load of the CPU, GPU (NVIDIA only) and memory, and how much of Claude's 5-hour and weekly limits is used.
@@ -37,26 +41,27 @@ Choose one at the top right.
 | Egypt (first choice in a new browser) | Overseer and slaves, with chains and a whip | Pyramids |
 | Orchestra | Conductor and musicians, linked by staves with travelling notes | Concert halls |
 | Hell's Kitchen | Head chef and line cooks, linked by ticket rails with travelling orders | Dishes |
+| Santa's Workshop | Santa and his elves, linked by strings of lights that run towards whoever is at work | Toys |
 | Default | Plain boxes and lines | Nothing |
 
 In every theme but Default, the boss and the working agents make small talk in speech bubbles.
 
-Every 50,000 tokens used in a project add one stone, note or ingredient, and 42 finish a building or dish. The banner shows one for
+Every 50,000 tokens used in a project add one stone, note, ingredient or part, and 42 finish a building, dish or toy. The banner shows one for
 every 10 finished, and at least four.
 
 ## Good to know
 
-- **Sessions and terminals keep running** when you close the browser or restart Maestro, because they live in a private tmux server.
+- **Sessions and terminals keep running** when you close the browser or restart Agents Spy, because they live in a private tmux server.
   Reach them without the browser with `tmux -L planner attach`; stop them all with `tmux -L planner kill-server`.
-- **Your Claude settings are not changed.** Maestro passes its own hooks and status line when it starts a session.
+- **Your Claude settings are not changed.** Agents Spy passes its own hooks and status line when it starts a session.
 - **Security.** The server listens on 127.0.0.1 only and rejects requests from other sites. It has no login and can run
   commands as you, so never expose it through a tunnel or proxy.
 - **Backup.** Projects and notes are in `data/planner.json`.
-- **Usage limits** cover your whole account, but only update when Claude replies in a session started from Maestro.
+- **Usage limits** cover your whole account, but only update when Claude replies in a session started from Agents Spy.
 - **Token counts** are input, cache writes and output. What was reread from the cache is in the tooltip. A session's count
   covers its current conversation, so `/clear` starts again.
 - **Long chats** show the latest 300 entries; searching loads up to 5,000.
-- **After a Claude Code update** some things may break, because Maestro reads Claude's transcripts and its terminal screens,
+- **After a Claude Code update** some things may break, because Agents Spy reads Claude's transcripts and its terminal screens,
   which are not a public interface. The terminal view keeps working.
 - On WSL, CPU and memory are those of the Linux side.
 
@@ -68,6 +73,6 @@ every 10 finished, and at least four.
 | `PLANNER_DATA` | `data/` | Folder for projects, notes and totals |
 | `PLANNER_SOCKET` | `planner` | Name of the tmux server |
 
-Maestro used to be called Planner. The folder, the data file, the tmux server and these variables still have that name.
+Agents Spy used to be called Planner, and then Maestro. The folder, the data file, the tmux server and these variables still use the name Planner.
 
 To work on the code, read [CLAUDE.md](CLAUDE.md).

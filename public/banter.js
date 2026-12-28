@@ -247,6 +247,69 @@ const SERVED = [
   'KITCHEN CLOSED! EVERYBODY OUT!', 'I AM OUT OF THE FRYING PAN!', 'NO MORE POTATOES! EVER!', 'HOT PLATE! COLD DRINK! GOODBYE!', 'BON APPETIT, I AM OFF!', 'THE LAMB IS OUT! THE LAMB IS OUT!',
 ];
 
+// ---------- Santa's Workshop: Santa and the elves ----------
+const SANTA = [
+  'Ho ho ho! Which means: hurry, hurry, hurry!', 'I have checked the list twice. You are on it once.', 'Lovely work! Now three hundred million more.',
+  'Who gift-wrapped the cat?', 'Less jingle, more bells!', 'That train goes "choo". Why does this one go "moo"?',
+  'The deadline does not move. It is literally on the calendar.', 'A doll with three arms? Call it a feature. No, do not!', 'One night, every chimney. And you want a coffee break?',
+  'I see you when you are sleeping. On the job.', 'The sleigh leaves with or without the wheels!', 'Batteries not included? Include the batteries!',
+  'Glitter is not a structural material!', 'Somebody wished for a pony. Do we have tape?', 'Merry! Be merrier! Faster and merrier!',
+  'Test it like a five-year-old would. With a hammer.', 'Fewer cookies, more commits!', 'This teddy looks worried. What did you tell it?',
+  'I have eaten forty thousand cookies for this company!', 'Who labelled the chimney "legacy entry point"?', 'Smile! You are made of peppermint and deadlines!',
+  'The robot is asking for a salary. Reset it.', 'Tidy ribbons, tidy minds!', 'If it squeaks, ship it. If it screams, look again.',
+  'Rudolph has a red light. Your build should not!', 'Good news! The children have changed the requirements!', 'It is the thought that counts. And I count four hundred missing.',
+  'Naughty or nice? That depends on the tests.', 'No peeking! Oh, you are the one wrapping it.', 'A drum kit? For a flat? Double-wrap that one.',
+  'The North Pole has one season, and it is crunch time!', 'I asked for a rocking horse. This one is on jazz.', 'Beards tucked in near the machines! Yes, I know, only me.',
+  'Measure the chimney, then the box. In that order!', 'Splendid! I could cry. It would freeze, but I could.', 'Who put the snow globe in the microwave?',
+];
+const ELF = [
+  'I am not short, I am compact.', 'Working! Working! Jingle! Working!', 'My other job is on a shelf.',
+  'There is glitter in my context window.', 'I asked for a window seat. It is minus forty.', 'This bear has seen my search history.',
+  'He knows if I have been bad. He has logs.', 'Some assembly required. All of it, in fact.', 'I have a master\'s degree in bows.',
+  'It worked on my workbench.', 'The hat is mandatory. The bell is not. I just like it.', 'I speak fluent squeaky toy.',
+  'I taped my sleeve to the present again.', 'Can it wait until January? Everything is quiet in January.', 'The reindeer get carrots. I get feedback.',
+  'I put the "elf" in "self-employed". Then he hired me.', 'Lunch was a candy cane. So was breakfast.', 'I tested the trampoline. Twice. Look at the ceiling.',
+  'My union is three elves in one coat.', 'Is this a left wheel or a sad donut?', 'The duck squeaks in B flat. I checked.',
+  'I only came in to get warm.', 'Wrapped it. Now, where did I put my hammer?', 'This jigsaw has one piece too many. I ate it to be safe.',
+  'The instructions are in Swedish and so is my despair.', 'Yes, Santa! Right away, Santa! Which one, Santa?', 'I have wrapped so much I sleep in a bow.',
+  'The doll blinked first. I win.', 'These ears are not for show. I heard that.', 'Paid in gingerbread. The housing market is delicious.',
+  'One more bow and I will be all thumbs.', 'He sees you when you are typing.', 'I named the robot Kevin. Kevin is my friend.',
+  'Do not shake that box. Do NOT shake that box.', 'My tights have a merge conflict.', 'I dream in tinsel.',
+];
+const ELF_YELL = [
+  'MY FINGERS ARE ALL SELLOTAPE!', 'WHO NEEDS FOUR HUNDRED YO-YOS?!', 'He works ONE NIGHT A YEAR!',
+  'IF I HEAR THAT SONG AGAIN I WILL MELT THE SNOWMAN!', 'There is GLITTER in my SOUP!', 'THE COOKIES WERE FOR EVERYONE, NICHOLAS!',
+  'I have not seen the SUN since OCTOBER! It is the NORTH POLE!', 'MAKE THE REINDEER DO IT! THEY HAVE FOUR LEGS EACH!', 'BUY THEM SOCKS! ALL OF THEM! SOCKS!',
+  'My ears are COLD at BOTH ENDS!', 'He puts HIS name on MY train!', 'NO MORE BOWS! USE STRING!',
+  'The robot got a DAY OFF! I built the ROBOT!', 'WHO WISHES FOR A LIVE HIPPO?!', 'I STEPPED ON A BUILDING BLOCK! AGAIN! BAREFOOT!',
+  'I want to speak to MRS CLAUS!', 'EVERY DAY IS CHRISTMAS! THAT IS THE PROBLEM!', 'This chair is a TOADSTOOL! With NO BACK!',
+  'HO HO NO!', 'The jack-in-the-box scared me SEVEN TIMES TODAY!', 'LET THEM HAVE GIFT CARDS!',
+  'I am FOUR HUNDRED YEARS OLD and still a JUNIOR!', 'His belly has its OWN CHAIR!', 'STRIKE! SOMEBODY HOLD MY BELL!',
+  'THE LIST IS NOT EVEN SORTED!', 'I SMELL LIKE A PINE TREE\'S BATHROOM!', 'TELL THE CHILDREN I SAID MAYBE!',
+  'My hat has shrunk or my HEAD is ANGRY!',
+];
+const SANTA_BACK = [
+  'Ho ho... no.', 'That goes on the list. You know which one.', 'Lovely lungs! You are on carols.',
+  'I heard that. So did Mrs Claus.', 'One night a year, yes. Have you seen the route?', 'The cookies were evidence. I destroyed the evidence.',
+  'Coal has excellent insulating properties. Would you like some?', 'Breathe in. Smell the pine. Pick up the hammer.', 'The hippo is in the backlog.',
+  'Same, honestly. Now pass the ribbon.', 'Shout quietly, the teddies are asleep.', 'Fine. Five minutes. By the fire. Not in it.',
+  'Say that again without the bell on.', 'It is a winter coat! There is a lot of coat in it!', 'You said that last year. And in 1743.',
+  'The reindeer have a better lawyer.', 'Noted. In glitter. It will never come off.', 'Wonderful spirit! Wrong month!',
+  'My door is always open. It is frozen that way.', 'Careful. I know what you asked for when you were six.', 'I would sort the list, but I have mittens.',
+  'Have a cookie. A small one. That one is mine.', 'Then who will hug the bears before shipping?', 'I will tell the children you said "yes".',
+];
+const WRAPPED = [
+  'Wrapped, tagged, and only slightly sticky.', 'Done! It even has the right number of wheels.', 'That one is going to make somebody very loud.', 'Finished! Santa gave me the good nod.',
+  'Signed, sealed, and shoved down a chimney.', 'Perfect bow. Nobody pull it.', 'One toy ready. I hugged it for quality.', 'Finally! Cocoa, a blanket, and nobody jingling.',
+  'Hat off. Oh, that is where my sandwich was.', 'I am off to sleep until Easter.', 'Boots by the fire, feet in the snow.', 'Tools down, marshmallows up.',
+  'So long, and thanks for all the fudge.', 'Goodbye, Kevin. Be a good robot.', 'Farewell! Do not feed the snowman after midnight.', 'See you next Christmas. So, tomorrow.',
+  'I leave on a sleigh. Fine, on foot.', 'If it rattles, that was on purpose.', 'There were two screws left over. Merry Christmas!', 'I hid a second present inside. It is my lunch box.',
+  'The manual is in there somewhere. Good luck.', 'No returns. I will be on a beach.', 'Rate your elf: five candy canes, please.', 'My batteries are empty. They were never included.',
+  'Tell the gingerbread men they were... delicious.', 'I fade away now... like the last chocolate in the calendar...', 'Remember me as I was: about this tall.', 'My work is done. Put a bow on me.',
+  'SCHOOL IS OUT AND SO AM I!', 'JINGLE BELLS, I AM GONE!', 'NO MORE TAPE! I AM FREE!', 'LAST ONE IN THE SNOW IS A CARROT NOSE!',
+  'IT IS A WRAP! LITERALLY!', 'SLEIGH IT LOUD: I AM DONE!',
+];
+
 const between = ([a, b]) => a + Math.random() * (b - a);
 // Goes through all the lines in random order before any comes back.
 function deck(lines) {
@@ -264,6 +327,7 @@ const SCRIPTS = {
     next: nextCrack, punish: (live, boss, agent) => { punish(boss, agent); drawWhips(live); } },
   orchestra: { order: deck(CONDUCTOR), answer: deck(PLAYER), yell: deck(PLAYER_YELL), comeback: deck(CONDUCTOR_BACK), goodbye: deck(CURTAIN) },
   kitchen: { order: deck(CHEF), answer: deck(COOK), yell: deck(COOK_YELL), comeback: deck(CHEF_BACK), goodbye: deck(SERVED) },
+  santa: { order: deck(SANTA), answer: deck(ELF), yell: deck(ELF_YELL), comeback: deck(SANTA_BACK), goodbye: deck(WRAPPED) },
 };
 /** How far a box is from its place at rest: what it moves itself, plus the lists it is in. */
 function offset(box, tree) {

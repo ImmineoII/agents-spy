@@ -1,4 +1,4 @@
-// The chat view of a session. For Maestro's sessions it drives the real Claude terminal underneath;
+// The chat view of a session. For Agents Spy's sessions it drives the real Claude terminal underneath;
 // for sessions in other terminals it is read-only until they are moved or copied here.
 import { codeBlock, diffBlock, markdown } from '/markdown.js';
 import { createFind } from '/find.js';
@@ -237,7 +237,7 @@ export function createChat(deps) {
     const move = async () => {
       const mid = session.state === 'working' ? ' Claude is working right now and will be interrupted.' : '';
       const yes = await deps.ask({
-        title: 'Move this session here?', text: `"${s.title}" closes in the other terminal and the same conversation continues in Maestro.${mid}`, action: 'Move here', danger: !!mid,
+        title: 'Move this session here?', text: `"${s.title}" closes in the other terminal and the same conversation continues in Agents Spy.${mid}`, action: 'Move here', danger: !!mid,
       });
       if (yes) bring('move')();
     };

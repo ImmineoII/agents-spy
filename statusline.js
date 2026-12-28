@@ -1,5 +1,5 @@
-// Claude Code runs this as the status line of Maestro's sessions and passes session info on stdin.
-// It saves the account's usage limits for Maestro's header, then runs your own status line, if any.
+// Claude Code runs this as the status line of Agents Spy's sessions and passes session info on stdin.
+// It saves the account's usage limits for Agents Spy's header, then runs your own status line, if any.
 // Usage: node statusline.js <usage-file>
 import fs from 'node:fs';
 import os from 'node:os';

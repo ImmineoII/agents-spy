@@ -1,0 +1,92 @@
+/* Santa's Workshop look: the night shift (dark: midnight blue and candle light) and a snowy morning (light: frost, pine and red).
+   The layout comes from egypt.css, which all illustrated themes share. Portraits share a few colours with orchestra.css (.bust). */
+@font-face { font-family: "Mountains of Christmas"; src: url(/fonts/christmas.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+:root[data-theme=santa] {
+  --bg: light-dark(#f2f6f9, #0f1524);
+  --panel: light-dark(#ffffff, #182034);
+  --sunk: light-dark(#e2eaf0, #131a2b);
+  --line: light-dark(#c8d5de, #323d57);
+  --ink: light-dark(#1d2a33, #f2eee6);
+  --dim: light-dark(#546672, #a3adc0);
+  --accent: light-dark(#b01f2e, #ff9c8c);
+  --on-accent: light-dark(#ffffff, #2a0b08);
+  --work: light-dark(#1b6d47, #7fd4a3);
+  --needs: light-dark(#875600, #ffd062);
+  --needs-bg: light-dark(#fdf2d8, #2a2720);
+  --bad: light-dark(#8d2a86, #f0a0e0);
+  --note: light-dark(#fbf3df, #f0e6cf); --note-line: light-dark(#dccfa9, #c9b88f); --note-ink: #8a2a22;
+  --term: #0f1524;
+  --link-y: 34px;
+  --display: "Mountains of Christmas", "Palatino Linotype", Georgia, serif;
+}
+/* The display font is small for its size, and only has a bold weight here. */
+[data-theme=santa] :is(h2, .picker, .card h3, .termbar strong, .choices > strong) { font-weight: 700; font-size: 20px; line-height: 1.15; } [data-theme=santa] dialog h2 { font-size: 24px; } [data-theme=santa] .welcome strong { font-weight: 700; font-size: 34px; }
+[data-theme=santa] .note .row strong { font-weight: 700; font-size: 18px; }
+[data-theme=santa] .site strong { color: light-dark(#8f1522, #ffe9cf); font-weight: 700; font-size: 35px; }
+[data-theme=santa] .site p { color: light-dark(#475a66, #c5cbd8); max-width: 380px; }
+[data-theme=santa] .meter { background: light-dark(#d2dde5, #2a344c); }
+
+/* used in several places */
+.sw-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.sw-red { fill: #cf2b36; } .sw-green { fill: #2c8a55; } .sw-green-deep { fill: #1f6b42; } .sw-green-light { fill: #3fa368; } .sw-gold { fill: #f5bd3d; } .sw-sky { fill: #3f86cf; } .sw-plum { fill: #7d4fa8; } .sw-pink { fill: #f0a6b4; } .sw-orange { fill: #f0842c; }
+.sw-snow { fill: #fdfdfb; } .sw-cream { fill: #fbecd0; } .sw-dim { fill: #cfc1a8; } .sw-steel { fill: #c3ced6; } .sw-steel-blue { fill: #7fa3bd; } .sw-ink { fill: #2a2a33; } .sw-wood { fill: #a86b3c; } .sw-brown { fill: #7d4a2b; }
+.sw-l-snow { stroke: #fdfdfb; } .sw-l-red { stroke: #cf2b36; } .sw-l-gold { stroke: #f0b534; } .sw-l-green { stroke: #2c8a55; } .sw-l-steel { stroke: #b4c0c9; } .sw-l-wood { stroke: #a86b3c; } .sw-l-ink { stroke: #2a2a33; } .sw-l-dim { stroke: #00000040; } .sw-l-glint { stroke: #ffffff8c; }
+.sw-shade { fill: #00000024; }
+
+/* portraits */
+[data-theme=santa] .badge.figure { width: 46px; height: 46px; background: #1f5a42; border-color: light-dark(#1f5a42, #3a8263); } [data-theme=santa] .agent .badge.figure { width: 42px; height: 42px; background: #75594a; border-color: light-dark(#75594a, #977763); }
+[data-theme=santa] .agent.done .badge.figure { background: #3f6a80; border-color: light-dark(#3f6a80, #5c8aa2); }
+.sw-rosy { fill: #f3bf9f; } .sw-cheek { fill: #ee8f86; } .sw-nose { fill: #e58173; } .sw-beard { fill: #f4f3ef; } .sw-l-fold { stroke: #c3c6cb; } .sw-l-ear { stroke: #c98d68; } .sw-paper { fill: #fbf1d6; } .sw-face { fill: #f6cda9; }
+.sw-santa .sw-l-gold { stroke: #c9902a; } .sw-ticks { opacity: 0; } [data-theme=santa] .session:not(.working) .sw-ticks { opacity: 1; }
+[data-theme=santa] .working .sw-ticks { stroke-dasharray: 12; animation: sw-tick 4s linear infinite; animation-delay: var(--sync, 0s); }
+@keyframes sw-tick { 0% { opacity: 1; stroke-dashoffset: 12; } 55%, 90% { opacity: 1; stroke-dashoffset: 0; } 100% { opacity: 0; stroke-dashoffset: 0; } }
+[data-theme=santa] .failed .badge.figure { background: #565d6b; border-color: #707889; }
+[data-theme=santa] .agent.quiet .bust { opacity: .65; }
+
+/* status */
+.sw-tapping { height: 18px; } .sw-l-nail { stroke: light-dark(#5d6c78, #b4c0c9); } .sw-l-grip { stroke: light-dark(#a86b3c, #cf9562); } .sw-head { fill: var(--work); }
+.mark.sw-tapping .sw-l-grip { stroke-width: 2.6; } .sw-hammer { transform-origin: 24px 9px; animation: sw-tap 1s ease-in infinite; animation-delay: var(--sync, 0s); }
+@keyframes sw-tap { 0%, 100% { transform: rotate(32deg); } 40%, 50% { transform: none; } 60% { transform: rotate(7deg); } 66% { transform: none; } }
+.sw-letter { color: var(--needs); height: 17px; animation: sw-post 1.5s ease-in-out infinite; animation-delay: var(--sync, 0s); } .sw-envelope { fill: currentColor; } .sw-flap { fill: none; stroke: var(--needs-bg); stroke-linejoin: round; } .sw-seal { fill: light-dark(#ffb3a8, #cf2b36); stroke: var(--needs-bg); stroke-width: 1; }
+@keyframes sw-post { 0%, 40%, 100% { transform: none; } 10% { transform: translateY(-2px) rotate(-6deg); } 20% { transform: rotate(5deg); } 30% { transform: rotate(-3deg); } }
+.sw-present, .sw-broken { stroke-linecap: round; stroke-linejoin: round; } .sw-present { color: var(--accent); } .sw-broken { color: var(--bad); }
+.sw-out { fill: color-mix(in srgb, currentColor 18%, transparent); stroke: currentColor; }
+
+/* the ornament in the header line */
+.winged .sw-cord { fill: none; stroke: currentColor; stroke-linecap: round; } .winged.sw-holly .sw-green { fill: light-dark(#1f7a4a, #4fb57c); } .winged.sw-holly .sw-red { fill: light-dark(#c42531, #ef5a58); }
+
+/* the banner */
+.sw-wall-a { stop-color: light-dark(#f2f6f9, #0f1524); } .sw-wall-b { stop-color: light-dark(#e3d3bd, #3c2a26); }
+.sw-side-a { stop-color: light-dark(#f2f6f9, #0f1524); } .sw-side-b { stop-color: light-dark(#f2f6f900, #0f152400); }
+.sw-boards { fill: none; stroke: light-dark(#8a6a4a33, #ffcf9a14); stroke-width: 1.5; }
+.sw-out-a { stop-color: light-dark(#a9d0ea, #0b1838); } .sw-out-b { stop-color: light-dark(#e6f2fa, #38578a); }
+.sw-moon { fill: #fdf0c8; } .sw-hill { fill: light-dark(#ffffff, #a9bfdd); } .sw-firs { fill: light-dark(#5f9a80, #1d3a44); }
+.sw-flakes { fill: none; stroke: #ffffff; stroke-width: 2.2; stroke-linecap: round; animation: sw-snowing 15s linear infinite; } .sw-flakes.near { stroke-width: 3.4; animation-duration: 9s; }
+@keyframes sw-snowing { to { transform: translateY(90px); } }
+.sw-frame { fill: none; stroke: light-dark(#b0834f, #7a5236); stroke-width: 5; stroke-linejoin: round; } .sw-sill { fill: light-dark(#9a6d3e, #8a5d3c); } .sw-drift { fill: light-dark(#ffffff, #dfe9f6); }
+.sw-ring { fill: none; stroke: light-dark(#2f7d52, #265f43); stroke-width: 9; } .sw-l-pine { stroke: light-dark(#3f9566, #347a56); }
+.sw-cable { fill: none; stroke: light-dark(#2f5d47, #3e6b57); stroke-width: 2; }
+.sw-lamp { animation: sw-blink 3.2s ease-in-out infinite; } @keyframes sw-blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.sw-brick { fill: light-dark(#c0705a, #5f2f2a); } .sw-l-mortar { stroke: light-dark(#f0d8c8, #2f1a1c); stroke-opacity: .6; } .sw-hearth { fill: light-dark(#4a2c26, #160d10); } .sw-mantel { fill: light-dark(#8a5a33, #7a4e30); } .sw-l-log { stroke: #6b4226; }
+.sw-fire { transform-origin: 20px 205px; animation: sw-lick 1.3s ease-in-out infinite; } .sw-fire.quick { animation-duration: .9s; }
+@keyframes sw-lick { 0%, 100% { transform: scale(1, .9) skewX(-3deg); } 50% { transform: scale(.94, 1.06) skewX(4deg); } }
+.sw-top-a { stop-color: light-dark(#d6a873, #8a5d3c); } .sw-top-b { stop-color: light-dark(#b98450, #5f3d28); } .sw-front { fill: light-dark(#96683d, #38241b); } .sw-edge { fill: none; stroke: light-dark(#f3d9b4, #c08a5c); stroke-width: 1; }
+/* nothing hangs behind the text, wherever the edge of the scene is */
+@container board (min-width: 765px) and (max-width: 1320px) { .sw-pane-0 { display: none; } } @container board (min-width: 765px) and (max-width: 1130px) { .sw-wreath-0 { display: none; } } @container board (min-width: 765px) and (max-width: 1020px) { .sw-pane-1 { display: none; } }
+@container board (max-width: 764px) { .sw-cable, .sw-lamp { display: none; } }
+
+/* toys */
+.sw-toy { stroke-linecap: round; stroke-linejoin: round; } .sw-toy .plan { stroke-width: .5; }
+.sw-fur { fill: #b9793f; } .sw-fur-deep { fill: #9a6031; } .sw-lit { fill: #ffd873; } .sw-smoke { fill: light-dark(#ffffff, #dfe4ec); } .sw-glass-blue { fill: #bfe0f2; } .sw-duck-deep { fill: #dd9c22; } .sw-ginger { fill: #b9703a; } .sw-ginger-deep { fill: #8f5128; } .sw-globe { fill: light-dark(#7fb4da, #37649c); }
+
+/* the string of lights from Santa to each elf */
+.sw-lights { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 1; fill: none; }
+.sw-wire { stroke: light-dark(#2f6b4d, #4f9470); stroke-width: 1.7; stroke-linejoin: round; } .sw-wire.second { stroke: light-dark(#4d9470, #356b51); }
+.sw-hook { fill: light-dark(#b8862a, #f0c76a); stroke: var(--bg); stroke-width: 1.5; } .sw-socket { fill: light-dark(#234a37, #2b5641); }
+.sw-bulb, .sw-halo { stroke: none; } .sw-bulb.red, .sw-halo.red { fill: light-dark(#dd2c3a, #ff5f5f); } .sw-bulb.gold, .sw-halo.gold { fill: light-dark(#f0a810, #ffd257); } .sw-bulb.green, .sw-halo.green { fill: light-dark(#1f9a58, #5fdc92); } .sw-bulb.blue, .sw-halo.blue { fill: light-dark(#2b7fd6, #6bb4ff); }
+.sw-halo { opacity: 0; } .sw-run:not(.working) { opacity: .5; } .sw-run:not(.working) .sw-bulb { fill: light-dark(#a9b8c2, #56627a); }
+@container board (min-width: 600px) { [data-theme=santa] .tree > .box.session { align-self: center; } }
+/* small talk (banter.js) */
+[data-theme=santa] .bubble { background: #fbe3df; color: #5a0f17; border-color: #d9606a; } [data-theme=santa] .bubble::after { border-color: inherit; }
+[data-theme=santa] .bubble.worker { background: #e3f2e8; color: #14382a; border-color: #6fae8a; }
+[data-theme=santa] .bubble.yell { background: #ffe08a; color: #4d1a06; border-color: #cf2b36; }

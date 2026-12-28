@@ -1,4 +1,4 @@
-# Maestro
+# Agents Spy
 
 Local web server and page that run and show Claude Code sessions. Plain JavaScript: Node ESM server, no framework, no build step,
 no test suite. See README.md for what it does.
@@ -10,7 +10,7 @@ no test suite. See README.md for what it does.
 
 A second copy that leaves the user's projects and sessions alone:
 
-    PORT=4801 PLANNER_DATA=$(mktemp -d) PLANNER_SOCKET=maestro-test npm start
+    PORT=4801 PLANNER_DATA=$(mktemp -d) PLANNER_SOCKET=agents-spy-test npm start
 
 - `public/` files are read on every request: refreshing the page is enough. Root `*.js` files need a restart.
 - **A new file in `public/` must be added to `STATIC` in `server.js`**, and that needs a restart. Otherwise it is a 404.
@@ -25,6 +25,7 @@ A second copy that leaves the user's projects and sessions alone:
 | `screen.js` | Reads Claude's terminal screen, to turn its questions and menus into buttons |
 | `git.js` | Read-only git: graph, commit, changes |
 | `skills.js`, `tokens.js`, `stones.js`, `system.js` | Skills list, token counts, tokens per project for the banner, CPU/GPU/memory |
+| `toolbox.js` | Skills, MCP servers, plugins and agents of a project. Must never send a server's command, address or keys to the page |
 | `statusline.js` | Run by Claude Code, not by the server: saves usage limits, model and effort |
 
 In tmux, a Claude session is `s-<id>` and a project's own terminal is `t-<project id>`. The latter is not stored: it exists while tmux has it.
@@ -35,25 +36,46 @@ Session state comes from hooks that write one word to `data/state/<session>`, co
 
 | File | |
 |---|---|
-| `app.js` | State, routes (`#/p/<project>/<session, git or terminal>/<agent>`), board, strip, notes, panel, terminals, themes |
+| `app.js` | State, routes (`#/p/<project>/<session, git, skills or terminal>/<agent>`), board, strip, notes, panel, terminals, themes |
 | `chat.js`, `controls.js`, `find.js`, `markdown.js` | The chat, its mode/model/effort buttons, search, Markdown to DOM |
 | `git.js` | The Git panel |
+| `toolbox.js` | The Skills panel |
 | `demo.js` | The Demo project. It answers `/api` requests in the page, so nothing reaches the server |
 | `egypt.js`, `whip.js` | Egypt: artwork, chains, whip and motion |
+| `logo.svg` | The logo, also the tab icon and in README.md |
 | `banter.js` | Small talk in every illustrated theme: phrases and speech bubbles |
 | `orchestra.js` | Orchestra: artwork, staves and motion |
 | `kitchen.js`, `kitchen.css` | Hell's Kitchen: artwork, ticket rails, motion and look. Its class names start with `k-` |
+| `santa.js`, `santa.css` | Santa's Workshop: artwork, strings of lights, motion and look. Its class names start with `sw-` |
 | `style.css`, `egypt.css`, `orchestra.css` | Base and Default look; layout shared by illustrated themes plus Egypt; Orchestra |
 
 - The page polls `/api/state` every 1.5 s and redraws the board, so nodes do not last. Anything that moves must take its position
   from the clock or from state kept outside the DOM, or it jumps at every redraw.
-- Boxes are measured at rest: clear their `translate` first (see `drawWhips`, `drawStaves`, `drawRails`).
+- Boxes are measured at rest: clear their `translate` first (see `drawWhips`, `drawStaves`, `drawRails`, `drawLights`).
 
 ## Themes
 
 An illustrated theme is an object like `egypt` or `orchestra` with `figure`, `mark`, `ornament`, `mini`, `scene`, `unit` and its
 words. To add one: register it in `THEMES`, `ART` and `TERMINAL` in `app.js`, add its files to `STATIC` and `index.html`, set its
 colours under `:root[data-theme=<name>]`, give it phrases in `SCRIPTS` in `banter.js`, draw its links in `decorate()`, and clear them when another theme is active.
+
+Every illustrated theme must have all of this, at the standard of the others. `santa.js` and `kitchen.js` are the ones to follow:
+
+1. **A boss** (the session): a portrait of its own that cannot be mistaken for a worker.
+2. **Workers** (the agents): hair, clothes and tool vary with the id, with separate drawings for working, finished and no recent activity.
+   They face the boss. A failed box shows a broken object instead of a person.
+3. **Status icons** for working, needs you, your turn and failed, each a thing from the theme and clear at 18 px.
+4. **Links of its own** between boss and workers, not a recoloured line: something that travels or runs along them towards whoever is
+   working, still and faded for the others. They follow boxes that move, and also work stacked on a phone.
+5. **Movement with a character of its own** for both: the boss goes from worker to worker, and the workers move while they work.
+   It stops on hover and focus, so that boxes can be clicked, and there is none with reduced motion or on a phone.
+6. **Phrases** in five lists: the boss's orders, answers, shouts, the boss's replies to shouts, and goodbyes. About 36, 36, 28, 24
+   and 34 of them, silly but kind, none used by another theme. Shouted goodbyes are all capitals. Bubbles get the theme's colours.
+7. **A banner**: a scene with some life in it, and 20 things the tokens build, each with an outline that fits. Nothing busy behind the text
+   at any width.
+8. **A look**: light and dark colours, a display font (bundled, never from the web), terminal colours, an ornament in the header line,
+   and its own words for the count.
+9. **Its place in the docs**: the tables here and in README.md.
 
 - Use `[data-art]` for rules every illustrated theme shares, `[data-theme=<name>]` for one theme.
 - **All stylesheets are always loaded, and class names are global.** Scope artwork rules, and check that a new class is not used
@@ -79,6 +101,6 @@ colours under `:root[data-theme=<name>]`, give it phrases in `SCRIPTS` in `bante
 
 ## Before calling a change done
 
-Open the Demo project in a real browser and look at it: Egypt, Orchestra and Default; light and dark; about 1500, 1000 and 390 px wide.
+Open the Demo project in a real browser and look at it: Egypt, Orchestra, the theme you changed and Default; light and dark; about 1500, 1000 and 390 px wide.
 Check the console for errors, that nothing overflows sideways, and that motion stops with reduced motion. For boxes that move,
 click with real mouse coordinates, because test tools wait for an element to stand still.

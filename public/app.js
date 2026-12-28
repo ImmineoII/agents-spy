@@ -4,11 +4,13 @@ import { WebLinksAddon } from '/vendor/links.mjs';
 import { egypt } from '/egypt.js';
 import { drawStaves, orchestra } from '/orchestra.js';
 import { drawRails, kitchen } from '/kitchen.js';
+import { drawLights, santa } from '/santa.js';
 import { demoAnswer, withDemo } from '/demo.js';
 import { createChat } from '/chat.js';
 import { createGit } from '/git.js';
 import { copyButton } from '/markdown.js';
 import { drawWhips } from '/whip.js';
+import { createToolbox } from '/toolbox.js';
 import { createBanter } from '/banter.js';
 
 const $ = (s) => document.querySelector(s);
@@ -18,10 +20,10 @@ let data = { projects: [], sessions: [] };
 let loaded = false;
 
 // ---------- themes ----------
-const THEMES = { plain: 'Default', egypt: 'Egypt', orchestra: 'Orchestra', kitchen: "Hell's Kitchen" }; // data-theme in the styles -> its name in the menu
+const THEMES = { plain: 'Default', egypt: 'Egypt', orchestra: 'Orchestra', kitchen: "Hell's Kitchen", santa: "Santa's Workshop" }; // data-theme in the styles -> its name in the menu
 const root = document.documentElement;
 root.dataset.theme = Object.hasOwn(THEMES, localStorage.getItem('theme')) ? localStorage.getItem('theme') : 'egypt';
-const ART = { egypt, orchestra, kitchen }; // the illustrated themes: their pictures and words
+const ART = { egypt, orchestra, kitchen, santa }; // the illustrated themes: their pictures and words
 const art = () => ART[root.dataset.theme];
 const showTheme = () => { root.toggleAttribute('data-art', !!art()); };
 showTheme();
@@ -29,6 +31,7 @@ const TERMINAL = {
   egypt: { background: '#0c1417', foreground: '#efe7d6', cursor: '#d8b673', selectionBackground: '#35494b' },
   orchestra: { background: '#150c10', foreground: '#f4e8df', cursor: '#e0b15e', selectionBackground: '#4f2a35' },
   kitchen: { background: '#131314', foreground: '#f3efe9', cursor: '#ff9a52', selectionBackground: '#4a3527' },
+  santa: { background: '#0f1524', foreground: '#f2eee6', cursor: '#ff9c8c', selectionBackground: '#35425f' },
 };
 const termTheme = () => (TERMINAL[root.dataset.theme] ?? { background: '#101312', foreground: '#e4eae7', cursor: '#63bda6', selectionBackground: '#35544c' });
 function setTheme(name) {
@@ -101,6 +104,8 @@ const ICONS = { // 24x24, filled, even-odd so inner shapes are holes
   user: 'M16.5 7.5a4.5 4.5 0 1 0-9 0 4.5 4.5 0 1 0 9 0Z M3.5 21c0-4.6 3.6-7.5 8.5-7.5s8.5 2.900 8.5 7.500Z',
   // The same person in a suit: open collar with a tie.
   branch: 'M9 5.500a3 3 0 1 0-4 2.830v7.340a3 3 0 1 0 2 0V13h7a4 4 0 0 0 4-4v-.670a3 3 0 1 0-2 0V9a2 2 0 0 1-2 2H7V8.330A3 3 0 0 0 9 5.500Z',
+  folder: 'M2.500 5h7l2 2.500h10v12h-19Z',
+  spark: 'M10 3.500l2.300 6.200 6.200 2.300-6.200 2.300L10 20.500l-2.300-6.200L1.500 12l6.200-2.300Z M18.800 2l1 2.700 2.700 1-2.700 1-1 2.700-1-2.700-2.700-1 2.700-1Z',
   terminal: 'M2.500 4h19v16h-19Z M6 8.300L9.700 12 6 15.700l1.300 1.300 5-5-5-5Z M12.500 15h5.500v1.900h-5.500Z', // a window with a prompt
   boss: 'M16.200 6.200a4.200 4.200 0 1 0-8.400 0 4.200 4.200 0 1 0 8.400 0Z M2.500 22c0-5 2.300-8.600 6-9.700L12 21l3.500-8.700c3.700 1.100 6 4.700 6 9.700Z M10.500 12h3l-.7 2 1 3.600L12 20l-1.800-2.400 1-3.600Z',
 };
@@ -126,8 +131,9 @@ function route() {
   const project = p === 'p' ? data.projects.find((x) => x.id === pid) : null;
   const session = project && data.sessions.find((s) => s.id === sid && s.projectId === pid);
   const git = !!project && sid === 'git'; // the project's commits, in the panel a chat would use
+  const tools = !!project && sid === 'skills'; // what Claude can use in it
   const shell = sid === 'terminal' && !!project?.terminal; // a terminal in the project's folder, as long as it runs
-  return { project, session, agent: session && aid, git, shell, panel: git || shell || !!session };
+  return { project, session, agent: session && aid, git, tools, shell, panel: git || tools || shell || !!session };
 }
 const go = (pid, sid, aid) => { location.hash = pid ? `/p/${[pid, sid, aid].filter(Boolean).join('/')}` : '/'; };
 
@@ -212,10 +218,40 @@ async function addProject() {
   const folders = await api('GET', '/suggestions').catch(() => []);
   const pathInput = h('input', { name: 'path', required: true, placeholder: '~/my-project', spellcheck: 'false', class: 'mono' });
   let offered = null;
+  const quick = h('div', { class: 'chips' }, folders.map((f) =>
+    h('button', { type: 'button', onclick: () => { pathInput.value = f; } }, f.split('/').pop())));
+  // Browsing: a click goes into a folder, and the folder you are in is the one that gets added.
+  const list = h('div', { class: 'browser', hidden: true });
+  const browseButton = h('button', { type: 'button', class: 'withicon', 'aria-expanded': 'false', onclick: () => toggleBrowser() }, icon('folder'), 'Browse');
+  let asked = 0;
+  async function enter(path, focus = true) {
+    const mine = ++asked;
+    const got = await api('GET', `/folders?path=${encodeURIComponent(path)}`);
+    if (mine !== asked || list.hidden) return; // another folder was picked meanwhile
+    pathInput.value = got.path;
+    const up = h('button', { type: 'button', disabled: !got.parent, title: 'Go to the folder above', onclick: () => step(got.parent) }, 'Up');
+    list.replaceChildren(
+      h('div', { class: 'row' }, up, h('span', { class: 'mono clip grow here', title: got.path }, h('bdi', { dir: 'ltr' }, got.path)), got.used && h('span', { class: 'dim small' }, 'Already added')),
+      h('ul', { 'aria-label': `Folders in ${got.path}` }, got.folders.length ? got.folders.map((f) => h('li', {}, h('button', { type: 'button', onclick: () => step(f.path) },
+        h('span', { class: 'clip grow' }, f.name), (f.used || f.git) && h('span', { class: 'dim small' }, f.used ? 'Already added' : 'Git'))))
+        : h('li', { class: 'dim none' }, 'No folders in here')));
+    if (focus) (list.querySelector('li button') || (got.parent ? up : browseButton)).focus();
+  }
+  const say = (message = '') => { const line = list.closest('form').querySelector('.error'); line.textContent = message; line.hidden = !message; };
+  const step = (path) => enter(path).then(() => say(), (e) => say(e.message));
+  async function toggleBrowser() {
+    list.hidden = !list.hidden;
+    quick.hidden = !list.hidden;
+    browseButton.setAttribute('aria-expanded', String(!list.hidden));
+    say();
+    if (list.hidden) return;
+    // It starts at the folder that was typed, or at home when there is no such folder.
+    await enter(pathInput.value.trim(), false).catch(() => enter('', false)).catch((e) => { toggleBrowser(); say(e.message); });
+  }
   openDialog('Add a project', [
-    h('label', {}, 'Folder', pathInput),
-    folders.length > 0 && h('div', { class: 'chips' }, folders.map((f) =>
-      h('button', { type: 'button', onclick: () => { pathInput.value = f; } }, f.split('/').pop()))),
+    h('div', { class: 'pick' }, h('label', {}, 'Folder', pathInput), browseButton),
+    folders.length > 0 && quick,
+    list,
     h('label', {}, 'Name (optional)', h('input', { name: 'name', placeholder: 'Uses the folder name' })),
   ], {
     submit: 'Add project',
@@ -250,7 +286,7 @@ function editProject(p) {
         $('#dialog').close();
         go();
       }),
-    }, 'Remove from Maestro'),
+    }, 'Remove from Agents Spy'),
   });
 }
 
@@ -266,7 +302,7 @@ function usageMeter(label, name, u, hours) {
   const pct = current ? Math.round(u.used) : null;
   const title = current
     ? `Claude ${name} limit: ${pct}% used. Resets in ${until(u.resetsAt)} (the mark in the bar shows how far the window has run), ${new Date(u.resetsAt).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })}. Number last changed ${ago(u.at)}.`
-    : `Claude ${name} limit: ${u ? 'the window has reset' : 'no reading yet'}. Updates when Claude replies in a Maestro session.`;
+    : `Claude ${name} limit: ${u ? 'the window has reset' : 'no reading yet'}. Updates when Claude replies in an Agents Spy session.`;
   // The mark moves from left to right as the window runs; what is right of it is the time left until the reset.
   const passed = current ? Math.max(0, Math.min(100, 100 - (u.resetsAt - Date.now()) / (hours * 36000))) : 0;
   return h('div', { class: `usage ${level(pct)}`, title },
@@ -475,6 +511,7 @@ function toolbar(p) {
     h('button', { class: 'withicon', disabled: p.missing, 'data-keep': true, title: p.terminal ? 'Open the terminal running in this folder' : 'Start a terminal in this folder', onclick: () => openShell(p) },
       icon('terminal'), 'Terminal', p.terminal && h('span', { class: 'on', role: 'img', 'aria-label': 'Running' })),
     h('button', { class: 'withicon', disabled: !p.git, title: p.git ? 'Branches and commits' : 'This folder is not a git repository', onclick: () => go(p.id, 'git') }, icon('branch'), 'Git'),
+    h('button', { class: 'withicon', disabled: p.missing, title: 'Skills, MCP servers, plugins and agents Claude can use here', onclick: () => go(p.id, 'skills') }, icon('spark'), 'Skills'),
     h('button', { class: 'withicon', onclick: () => editNote(p) }, icon('pencil'), 'Add note'),
     p.missing && h('span', { style: 'color:var(--bad)' }, `Folder is missing: ${p.path}`),
     p.demo ? h('span', { class: 'dim right' }, 'An example: nothing here is real') : h('button', { class: 'withicon right', onclick: () => editProject(p) }, icon('cog'), 'Settings'));
@@ -542,7 +579,7 @@ function renderLive(p) {
   queueMicrotask(decorate); // once the board is on the page, before it is painted
 }
 const banter = createBanter(live);
-function decorate() { drawWhips(live); drawStaves(live); drawRails(live); banter.place(); }
+function decorate() { drawWhips(live); drawStaves(live); drawRails(live); drawLights(live); banter.place(); }
 new ResizeObserver(() => decorate()).observe($('#view')); // the boxes move when the board gets wider or narrower
 new ResizeObserver(decorate).observe(live);
 
@@ -727,6 +764,20 @@ function renderGit(p) {
   drawGitBar(p);
   gitPanel.show(p);
 }
+const toolPanel = createToolbox({ h, api, plural });
+page.append(toolPanel.el);
+function renderTools(p) {
+  viewed = null;
+  shown = null;
+  chat.show(null);
+  const sig = JSON.stringify(['skills', p.id, p.name]);
+  if (termBar.dataset.sig !== sig) {
+    termBar.dataset.sig = sig;
+    barStart.replaceChildren(h('div', { class: 'titles' }, h('strong', { class: 'clip' }, `Skills: ${p.name}`), h('div', { class: 'under' }, h('span', { class: 'clip dim' }, 'What Claude can use in this folder'))));
+    barEnd.replaceChildren(closePanel({ projectId: p.id }, 'Close'));
+  }
+  toolPanel.show(p);
+}
 /** The project's own terminal. It has no chat, so the terminal fills the panel. */
 function renderShell(p) {
   viewed = null;
@@ -852,14 +903,14 @@ function slidePanel(on) {
   page.classList.toggle('open', on);
   page.inert = !on;
   // It keeps its content until it is out of sight.
-  if (!on) emptied = setTimeout(() => { shown = null; viewed = null; delete termBar.dataset.sig; chat.show(null); gitPanel.show(null); }, 300);
+  if (!on) emptied = setTimeout(() => { shown = null; viewed = null; delete termBar.dataset.sig; chat.show(null); gitPanel.show(null); toolPanel.show(null); }, 300);
 }
 
 // ---------- render & refresh ----------
 let boardOf = null;
 function render() {
   if (!loaded) return;
-  const { project, session, agent, git, shell, panel } = route();
+  const { project, session, agent, git, tools, shell, panel } = route();
   for (const t of [...terms.values()]) { // drop terminals whose session ended
     if (!data.sessions.some((s) => s.id === t.id) && !data.projects.some((p) => p.terminal && t.id === `t-${p.id}`)) { terms.delete(t.id); t.ws?.close(); t.term.dispose(); t.el.remove(); }
   }
@@ -867,9 +918,12 @@ function render() {
   slidePanel(panel);
   if (panel) { // what it shows; while it slides out it keeps showing the same
     page.classList.toggle('showgit', git);
+    page.classList.toggle('showtools', tools);
     gitPanel.el.hidden = !git;
-    page.setAttribute('aria-label', git ? 'Git' : shell ? 'Terminal' : 'Session');
+    toolPanel.el.hidden = !tools;
+    page.setAttribute('aria-label', git ? 'Git' : tools ? 'Skills' : shell ? 'Terminal' : 'Session');
     if (!git) gitPanel.show(null);
+    if (!tools) toolPanel.show(null);
   }
   $('#view').inert = panel && narrow.matches; // fully covered
   if (project) {
@@ -878,12 +932,13 @@ function render() {
     if (boardOf === project.id && notes.isConnected && notes.querySelector('.editing')) renderLive(project); else renderBoard(project);
     boardOf = project.id;
     if (git) renderGit(project);
+    if (tools) renderTools(project);
     if (shell) renderShell(project);
     if (session) { if (agent) renderAgent(session, agent); else renderSession(session); }
   } else renderOverview();
   renderStrip();
   const needs = data.sessions.filter((s) => s.state === 'needs' && !s.demo).length;
-  document.title = `${needs ? `(${needs}) ` : ''}${project ? project.name + ' - ' : ''}Maestro`;
+  document.title = `${needs ? `(${needs}) ` : ''}${project ? project.name + ' - ' : ''}Agents Spy`;
 }
 
 // Don't redraw under the user while they type, drag, or have a menu open.
@@ -898,7 +953,7 @@ let offline = false;
 async function refresh(force) {
   let next;
   try { next = withDemo(await api('GET', '/state')); } catch (e) {
-    if (!offline) toast('Lost connection to the Maestro server. Retrying.');
+    if (!offline) toast('Lost connection to the Agents Spy server. Retrying.');
     offline = true;
     if (force) throw e;
     return;

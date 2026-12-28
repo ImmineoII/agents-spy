@@ -12,6 +12,7 @@ import { systemLoad } from './system.js';
 import { readEffort, readModels, readScreen } from './screen.js';
 import { createStones } from './stones.js';
 import { callable } from './skills.js';
+import { toolbox } from './toolbox.js';
 import { agentChat, inspect, messages, runningSessions, transcriptDir } from './activity.js';
 import * as repo from './git.js';
 
@@ -91,7 +92,7 @@ fs.writeFileSync(HOOKS_FILE, JSON.stringify({
   },
 }, null, 2));
 
-// If Maestro is itself started from Claude Code, don't leak that session's variables.
+// If Agents Spy is itself started from Claude Code, don't leak that session's variables.
 function cleanEnv() {
   const env = { ...process.env };
   for (const k of Object.keys(env)) {
@@ -326,7 +327,7 @@ const CHAT_KEYS = ['Escape', 'Right'];
 
 const isRunning = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
 
-// Bring a session from another terminal into Maestro: as a copy, or by closing it there and resuming it here.
+// Bring a session from another terminal into Agents Spy: as a copy, or by closing it there and resuming it here.
 async function openExternal(id, mode) {
   oneOf(mode, ['copy', 'move'], 'Mode');
   const s = await findExternal(id);
@@ -395,6 +396,22 @@ function suggestions() {
     .filter((p) => !used.has(p));
 }
 
+/** The folders inside one, to pick a project from. Names only, and hidden ones are left out. */
+async function browse(input) {
+  const dir = resolveFolder(input || os.homedir());
+  let entries;
+  try { entries = await fs.promises.readdir(dir, { withFileTypes: true }); } catch { throw new HttpError(403, `${dir} cannot be read`); }
+  const used = new Set(db.projects.map((p) => p.path));
+  const isFolder = async (d) => d.isDirectory() || (d.isSymbolicLink() && await fs.promises.stat(path.join(dir, d.name)).then((s) => s.isDirectory(), () => false));
+  const folders = await Promise.all(entries.filter((d) => !d.name.startsWith('.')).map(async (d) => {
+    if (!await isFolder(d)) return null;
+    const full = path.join(dir, d.name);
+    return { name: d.name, path: full, git: await fs.promises.access(path.join(full, '.git')).then(() => true, () => false), used: used.has(full) };
+  }));
+  return { path: dir, parent: path.dirname(dir) === dir ? null : path.dirname(dir), used: used.has(dir),
+    folders: folders.filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true })) };
+}
+
 function resolveFolder(input, create) {
   const raw = required(input, 'Folder').replace(/^~(?=\/|$)/, os.homedir());
   if (!path.isAbsolute(raw)) throw new HttpError(400, 'Use a full path, such as ~/my-project');
@@ -440,10 +457,15 @@ const routes = [
     const p = find(db.projects, pid, 'Project');
     return callable(p.path, transcriptDir(p.path));
   }],
+  ['GET', '/api/projects/:pid/toolbox', async ({ pid }) => {
+    const p = find(db.projects, pid, 'Project');
+    return toolbox(p.path, transcriptDir(p.path), cleanEnv());
+  }],
   ['GET', '/api/projects/:pid/git', async ({ pid }, q) => gitView(pid, (dir) => repo.graph(dir, { all: q.all !== '0', limit: Math.min(5000, Math.max(50, Number(q.limit) || 300)) }))],
   ['GET', '/api/projects/:pid/git/commit', async ({ pid }, q) => gitView(pid, (dir) => repo.commit(dir, q.hash))],
   ['GET', '/api/projects/:pid/git/changes', async ({ pid }, q) => gitView(pid, (dir) => repo.changes(dir, q.hash, q.file, q.from))],
   ['GET', '/api/suggestions', async () => suggestions()],
+  ['GET', '/api/folders', async (_, q) => browse(q.path)],
   ['POST', '/api/projects', async (_, b) => {
     const dir = resolveFolder(b.path, b.create === true);
     if (db.projects.some((p) => p.path === dir)) throw new HttpError(409, 'That folder is already a project');
@@ -529,10 +551,12 @@ const routes = [
 
 const nm = (p) => path.join(ROOT, 'node_modules/@xterm', p);
 const STATIC = {
+  '/logo.svg': [path.join(ROOT, 'public/logo.svg'), 'image/svg+xml'],
   '/': [path.join(ROOT, 'public/index.html'), 'text/html'],
   '/app.js': [path.join(ROOT, 'public/app.js'), 'text/javascript'],
   '/fonts/marcellus.woff2': [path.join(ROOT, 'node_modules/@fontsource/marcellus/files/marcellus-latin-400-normal.woff2'), 'font/woff2'],
   '/fonts/figtree.woff2': [path.join(ROOT, 'node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2'), 'font/woff2'],
+  '/toolbox.js': [path.join(ROOT, 'public/toolbox.js'), 'text/javascript'],
   '/banter.js': [path.join(ROOT, 'public/banter.js'), 'text/javascript'],
   '/whip.js': [path.join(ROOT, 'public/whip.js'), 'text/javascript'],
   '/git.js': [path.join(ROOT, 'public/git.js'), 'text/javascript'],
@@ -548,6 +572,9 @@ const STATIC = {
   '/kitchen.js': [path.join(ROOT, 'public/kitchen.js'), 'text/javascript'],
   '/kitchen.css': [path.join(ROOT, 'public/kitchen.css'), 'text/css'],
   '/fonts/oswald.woff2': [path.join(ROOT, 'node_modules/@fontsource-variable/oswald/files/oswald-latin-wght-normal.woff2'), 'font/woff2'],
+  '/santa.js': [path.join(ROOT, 'public/santa.js'), 'text/javascript'],
+  '/santa.css': [path.join(ROOT, 'public/santa.css'), 'text/css'],
+  '/fonts/christmas.woff2': [path.join(ROOT, 'node_modules/@fontsource/mountains-of-christmas/files/mountains-of-christmas-latin-700-normal.woff2'), 'font/woff2'],
   '/egypt.js': [path.join(ROOT, 'public/egypt.js'), 'text/javascript'],
   '/egypt.css': [path.join(ROOT, 'public/egypt.css'), 'text/css'],
   '/style.css': [path.join(ROOT, 'public/style.css'), 'text/css'],
@@ -640,10 +667,10 @@ server.on('error', (e) => {
   process.exit(1);
 });
 
-// Forget sessions that ended while Maestro was off.
+// Forget sessions that ended while Agents Spy was off.
 const alive = new Set((await liveSessions()).map((s) => s.id));
 for (const s of db.sessions) if (!alive.has(s.id)) for (const f of [stateFile(s.id), `${stateFile(s.id)}.json`]) fs.rmSync(f, { force: true });
 db.sessions = db.sessions.filter((s) => alive.has(s.id));
 save();
 
-server.listen(PORT, HOST, () => console.log(`Maestro running at http://localhost:${PORT}`));
+server.listen(PORT, HOST, () => console.log(`Agents Spy running at http://localhost:${PORT}`));

@@ -280,6 +280,12 @@ dialog label { display: grid; gap: 5px; font-weight: 550; }
 dialog .error { color: var(--bad); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { font-size: 12.5px; padding: 3px 9px; }
+.chips[hidden], .browser[hidden] { display: none; }
+.pick { display: flex; align-items: end; gap: 8px; } .pick label { flex: 1; min-width: 0; }
+.browser { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; min-width: 0; } .browser > .row { padding: 7px 9px; border-bottom: 1px solid var(--line); background: var(--sunk); }
+.browser .here { direction: rtl; text-align: left; } /* a long path loses its start, not its end */
+.browser ul { list-style: none; margin: 0; padding: 4px; height: min(260px, 34vh); overflow-y: auto; } .browser .none { padding: 7px 8px; }
+.browser li button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border-color: transparent; background: none; text-align: left; } .browser li button:is(:hover, :focus-visible) { background: var(--sunk); }
 #toast { position: fixed; bottom: 20px; left: 50%; translate: -50% 0; background: var(--ink); color: var(--bg); border-radius: 8px; padding: 9px 15px; max-width: 80vw; opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 9; }
 #toast.show { opacity: 1; }
 
@@ -354,8 +360,22 @@ button.stop { background: #b3372f; border-color: #b3372f; color: #fff; font-weig
 @media (max-width: 820px) { #strip:not([hidden]) { flex-wrap: nowrap; overflow: auto hidden; padding-inline: 14px; scrollbar-width: none; } .tab { flex: none; max-width: calc(100vw - 28px); } #strip .tab:is(.is-needs, .is-failed) { order: -1; } .tab .name { max-width: 150px; } .tab:is(.is-needs, .is-failed) .quiet { display: none; } }
 #session .termbar { padding-inline: 5cqw; } /* the same edges as the chat */
 
+/* skills panel: on black like the chat */
+#toolbox { color-scheme: dark; flex: 1; min-height: 0; display: flex; flex-direction: column; background: #000; color: var(--ink); --bad: #ff93a8; }
+.toolhead { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; max-width: var(--chat); margin: 0 auto; padding: 14px 0 10px; } .toolhead input { flex: 1 1 150px; width: auto; min-width: 0; }
+.kinds { display: flex; flex-wrap: wrap; gap: 6px; } .kinds button { display: flex; gap: 7px; font-variant-numeric: tabular-nums; } .kinds [aria-pressed=true] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--panel)); font-weight: 600; }
+.toolscroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable both-edges; outline: none; } .tools { width: 100%; max-width: var(--chat); margin: 0 auto; padding-bottom: 24px; }
+.tools h2 { margin: 10px 0 2px; }
+.fold.fold { display: flex; align-items: center; gap: 9px; width: 100%; padding: 7px 8px; border: 0; border-radius: 7px; background: none; color: var(--ink); font: inherit; text-align: left; opacity: 1; } .fold:enabled:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.fold .arrow { flex: none; width: 7px; height: 7px; margin: 0 2px; border: solid var(--accent); border-width: 0 2px 2px 0; rotate: -45deg; transition: rotate .15s; } .fold[aria-expanded=true] .arrow { rotate: 45deg; } .fold:disabled .arrow { opacity: .35; }
+@media (prefers-reduced-motion: reduce) { .fold .arrow { transition: none; } }
+ .tools ul { list-style: none; margin: 0; padding: 0; } .tools li + li { border-top: 1px solid var(--line); } .tools .none { padding: 18px 0; }
+.tool.tool { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; width: 100%; padding: 8px; border: 0; background: none; text-align: left; white-space: normal; border-radius: 7px; } button.tool:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.tool strong { overflow-wrap: anywhere; } .tool .what { overflow-wrap: anywhere; } .tool:not([aria-expanded=true]) .what { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.tool .mark { flex: none; color: var(--dim); } .tool .mark.note { color: var(--needs); } .tools .off strong { color: var(--dim); font-weight: 500; }
+
 /* git panel: on black like the chat */
-#session.showgit :is(.panes, .find) { display: none; }
+#session:is(.showgit, .showtools) :is(.panes, .find) { display: none; }
 #git { --lane-0: #e3b75c; --lane-1: #6cc7ae; --lane-2: #ef8a62; --lane-3: #79aef0; --lane-4: #c896e8; --lane-5: #a5cc62; --lane-6: #f08fae; --lane-7: #9fb0ba;
   --mono: var(--terminal); --add: #8fd6a4; --add-bg: #17352a; --del: #f3a399; --del-bg: #3d2023;
   color-scheme: dark; flex: 1; min-height: 0; overflow: hidden auto; background: #000; color: var(--ink); font: 13px/1.5 var(--terminal); outline: none; scrollbar-gutter: stable both-edges; overflow-anchor: none; }
