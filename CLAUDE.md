@@ -103,6 +103,8 @@ event of its own. It can be purely visual, like a conductor's baton that flies o
 - `figure(role, state, look)` draws boss 0 to 3 or worker 0 to 11. `cast()` in `app.js` hands out the numbers, so that the sessions of a
   project and the agents of a session only repeat once all have been used; a theme never picks by id itself. `person(look)` in `orchestra.js` gives the twelve shared people (hair,
   skin, glasses, beard): dress them for the theme. Characters that are not people, like the planets of Orio, are drawn from scratch: no faces there, a companion in orbit takes the place of the tool, and light shows the state. **Default follows the same rule**, with 4 session and 12 agent icons in `app.js`.
+- Portraits have no circle or background: they stand on the box itself, in light and dark, a little larger than their place in the row. So
+  white must not vanish on a light page, nor black on a dark one: use `light-dark()` under `.bust`. What shows the box through is `var(--back)`.
 - Use `[data-art]` for rules every illustrated theme shares, `[data-theme=<name>]` for one theme.
 - **All stylesheets are always loaded, and class names are global.** Scope artwork rules, and check that a new class is not used
   elsewhere: `.panes` for a glass wall once faded the whole chat.

@@ -31,11 +31,12 @@
 .k-handle { fill: none; stroke: #7a4a2a; stroke-width: 3; stroke-linecap: round; } .k-wire { fill: none; stroke: #dfe5e8; stroke-width: 1.3; }
 
 /* portraits */
-[data-theme=kitchen] .badge.figure { width: 46px; height: 46px; background: #9c2a18; border-color: light-dark(#9c2a18, #c2492f); } [data-theme=kitchen] .agent .badge.figure { width: 42px; height: 42px; background: #46525a; border-color: light-dark(#46525a, #5f6d76); }
+[data-theme=kitchen] .badge.figure { width: 46px; height: 46px; } [data-theme=kitchen] .agent .badge.figure { width: 42px; height: 42px; }
+.bust .k-white { fill: light-dark(#dde4e6, #fbfaf6); } .bust .k-steel { fill: light-dark(#aab5bb, #cfd6da); } .bust .k-iron { fill: light-dark(#26272b, #62656d); } .bust .k-wire { stroke: light-dark(#a3afb6, #dfe5e8); }
 .k-chef .k-flushed { fill: #eda98a; } .k-chef .k-seam, .k-chef .k-fold { stroke: #b9bcbd; stroke-width: 1; } .k-chef .k-button { stroke: #55595c; stroke-width: 1.8; }
-.k-chef .k-brow { stroke: #3a2016; stroke-width: 2.4; } .k-chef .k-stubble { stroke: #9a6450; stroke-width: 1; } .k-chef .k-mouth { fill: #5a1410; } .k-chef .k-shout { stroke: #ffd95a; stroke-width: 1.9; }
+.k-chef .k-brow { stroke: #3a2016; stroke-width: 2.4; } .k-chef .k-stubble { stroke: #9a6450; stroke-width: 1; } .k-chef .k-mouth { fill: #5a1410; } .k-chef .k-shout { stroke: light-dark(#e08a00, #ffd95a); stroke-width: 1.9; }
 .k-kerchief.red { fill: #d93a28; } .k-kerchief.blue { fill: #2f78c8; } .k-cook .k-band { fill: #33383c; } .k-cook .k-red { fill: #c93527; } .k-cook .k-blue { fill: #2c5f9e; } .k-cook .k-paper-hat { fill: #f3ead2; stroke: #c9bb95; stroke-width: 1; } .k-cook .k-slot { stroke: #0000004d; stroke-width: 1.100; } .k-cook .k-claw { stroke: #d93a28; stroke-width: 2.200; } .k-cook .k-crust { fill: #c9813a; } .k-cook .k-smoke { stroke: #ddd5cc; stroke-width: 1.500; }
-.k-burnt .k-smoke { stroke: #ddd5cc; stroke-width: 1.8; } [data-theme=kitchen] .failed .badge.figure { background: #55585c; border-color: #6d7075; }
+.k-burnt .k-smoke { stroke: #ddd5cc; stroke-width: 1.8; }
 [data-theme=kitchen] .agent.quiet .bust { opacity: .65; }
 .session:not(.working) .k-shout { opacity: 0; } [data-theme=kitchen] .working .k-shout { animation: k-shout 1.6s ease-in-out infinite; animation-delay: var(--sync, 0s); }
 @keyframes k-shout { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }

@@ -42,7 +42,7 @@
 .engraved path { stroke: currentColor; stroke-width: 1.300; stroke-linecap: round; stroke-linejoin: round; }
 .winged path { stroke-width: 1; }
 .eye { width: 20px; height: 17px; } .eye path { stroke-width: 2; }
-.badge.figure { position: relative; width: 40px; height: 40px; border: 1px solid var(--line); color: var(--accent); background: var(--sunk); }
+.badge.figure { position: relative; width: 40px; height: 40px; border-radius: 0; color: var(--accent); }
 .badge.figure svg { width: 28px; height: 28px; }
 [data-art] .agent .badge.figure { color: var(--ink); }
 [data-art] .agent.done .badge.figure, [data-art] .agent.quiet .badge.figure { color: var(--dim); }
@@ -181,8 +181,10 @@
 @keyframes lay-4 { 0%, 37% { opacity: .18; transform: none; } 37.01% { opacity: .18; transform: translateY(-3px); } 44%, 90% { opacity: 1; transform: none; } 100% { opacity: .18; transform: none; } }
 @keyframes lay-5 { 0%, 48% { opacity: .18; transform: none; } 48.01% { opacity: .18; transform: translateY(-3px); } 55%, 90% { opacity: 1; transform: none; } 100% { opacity: .18; transform: none; } }
 @keyframes lay-6 { 0%, 59% { opacity: .18; transform: none; } 59.01% { opacity: .18; transform: translateY(-3px); } 66%, 90% { opacity: 1; transform: none; } 100% { opacity: .18; transform: none; } }
-[data-art] .badge.figure { width: 44px; height: 44px; }
-[data-art] .badge.figure .glyph { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; fill: none; stroke-linecap: round; stroke-linejoin: round; --figure: light-dark(#6b3f22, #f0e0c2); --stone: light-dark(#c8932f, #d8b673); }
+[data-art] .badge.figure { width: 44px; height: 44px; margin-right: 5px; }
+[data-art] .badge.figure > svg { scale: 1.28; transform-origin: 50% 92%; overflow: visible; clip-path: inset(-12% -14% 0 -14% round 0 0 40% 40% / 0 0 26% 26%); } /* round shoulders, and room for hats and tools */
+[data-art] .badge.figure .glyph { width: 100%; height: 100%; fill: none; stroke-linecap: round; stroke-linejoin: round; --figure: light-dark(#6b3f22, #f0e0c2); --stone: light-dark(#c8932f, #d8b673); }
+[data-theme=egypt] .agent .badge.figure { margin-right: 9px; }
 [data-art] .agent.quiet .glyph { opacity: .65; }
-.glyph .gold { fill: var(--stone); } .glyph .body { fill: var(--figure); } .glyph .teal { fill: light-dark(#2f7f6f, #5fb3a2); } .glyph .cutfill { fill: var(--sunk); } .glyph .red { fill: light-dark(#b5482c, #e0805a); } .glyph .locks { fill: light-dark(#2e1b10, #96724a); } .glyph .rope { stroke: var(--stone); stroke-width: 2.8; }
-.glyph .cut { stroke: var(--sunk); stroke-width: 1.3; } .glyph .cut.thin { stroke-width: 1.15; } .glyph .cobra { stroke: var(--stone); stroke-width: 1.8; } .glyph .iron { stroke: light-dark(#5f6668, #8e9a9b); stroke-width: 2.8; } .glyph .zed { stroke: var(--ink); stroke-width: 1.6; }
+.glyph .gold { fill: var(--stone); } .glyph .body { fill: var(--figure); } .glyph .teal { fill: light-dark(#2f7f6f, #5fb3a2); } .glyph .cutfill { fill: var(--back); } .glyph .red { fill: light-dark(#b5482c, #e0805a); } .glyph .locks { fill: light-dark(#2e1b10, #96724a); } .glyph .rope { stroke: var(--stone); stroke-width: 2.8; }
+.glyph .cut { stroke: var(--back); stroke-width: 1.3; } .glyph .cut.thin { stroke-width: 1.15; } .glyph .cobra { stroke: var(--stone); stroke-width: 1.8; } .glyph .iron { stroke: light-dark(#5f6668, #8e9a9b); stroke-width: 2.8; } .glyph .zed { stroke: var(--ink); stroke-width: 1.6; }

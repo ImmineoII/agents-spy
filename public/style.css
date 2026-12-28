@@ -161,10 +161,11 @@ svg { width: 16px; height: 16px; fill: currentColor; flex: none; display: block;
 .icon { background: none; border-color: transparent; color: var(--dim); padding: 5px; }
 .icon:hover { color: var(--ink); background: var(--sunk); }
 .badge { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none; }
-.badge.boss { background: var(--accent); color: var(--on-accent); }
-.badge.user { background: var(--sunk); color: var(--accent); }
-.badge:is(.boss, .user) svg { width: 20px; height: 20px; }
-.badge.boss .hole { fill: var(--accent); } .badge.user .hole { fill: var(--sunk); }
+/* Portraits stand on the box itself. They are larger than their place in the row, so that the row keeps its height. */
+.box { --back: var(--panel); } .box.session.needs { --back: var(--needs-bg); } .box.agent:is(.done, .quiet) { --back: var(--bg); }
+.badge:is(.boss, .user) { color: var(--accent); }
+.badge:is(.boss, .user) svg { width: 32px; height: 32px; margin: -3px; }
+.badge .hole { fill: var(--back); }
 .badge.pencil { background: var(--note-line); color: var(--note-ink); }
 
 /* board */

@@ -127,7 +127,7 @@ function icon(name) {
   svg.append(path);
   return svg;
 }
-// Default's 4 sessions and 12 agents, drawn over each other in order. 'hole' shows the badge through.
+// Default's 4 sessions and 12 agents, drawn over each other in order. 'hole' shows the box through.
 const dot = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0 ${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 const SUIT = 'M2.500 22c0-5 2.300-8.600 6-9.700L12 21l3.500-8.700c3.700 1.100 6 4.700 6 9.700Z M10.500 12h3l-.7 2 1 3.600L12 20l-1.800-2.400 1-3.600Z';
 const SHADES = 'M7 6H17V7L16.300 8.800H13.300L12.500 7.200H11.500L10.700 8.800H7.700L7 7Z';
