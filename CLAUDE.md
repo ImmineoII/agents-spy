@@ -43,7 +43,7 @@ Session state comes from hooks that write one word to `data/state/<session>`, co
 | `toolbox.js` | The Skills panel |
 | `demo.js` | The Demo project. It answers `/api` requests in the page, so nothing reaches the server |
 | `egypt.js`, `whip.js` | Egypt: artwork, chains, whip and motion |
-| `sound.js`, `tick.js` | The sound when a session needs you; a clock that also runs on time in a background tab |
+| `sound.js`, `tick.js` | The sounds when a session needs you or goes idle; a clock that also runs on time in a background tab |
 | `logo.svg` | The logo, also the tab icon and in README.md |
 | `banter.js` | Small talk in every illustrated theme: phrases and speech bubbles |
 | `orchestra.js` | Orchestra: artwork, staves and motion |
@@ -68,7 +68,7 @@ Every illustrated theme must have all of this, at the standard of the others. `s
 1. **4 bosses** (the sessions): four different characters in one style, none of which can be mistaken for a worker.
 2. **12 workers** (the agents), each different from the other eleven in every state, also at 42 px: hair, skin, clothes or hat, and a tool of
    their own. Separate drawings for working, finished and no recent activity. They face the boss. A failed box shows a broken object instead of a person.
-3. **Status icons** for working, needs you, your turn and failed, each a thing from the theme and clear at 18 px.
+3. **Status icons** for working, needs you, idle and failed, each a thing from the theme and clear at 18 px.
 4. **Links of its own** between boss and workers, not a recoloured line: something that travels or runs along them towards whoever is
    working, still and faded for the others. They follow boxes that move, and also work stacked on a phone.
 5. **Movement with a character of its own** for both: the boss goes from worker to worker, and the workers move while they work.

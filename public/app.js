@@ -14,10 +14,10 @@ import { copyButton } from '/markdown.js';
 import { drawWhips } from '/whip.js';
 import { createToolbox } from '/toolbox.js';
 import { createBanter } from '/banter.js';
-import { SOUND_NAMES, chooseSound, chosenSound, playSound, ringFor } from '/sound.js';
+import { EVENTS, SOUND_NAMES, chooseSound, chosenSound, playSound, ringFor } from '/sound.js';
 
 const $ = (s) => document.querySelector(s);
-const STATE = { starting: 'Starting', working: 'Working', needs: 'Needs you', idle: 'Your turn', failed: 'Failed' };
+const STATE = { starting: 'Starting', working: 'Working', needs: 'Needs you', idle: 'Idle', failed: 'Failed' };
 
 let data = { projects: [], sessions: [] };
 let loaded = false;
@@ -441,27 +441,33 @@ themeMenu.addEventListener('beforetoggle', (e) => {
   themeMenu.replaceChildren(...Object.entries(THEMES).map(([name, label]) => h('button', { 'aria-current': name === root.dataset.theme && 'true',
     onclick: () => { themeMenu.hidePopover(); setTheme(name); $('#bar .themepick').focus(); } }, label)));
 });
+const soundWidth = () => Math.min(400, innerWidth - 24);
 const soundMenu = h('div', { id: 'sounds', class: 'dropdown', popover: 'auto' });
 const listen = async (name) => { if (!await playSound(name)) toast('The browser does not allow sound on this page'); };
+/** Two columns, one for each event: what it plays is chosen by its name, and the arrow only plays it. */
 function drawSounds() {
-  soundMenu.replaceChildren(h('p', { class: 'dim small' }, 'When a session needs you or fails'),
+  soundMenu.replaceChildren(...Object.entries(EVENTS).map(([event, { label: title }]) => h('div', { role: 'group', 'aria-label': `Sound when a session ${title.toLowerCase()}` },
+    h('p', { class: 'dim small' }, title),
     ...Object.entries(SOUND_NAMES).map(([name, label]) => h('div', { class: 'item' },
-      h('button', { 'data-sound': name, 'aria-current': name === chosenSound() && 'true', onclick: () => {
-        chooseSound(name); listen(name); drawSounds();
-        soundMenu.querySelector(`[data-sound=${name}]`).focus();
+      h('button', { 'data-sound': `${event}-${name}`, 'aria-pressed': `${name === chosenSound(event)}`, onclick: () => {
+        chooseSound(event, name); listen(name); drawSounds();
+        soundMenu.querySelector(`[data-sound=${event}-${name}]`).focus();
         $('#bar .soundpick').replaceWith(soundButton());
       } }, label),
-      name !== 'off' && h('button', { class: 'listen', title: 'Play', 'aria-label': `Play ${label}`, onclick: () => listen(name) }, icon('play')))));
+      name !== 'off' && h('button', { class: 'listen', title: 'Play', 'aria-label': `Play ${label}`, onclick: () => listen(name) }, icon('play')))))));
 }
 soundMenu.addEventListener('beforetoggle', (e) => {
   if (e.newState !== 'open') return;
   const at = $('#bar .soundpick').getBoundingClientRect();
   soundMenu.style.top = `${at.bottom + 6}px`;
-  soundMenu.style.left = `${Math.max(12, Math.min(at.left, innerWidth - 232))}px`;
+  soundMenu.style.left = `${Math.max(12, Math.min(at.left, innerWidth - soundWidth() - 12))}px`;
   drawSounds();
 });
-const soundButton = () => h('button', { class: `soundpick ${chosenSound() === 'off' ? 'off' : ''}`, popovertarget: 'sounds', title: `Sound: ${SOUND_NAMES[chosenSound()]}`,
-  'aria-label': `Sound when a session needs you, now ${SOUND_NAMES[chosenSound()]}` }, icon('bell'));
+const soundButton = () => {
+  const now = Object.entries(EVENTS).map(([event, { label }]) => `${label}: ${SOUND_NAMES[chosenSound(event)]}`);
+  return h('button', { class: `soundpick ${Object.keys(EVENTS).every((event) => chosenSound(event) === 'off') ? 'off' : ''}`, popovertarget: 'sounds', title: `Sounds\n${now.join('\n')}`,
+    'aria-label': `Sounds. ${now.join('. ')}` }, icon('bell'));
+};
 function renderBar(current) {
   const pick = (pid) => { menu.hidePopover(); restore(pid); go(pid); render(); };
   const item = (p) => {
@@ -512,7 +518,7 @@ function projectTab(p, current, openSession) {
       stateTag(first), h('span', { class: 'clip' }, first.state === 'needs' ? wants(first) : first.title)),
     urgent.length > 1 && h('button', { ...key('more'), class: 'want', title: names(urgent.slice(1)), onclick: () => go(p.id) }, `+${urgent.length - 1} more`),
     yours.length > 0 && h('button', { ...key('yours'), class: 'want quiet', title: `Claude has finished and waits for your next message:\n${names(yours)}`, onclick: () => (yours.length > 1 ? go(p.id) : open(yours[0])) },
-      h('span', { class: 'state idle' }, stateMark('idle'), yours.length > 1 ? `${yours.length} your turn` : 'Your turn')),
+      h('span', { class: 'state idle' }, stateMark('idle'), yours.length > 1 ? `${yours.length} idle` : 'Idle')),
     h('button', { ...key('x'), class: 'close', title: 'Dismiss. Pick it in the projects menu to bring it back', 'aria-label': `Dismiss ${p.name}`, onclick: () => dismiss(p) }, '×'));
 }
 // Projects closed with the x: { project: [questions it had then] }. One comes back when it asks something new.
