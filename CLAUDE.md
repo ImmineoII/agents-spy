@@ -51,11 +51,12 @@ Session state comes from hooks that write one word to `data/state/<session>`, co
 | `santa.js`, `santa.css` | Santa's Workshop: artwork, strings of lights, motion and look. Its class names start with `sw-` |
 | `corporate.js`, `corporate.css` | Corporate Inc: artwork, org chart, motion and look. Its class names start with `co-` |
 | `orio.js`, `orio.css` | Orio: artwork, constellations, flares, motion and look. Its class names start with `or-` |
+| `muna.js`, `muna-plans.js`, `muna.css` | Muna the Mangaka: artwork, traced outlines of its pictures, ink lines, motion and look. Its class names start with `mu-` |
 | `style.css`, `egypt.css`, `orchestra.css` | Base and Default look; layout shared by illustrated themes plus Egypt; Orchestra |
 
 - The page polls `/api/state` every 1.5 s and redraws the board, so nodes do not last. Anything that moves must take its position
   from the clock or from state kept outside the DOM, or it jumps at every redraw.
-- Boxes are measured at rest: clear their `translate` first (see `drawWhips`, `drawStaves`, `drawRails`, `drawLights`, `drawChart`, `drawStars`).
+- Boxes are measured at rest: clear their `translate` first (see `drawWhips`, `drawStaves`, `drawRails`, `drawLights`, `drawChart`, `drawStars`, `drawInk`).
 
 ## Themes
 
@@ -101,9 +102,11 @@ event of its own. It can be purely visual, like a conductor's baton that flies o
 | Orio | A starburst at a planet, with words and an answer |
 | Santa's Workshop | A snowball bursts on an elf's portrait and melts, without words |
 | Orchestra | The baton slips away, spins over the players and comes back, without words |
+| Muna the Mangaka | A drawn page is torn in half in front of the session, without words |
 
 - `figure(role, state, look)` draws boss 0 to 3 or worker 0 to 11. `cast()` in `app.js` hands out the numbers, so that the sessions of a
-  project and the agents of a session only repeat once all have been used; a theme never picks by id itself. `person(look)` in `orchestra.js` gives the twelve shared people (hair,
+  project and the agents of a session only repeat once all have been used; a theme never picks by id itself. A theme with `lead: true`
+  has a main character: boss 0 is the session on top when the page opens, as Muna is. `person(look)` in `orchestra.js` gives the twelve shared people (hair,
   skin, glasses, beard): dress them for the theme. Characters that are not people, like the planets of Orio, are drawn from scratch: no faces there, a companion in orbit takes the place of the tool, and light shows the state. **Default follows the same rule**, with 4 session and 12 agent icons in `app.js`.
 - Frames are CSS only: a `::after` on `.box.session`, `.box.agent` and `.box.note`, under the comment "frames" in each theme's stylesheet.
   Most are a 60 px SVG in a `border-image`, with 1 px of nothing around it, cut at 21 px: corners stay, and the 20 px in the middle of each

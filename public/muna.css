@@ -1,0 +1,81 @@
+/* Muna the Mangaka look: a printed page (light: white paper, black ink, hot pink) and the studio at three in the morning (dark).
+   The layout comes from egypt.css, which all illustrated themes share. Portraits share the size rules of orchestra.css (.bust). */
+@font-face { font-family: "Bangers"; src: url(/fonts/bangers.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+:root[data-theme=muna] {
+  --bg: light-dark(#faf9f6, #191622);
+  --panel: light-dark(#ffffff, #262233);
+  --sunk: light-dark(#eceaf0, #1f1b2a);
+  --line: light-dark(#cfcbd8, #443d58);
+  --ink: light-dark(#16141a, #f6f1ea);
+  --dim: light-dark(#5f5a6b, #aca5bb);
+  --accent: light-dark(#c91c5b, #ff7fa9);
+  --on-accent: light-dark(#ffffff, #33091a);
+  --work: light-dark(#1f7a45, #7fd89c);
+  --needs: light-dark(#8f5000, #ffd45c);
+  --needs-bg: light-dark(#fff3cf, #37301f);
+  --bad: light-dark(#6a3fb0, #c3a2ff);
+  --note: light-dark(#ffffff, #ffffff); --note-line: light-dark(#d9d5e2, #d9d5e2); --note-ink: #c91c5b;
+  --term: #191622;
+  --link-y: 38px;
+  --display: "Bangers", Impact, "Arial Black", sans-serif;
+}
+/* The display font has one weight, and needs a little air. */
+[data-theme=muna] :is(h2, .picker, .card h3, .termbar strong, .choices > strong, .note .row strong) { font-weight: 400; letter-spacing: .035em; font-size: 20px; line-height: 1.15; } [data-theme=muna] dialog h2 { font-size: 25px; } [data-theme=muna] .welcome strong { font-weight: 400; font-size: 36px; letter-spacing: .03em; }
+[data-theme=muna] .site strong { color: light-dark(#16141a, #fff4e6); font-weight: 400; font-size: 36px; letter-spacing: .03em; }
+[data-theme=muna] .site p { color: light-dark(#4d4859, #cdc6da); max-width: 380px; }
+[data-theme=muna] .meter { background: light-dark(#dedae6, #3a344b); }
+
+/* portraits: ink on paper, with a light edge at night */
+[data-theme=muna] .badge.figure { width: 48px; height: 48px; } [data-theme=muna] .agent .badge.figure { width: 46px; height: 46px; }
+[data-theme=muna] .badge.figure > svg { clip-path: none; } .mu-bust { filter: drop-shadow(0 0 .6px light-dark(#0000, #f6f1ea)) drop-shadow(0 0 .6px light-dark(#0000, #f6f1ea)); }
+[data-theme=muna] .agent.quiet .mu-bust { opacity: .6; }
+
+/* frames: a manga panel that is a little crooked, with speed lines, a sheet of manuscript paper, and a speech bubble */
+[data-theme=muna] .box.box.box.session { background: none; } /* also when it needs you or failed: the colour is inside the panel */
+[data-theme=muna] .box.session { box-shadow: none; border-radius: 0; padding: 20px 22px; --cut: polygon(0 0, 100% 5px, calc(100% - 5px) 100%, 4px calc(100% - 6px)); filter: drop-shadow(3px 4px 0 light-dark(#16141a24, #0006)); }
+[data-theme=muna] .box.session::before, [data-theme=muna] .box.session::after { content: ""; position: absolute; inset: -2px; z-index: -1; clip-path: var(--cut); }
+[data-theme=muna] .box.session::before { background: light-dark(#16141a, #f6f1ea); }
+[data-theme=muna] .box.session::after { inset: 3px; background: radial-gradient(130% 130% at 100% 100%, #0000 25%, var(--back) 72%) 100% 100% / 121px 81px no-repeat, repeating-conic-gradient(at 114% 122%, light-dark(#16141a3d, #f6f1ea30) 0 .7deg, #0000 0 4deg) 100% 100% / 120px 80px no-repeat, var(--back); }
+[data-theme=muna] .box.box.box.session[aria-current] { box-shadow: none; filter: drop-shadow(0 0 3px var(--glow)) drop-shadow(0 2px 10px var(--glow)); }
+[data-theme=muna] .box.agent { border-radius: 0; padding: 18px 20px; }
+[data-theme=muna] .box.agent::after { inset: -2px; border: 21px solid transparent; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='62' height='62' viewBox='-1 -1 62 62'%3E%3Crect x='.5' y='.5' width='59' height='59' fill='none' stroke='%238a8594'/%3E%3Crect x='7' y='7' width='46' height='46' fill='none' stroke='%235fa5dc' stroke-width='1.400'/%3E%3Cg id='a'%3E%3Cpath fill='none' stroke='%235fa5dc' stroke-width='1.400' d='M1 11.500h6M11.500 1v6M1 3.500h2.500v-2.500'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(90 30 30)'/%3E%3Cuse href='%23a' transform='rotate(180 30 30)'/%3E%3Cuse href='%23a' transform='rotate(270 30 30)'/%3E%3C/svg%3E") 21 / 21px round; }
+[data-theme=muna] .box.note { border: 3px solid #16141a; border-radius: 40px 48px 44px 50px / 44px 38px 48px 40px; padding: 18px 20px 22px 26px; background: var(--note); box-shadow: 0 0 0 1.500px light-dark(#0000, #f6f1ea); margin-bottom: 22px; }
+[data-theme=muna] .box.note::after { inset: auto auto -26px 46px; width: 36px; height: 27px; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='27'%3E%3Cpath d='M4 0Q9 14 2 24Q24 19 32 0Z' fill='%23fff'/%3E%3Cpath d='M4 2.500Q9 14 2 24Q24 19 32 2.500' fill='none' stroke='%2316141a' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat; }
+
+/* status */
+.mark.mu-drawing { height: 19px; } .mu-drawing .mu-stroke { color: var(--ink); stroke-dasharray: 34; animation: mu-write 2.400s linear infinite; animation-delay: var(--sync, 0s); } .mu-nib { color: var(--accent); animation: mu-hand 2.400s linear infinite; animation-delay: var(--sync, 0s); }
+@keyframes mu-write { 0% { stroke-dashoffset: 34; } 65%, 100% { stroke-dashoffset: 0; } }
+@keyframes mu-hand { 0% { transform: none; } 15% { transform: translate(4px, -5px); } 32% { transform: translate(8px, 1px); } 48% { transform: translate(13px, -2px); } 65%, 82% { transform: translate(22px, .500px); } 100% { transform: none; } }
+.mark.mu-look { color: var(--needs); height: 21px; animation: mu-hey 1.300s ease-in-out infinite; animation-delay: var(--sync, 0s); } .mu-bang { fill: var(--needs-bg); } @keyframes mu-hey { 0%, 55%, 100% { transform: none; } 12% { transform: scale(1.220) rotate(-7deg); } 26% { transform: scale(1.080) rotate(6deg); } 40% { transform: scale(1.120) rotate(-3deg); } }
+.mark.mu-tea { color: var(--accent); height: 20px; } .mu-steam { animation: mu-rising 3s ease-in-out infinite; animation-delay: var(--sync, 0s); } @keyframes mu-rising { 0%, 100% { opacity: .35; transform: translateY(1px); } 50% { opacity: 1; transform: translateY(-1px); } }
+.mark.mu-spilled { color: var(--bad); }
+
+/* the ornament in the header line */
+.mu-flourish { fill: currentColor; } .mu-gilt { fill: var(--accent); }
+
+/* the banner */
+.mu-wall-a { stop-color: light-dark(#faf9f6, #191622); } .mu-wall-b { stop-color: light-dark(#ffd9e6, #3a2c4d); } .mu-speck { fill: light-dark(#e8306f21, #ffffff0d); fill-opacity: 1; }
+.mu-side-a { stop-color: light-dark(#faf9f6, #191622); } .mu-side-b { stop-color: light-dark(#faf9f600, #19162200); }
+.mu-sky-a { stop-color: light-dark(#8cc9f2, #171a40); } .mu-sky-b { stop-color: light-dark(#e3f4ff, #55488f); } .mu-moon { fill: light-dark(#fff3b0, #fff0b8); stroke: #16141a; stroke-width: 1.5; }
+.mu-town { fill: light-dark(#7f93b8, #1d1a33); stroke: #16141a; stroke-width: 1.5; stroke-linejoin: round; } .mu-light { fill: #ffe08a; animation: mu-window 9s steps(1) infinite; } @keyframes mu-window { 0%, 60% { fill-opacity: 1; } 61%, 100% { fill-opacity: .12; } }
+.mu-frame { fill: none; stroke: #16141a; stroke-width: 4; stroke-linejoin: round; } .mu-sill, .mu-board { fill: light-dark(#d79a62, #7a5236); stroke: #16141a; stroke-width: 1.6; stroke-linejoin: round; }
+.mu-cord { fill: none; stroke: light-dark(#16141a, #b8b0c8); stroke-width: 1.5; } .mu-hung { animation: mu-sway 4.200s ease-in-out infinite; } @keyframes mu-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+.mu-beam { fill: light-dark(#fff3a838, #ffe9a326); } .mu-tail { transform-origin: 16px -4px; animation: mu-swish 3.600s ease-in-out infinite; } @keyframes mu-swish { 0%, 60%, 100% { transform: none; } 75% { transform: rotate(-16deg); } 88% { transform: rotate(9deg); } }
+.mu-blink { transform-origin: 0 -37.500px; animation: mu-lids 5.200s linear infinite; } @keyframes mu-lids { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
+.mu-top-a { stop-color: light-dark(#e8b27a, #8a5d3c); } .mu-top-b { stop-color: light-dark(#cf9156, #5f3d28); } .mu-front { fill: light-dark(#a86d3a, #38241b); } .mu-edge { fill: none; stroke: #16141a; stroke-width: 2; }
+.mu-draft .plan { stroke-width: .7; stroke-dasharray: 2.600 1.600; stroke-opacity: .8; stroke-linejoin: round; stroke: light-dark(#5b7fae, #a9c8f0); fill: light-dark(#ffffff, #cfe0ff); fill-opacity: .12; }
+/* nothing hangs behind the text, wherever the edge of the scene is */
+@container board (min-width: 765px) and (max-width: 1320px) { .mu-pane-0, .mu-peg-0, .mu-peg-1, .mu-peg-2 { display: none; } } @container board (min-width: 765px) and (max-width: 1130px) { .mu-shelf-0 { display: none; } } @container board (min-width: 765px) and (max-width: 1020px) { .mu-pane-1, .mu-peg-3, .mu-peg-4 { display: none; } }
+@container board (max-width: 764px) { .mu-cord, .mu-peg { display: none; } }
+
+/* the ink from the mangaka to each assistant */
+.mu-lines { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 1; fill: none; }
+.mu-sketch { stroke: light-dark(#7d9cc4, #7f93b8); stroke-width: 1; stroke-linecap: round; stroke-opacity: .85; } .mu-sketch.second { stroke-opacity: .45; } .mu-run:not(.working) .mu-sketch { stroke: light-dark(#a5a0b0, #655f75); }
+.mu-ink { fill: light-dark(#16141a, #f6f1ea); } .mu-blot { fill: light-dark(#16141a, #f6f1ea); } .mu-run:not(.working) .mu-blot { fill: light-dark(#a5a0b0, #655f75); }
+.mu-speed { stroke: light-dark(#16141a, #f6f1ea); stroke-width: 1.8; stroke-linecap: round; opacity: 0; }
+.mu-rip { stroke: #fff; stroke-width: 5; stroke-linejoin: round; } .mu-scraps { fill: #fffdf6; stroke: #16141a; stroke-width: 1.2; stroke-linejoin: round; }
+@container board (min-width: 600px) { [data-theme=muna] .tree > .box.session { align-self: center; } }
+/* small talk (banter.js): real speech bubbles */
+[data-theme=muna] .bubble { background: #fff; color: #16141a; border: 2px solid #16141a; border-radius: 18px; } [data-theme=muna] .bubble::after { border-color: inherit; }
+[data-theme=muna] .bubble.worker { background: #fff0f5; }
+[data-theme=muna] .bubble.yell { background: #ffe45c; border-color: #e8306f; font: 400 17px/1.25 "Bangers", Impact, sans-serif; letter-spacing: .04em; }

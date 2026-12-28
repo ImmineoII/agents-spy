@@ -482,6 +482,72 @@ const FLARE = [
   ['A gentle nudge from your star.', 'That was gentle? My poles swapped!'],
   ['Say cheese! This is the flash.', 'My moon blinked. Do it again!'],
 ];
+// ---------- Muna the Mangaka: the mangaka and the assistants ----------
+const MANGAKA = [
+  'The editor is on the stairs! Draw faster!', 'More speed lines! He is only opening a door, but still!', 'Dawn is a deadline. The sun has no mercy.',
+  'Who gave the villain two left hands?', 'Every tear must sparkle! Every single one!', 'This hero needs a tragic past by page nine.',
+  'Bigger eyes! No, bigger! Good, now fix the ceiling.', 'The horse has five legs. In this chapter, that is wrong.', 'Ink it before I change my mind. Too late, I changed it.',
+  'We need a cliffhanger. Somebody find me a cliff.', 'The rival returns! With a scarf! In the wind!', 'Twelve pages by breakfast. I did not say whose breakfast.',
+  'Can you make this silence louder?', 'The crowd scene is yours. Eight hundred faces, all worried.', 'Draw a bicycle from memory. I believe in you. Nobody can.',
+  'Less background! More background! You see my problem.', 'He says one word and jumps. That takes four pages.', 'The readers voted. The potato is the hero now.',
+  'Do not lean on that page. Or that one. Just float.', 'Perfect hair takes time. We have none. Give him a helmet.', 'This panel has everything except a drawing.',
+  'Who screentoned the cat?', 'The fight has lasted nine chapters. Somebody should win soon.', 'Dramatic wind goes left to right in this studio!',
+  'I had a dream about the ending. I woke up before the end.', 'Remember: the smaller the nose, the bigger the feelings.', 'The magazine wants colour pages. We own black. And grey, on Fridays.',
+  'If it does not fit in the panel, let it break the panel!', 'Give the robot some emotions. Start with hunger.', 'I erased the wrong page. We never speak of it.',
+  'The school roof again. All important talks happen on roofs.', 'That is a lovely hand. It should not be on his knee.', 'New character! She has one line and forty accessories.',
+  'Straighten that ruler!', 'The volcano erupts on page six, with feelings.', 'Nobody sleeps until the final battle has shadows!',
+];
+const ASSISTANT = [
+  'I have drawn so many leaves that I am partly tree.', 'My dream was to draw heroes. I draw their bricks.', 'The ruler and I are no longer on speaking terms.',
+  'I put my own face in the crowd. Forty times.', 'This is my ninth coffee. I can hear the paper.', 'Sorry, the cat sat on the final battle.',
+  'I can do hands or feet. Not on the same person.', 'The noodles are for reference. All three bowls.', 'Is this a shadow or did I drop my lunch?',
+  'I speak only in sound effects now. Shuffle, shuffle.', 'My eraser is smaller than my hopes.', 'He asked for a calm sea. I gave him a flat line.',
+  'I have never seen a horse. It shows.', 'The correction fluid has its own chapter by now.', 'I only blink between panels.',
+  'That is not a mistake, it is foreshadowing.', 'My pen exploded. We can call it night.', 'I drew the explosion. It took longer than the war.',
+  'Somewhere under these pages there was a desk.', 'My wrist clicks in perfect rhythm.', 'I am on first-name terms with every brick in this city.',
+  'The hero has better hair than me and he is made of ink.', 'Reference photo? I ate the reference.', 'I coloured inside the lines, and now I feel empty.',
+  'The deadline moved! Closer. It moved closer.', 'I sneezed. It is a snow scene now.', 'I have ink in places where ink has no business.',
+  'One more building and I qualify as an architect.', 'My favourite panel is the white one.', 'I sharpened the pencil until it was gone. Very relaxing.',
+  'This page took nine hours. They will read it in two seconds.', 'I named the background person Gerald. He deserves a spin-off.', 'The perspective is correct if you tilt your life a little.',
+  'If I close one eye, both my drawings are good.', 'I fell asleep on the screentone. My cheek is a sunset.', 'The villain smiled at me. I had not drawn a smile.',
+];
+const ASSISTANT_YELL = [
+  'EIGHT HUNDRED FACES! I DO NOT KNOW EIGHT HUNDRED PEOPLE!', 'WHY DOES EVERY HERO LIVE NEXT TO A FOREST?!', 'MY HAND HAS LEFT ME FOR ANOTHER ARTIST!',
+  'THE CAT DRANK THE INK! THE CAT IS FINE! I AM NOT!', 'JUST ONCE, LET THEM TALK IN AN EMPTY ROOM!', 'He changed the HAIRSTYLE! On page SEVENTEEN!',
+  'WHO NEEDS A SWORD WITH FORTY-TWO JEWELS?!', 'I HAVE NOT SEEN MY BED SINCE CHAPTER THREE!', 'The noodles are COLD and so is my HEART!',
+  'GIVE THEM ALL MASKS! PROBLEM SOLVED!', 'THE RULER LIED TO ME!', 'No more LACE! No more FEATHERS! Dress them in SACKS!',
+  'IT IS A MANGA ABOUT CHESS! WHY IS THERE A DRAGON?!', 'I drew the CHAIN! Link by LINK! And he CROPPED it!', 'GERALD DOES NOT DESERVE THIS!',
+  'THE HERO SHOUTS FOR SIX PAGES! I WANT SIX PAGES TOO!', 'My sleeve ERASED the PRINCESS!', 'ONE MORE CHERRY BLOSSOM AND I BITE THE DESK!',
+  'WHO SITS ON A WET PAGE?! WHO?!', 'I ASKED FOR A WINDOW! YOU DREW ME ONE!', 'THE FINAL BATTLE HAS HAD FOUR FINALS!',
+  'He says SIMPLE BACKGROUND! It is a LIBRARY!', 'MY PEN HAS MORE HOLIDAYS THAN I DO!', 'NOBODY COUNTS THE ROOF TILES! EXCEPT ME! I COUNTED!',
+  'I QUIT! After this panel! And the NEXT one!', 'EVEN MY SHADOW NEEDS SHADING!', 'The editor SMILED! We are DOOMED!',
+  'SPEED LINES?! I AM ALREADY AT FULL SPEED!',
+];
+const MANGAKA_BACK = [
+  'Hold that face! I need it for page eleven.', 'Such rage. Such line quality.', 'Put it in a bubble with spikes.',
+  'You are right. Now draw it.', 'In the next volume you may rest.', 'The tall ones always shout at the inking stage.',
+  'I would cry with you, but the paper is wet.', 'Fine. Seven hundred faces.', 'That was very moving. It lacked a sunset.',
+  'Art is pain. Also rent.', 'Write that down! That is the villain\'s speech!', 'I once drew a whole navy. With a cold.',
+  'Nap under the desk. Ten minutes. Mind the cat.', 'We both know that you love the roof tiles.', 'Your anger is well composed, slightly left of centre.',
+  'I hear you. The neighbours hear you. The printer hears you.', 'I will give you a robot to draw. There, better?', 'Good shout, weak ending. Again, with a twist.',
+  'Then who will tell Gerald?', 'Shh. The ink can sense fear.', 'Take my good pen. No, the other good pen.',
+  'Nobody quits before the beach episode.', 'I only cropped it so that the readers would miss it.', 'That is chapter eighty in one sentence.',
+];
+const PRINTED = [
+  'Inked, toned and only a little bit smudged.', 'Page finished! Do not breathe on it.', 'The end. Unless it sells.',
+  'To be continued, but not by me.', 'I am going to look at something in colour.', 'Finished! It even has a floor.',
+  'My pen is dry and so are my eyes. Good night!', 'Last panel done. He walks into the sunset. So do I.', 'Send it to the printer before anybody looks at the horse.',
+  'I leave you my eraser. It has seen things.', 'Goodbye, Gerald. You were a wonderful bystander.', 'And they all lived happily until the sequel.',
+  'Off to sleep for one entire volume.', 'The hero won. I helped, with a ruler.', 'Tell the editor I turned into a bird.',
+  'My work here is drawn.', 'Exit, stage left, with speed lines.', 'If you find a mistake, it is a limited edition.',
+  'It is done. I may now remember my own name.', 'I signed it in the bushes. Look closely.', 'The city is finished. Please do not destroy it again.',
+  'I am off to touch real grass. For reference.', 'One page more in the world, one assistant less at the desk.', 'Closing the ink before the cat comes back.',
+  'That was my best tree. You will not notice it.', 'I fade to white, one panel at a time...', 'Flashback to this morning, when I still had energy...',
+  'Bye! My bubble is running out of sp...', 'THE END! THE ACTUAL END!', 'FREE! FREE AS AN UNSTAPLED PAGE!',
+  'NO MORE BRICKS! EVER!', 'I SEE THE SUN! IT HAS NO OUTLINE!', 'SLEEP ARC BEGINS NOW!',
+  'PUT ME ON THE COVER!',
+];
+
 // `punish` is what an agent gets for shouting, and `spoke` is what the boss does after speaking: it returns how long until `slam` is said.
 const SCRIPTS = {
   egypt: { order: deck(OVERSEER), answer: deck(AGENT), yell: deck(YELL), comeback: deck(COMEBACK), goodbye: deck(CLOSING),
@@ -491,6 +557,7 @@ const SCRIPTS = {
   santa: { order: deck(SANTA), answer: deck(ELF), yell: deck(ELF_YELL), comeback: deck(SANTA_BACK), goodbye: deck(WRAPPED) },
   corporate: { order: deck(MANAGER), answer: deck(INTERN), yell: deck(INTERN_YELL), comeback: deck(MANAGER_BACK), goodbye: deck(LOGGED_OFF), next: nextShout, blast: deck(BLAST) },
   orio: { order: deck(SUN), answer: deck(WORLD), yell: deck(WORLD_YELL), comeback: deck(SUN_BACK), goodbye: deck(SET), next: nextPlanet, burst: deck(FLARE) },
+  muna: { order: deck(MANGAKA), answer: deck(ASSISTANT), yell: deck(ASSISTANT_YELL), comeback: deck(MANGAKA_BACK), goodbye: deck(PRINTED) },
 };
 /** How far a box is from its place at rest: what it moves itself, plus the lists it is in. */
 function offset(box, tree) {

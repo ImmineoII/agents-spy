@@ -7,6 +7,7 @@ import { drawRails, kitchen } from '/kitchen.js';
 import { drawLights, santa } from '/santa.js';
 import { corporate, drawChart } from '/corporate.js';
 import { drawStars, orio } from '/orio.js';
+import { drawInk, muna } from '/muna.js';
 import { demoAnswer, withDemo } from '/demo.js';
 import { createChat } from '/chat.js';
 import { createGit } from '/git.js';
@@ -23,10 +24,10 @@ let data = { projects: [], sessions: [] };
 let loaded = false;
 
 // ---------- themes ----------
-const THEMES = { plain: 'Default', egypt: 'Egypt', orchestra: 'Orchestra', kitchen: "Hell's Kitchen", santa: "Santa's Workshop", corporate: 'Corporate Inc', orio: 'Orio' }; // data-theme in the styles -> its name in the menu
+const THEMES = { plain: 'Default', egypt: 'Egypt', orchestra: 'Orchestra', kitchen: "Hell's Kitchen", santa: "Santa's Workshop", corporate: 'Corporate Inc', orio: 'Orio', muna: 'Muna the Mangaka' }; // data-theme in the styles -> its name in the menu
 const root = document.documentElement;
 root.dataset.theme = Object.hasOwn(THEMES, localStorage.getItem('theme')) ? localStorage.getItem('theme') : 'egypt';
-const ART = { egypt, orchestra, kitchen, santa, corporate, orio }; // the illustrated themes: their pictures and words
+const ART = { egypt, orchestra, kitchen, santa, corporate, orio, muna }; // the illustrated themes: their pictures and words
 const art = () => ART[root.dataset.theme];
 const showTheme = () => { root.toggleAttribute('data-art', !!art()); };
 showTheme();
@@ -37,6 +38,7 @@ const TERMINAL = {
   santa: { background: '#0f1524', foreground: '#f2eee6', cursor: '#ff9c8c', selectionBackground: '#35425f' },
   corporate: { background: '#17181d', foreground: '#eef0f5', cursor: '#8ab4ff', selectionBackground: '#394666' },
   orio: { background: '#10183a', foreground: '#f7efdc', cursor: '#ffc06a', selectionBackground: '#3a4c8a' },
+  muna: { background: '#191622', foreground: '#f6f1ea', cursor: '#ff7fa9', selectionBackground: '#4a3a5c' },
 };
 const termTheme = () => (TERMINAL[root.dataset.theme] ?? { background: '#101312', foreground: '#e4eae7', cursor: '#63bda6', selectionBackground: '#35544c' });
 function setTheme(name) {
@@ -169,6 +171,7 @@ function plainFigure(name, look) {
 // keeps their looks while the page is open. The first choice follows from the id, so a reload gives the same people.
 const LOOKS = { boss: 4, user: 12 };
 const looks = new Map(); // session or agent -> its number
+const leads = new Map(); // session -> the number of the one that has the lead in its project: a theme with a `lead` gives that one its number 0
 function cast(role, ids) { // the oldest first
   const used = Array(LOOKS[role]).fill(0);
   for (const id of ids) if (looks.has(id)) used[looks.get(id)]++;
@@ -181,8 +184,14 @@ function cast(role, ids) { // the oldest first
     used[look]++;
   }
 }
+/** The session on top when a project is first shown has the lead, and keeps it while the page is open. */
+function castLead(ids) {
+  const lead = ids.map((id) => leads.get(id)).find((x) => x != null) ?? looks.get(ids[0]);
+  for (const id of ids) if (!leads.has(id)) leads.set(id, lead);
+}
 function badge(name, label, state, id) {
-  const look = looks.get(id) ?? 0;
+  const number = looks.get(id) ?? 0;
+  const look = name === 'boss' && art()?.lead ? (number - (leads.get(id) ?? number) + LOOKS.boss) % LOOKS.boss : number;
   const drawn = art() && name !== 'pencil';
   return h('span', { class: `badge ${drawn ? 'figure' : name}`, title: label, role: 'img', 'aria-label': label },
     drawn ? art().figure(name, state, look) : LOOKS[name] ? plainFigure(name, look) : icon(name));
@@ -750,6 +759,7 @@ function renderLive(p) {
   const focused = active && active.closest('.box')?.dataset.sid;
   const sessions = data.sessions.filter((s) => s.projectId === p.id);
   cast('boss', [...sessions].sort((a, b) => a.createdAt - b.createdAt).map((x) => x.id));
+  castLead(sessions.map((x) => x.id));
   for (const x of sessions) cast('user', [...x.agents].sort((a, b) => a.startedAt - b.startedAt).map((a) => `${x.id}/${a.id}`));
   live.style.setProperty('--sync', `-${Date.now() % 60000}ms`); // keeps animations in step across redraws
   live.replaceChildren(
@@ -763,7 +773,7 @@ function renderLive(p) {
   queueMicrotask(decorate); // once the board is on the page, before it is painted
 }
 const banter = createBanter(live);
-function decorate() { drawWhips(live); drawStaves(live); drawRails(live); drawLights(live); drawChart(live); drawStars(live); banter.place(); }
+function decorate() { drawWhips(live); drawStaves(live); drawRails(live); drawLights(live); drawChart(live); drawStars(live); drawInk(live); banter.place(); }
 new ResizeObserver(() => decorate()).observe($('#view')); // the boxes move when the board gets wider or narrower
 new ResizeObserver(decorate).observe(live);
 
