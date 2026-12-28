@@ -10,22 +10,23 @@ no test suite. See README.md for what it does.
 
 A second copy that leaves the user's projects and sessions alone:
 
-    PORT=4801 PLANNER_DATA=$(mktemp -d) PLANNER_SOCKET=agents-spy-test npm start
+    PORT=4801 AGENTS_SPY_DATA=$(mktemp -d) AGENTS_SPY_SOCKET=agents-spy-test npm start
 
 - `public/` files are read on every request: refreshing the page is enough. Root `*.js` files need a restart.
 - **A new file in `public/` must be added to `STATIC` in `server.js`**, and that needs a restart. Otherwise it is a 404.
-- Restarting the server does not stop sessions. `tmux -L planner kill-server` does: never run it, or stop a session, unless asked.
+- Restarting the server does not stop sessions. `tmux -L agents-spy kill-server` does: never run it, or stop a session, unless asked.
 
 ## Server
 
 | File | |
 |---|---|
-| `server.js` | HTTP API, storage (`data/planner.json`), tmux sessions, terminal sockets |
+| `server.js` | HTTP API, storage (`data/agents-spy.json`), tmux sessions, terminal sockets |
 | `activity.js` | Finds running sessions (`claude agents --json`) and reads Claude's transcripts: chats, agents, activity |
 | `screen.js` | Reads Claude's terminal screen, to turn its questions and menus into buttons |
 | `git.js` | Read-only git: graph, commit, changes |
 | `skills.js`, `tokens.js`, `stones.js`, `system.js` | Skills list, token counts, tokens per project for the banner, CPU/GPU/memory |
 | `toolbox.js` | Skills, MCP servers, plugins and agents of a project. Must never send a server's command, address or keys to the page |
+| `rename.js` | Brings over data and running sessions from the time the app was called Planner |
 | `statusline.js` | Run by Claude Code, not by the server: saves usage limits, model and effort |
 
 In tmux, a Claude session is `s-<id>` and a project's own terminal is `t-<project id>`. The latter is not stored: it exists while tmux has it.
@@ -96,7 +97,8 @@ Every illustrated theme must have all of this, at the standard of the others. `s
 - Transcripts and screens are internal to Claude Code and change without notice. Read them defensively, and never write to them.
 - Sessions with an `x-` id run in someone's own terminal: read only, unless the user moves them.
 - `data/` is the user's data: never edit or delete it, and use a second copy (above) for tests that write.
-- `planner` in file names, variables and the tmux server is the old name. Renaming it would lose running sessions and data.
+- The old name, Planner, belongs in `rename.js` only: it brings over old data and sessions that still run. Test changes to names there with
+  a session running, because the server forgets every session that tmux does not know.
 - Text on the page is plain, short English in sentence case.
 
 ## Before calling a change done

@@ -5,15 +5,16 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { ownStateFile } from './rename.js';
 
 const file = process.argv[2];
 const input = fs.readFileSync(0, 'utf8');
 
 try {
   const info = JSON.parse(input);
-  if (process.env.PLANNER_STATE_FILE) { // what the chat shows on its model and effort buttons
+  if (ownStateFile()) { // what the chat shows on its model and effort buttons
     const mine = { model: info.model?.display_name || null, modelId: info.model?.id || null, effort: info.effort?.level || null };
-    fs.writeFileSync(`${process.env.PLANNER_STATE_FILE}.json`, JSON.stringify(mine));
+    fs.writeFileSync(`${ownStateFile()}.json`, JSON.stringify(mine));
   }
   const limits = info.rate_limits || {};
   let saved = {};

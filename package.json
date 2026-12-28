@@ -1,5 +1,5 @@
 {
-  "name": "planner",
+  "name": "agents-spy",
   "version": "0.1.0",
   "private": true,
   "description": "Agents Spy: runs Claude Code sessions in your project folders",

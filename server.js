@@ -15,20 +15,23 @@ import { callable } from './skills.js';
 import { toolbox } from './toolbox.js';
 import { agentChat, inspect, messages, runningSessions, transcriptDir } from './activity.js';
 import * as repo from './git.js';
+import { STATE_FILE_VAR, moveData, moveSessions } from './rename.js';
 
 const run = promisify(execFile);
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 4747);
 const HOST = '127.0.0.1'; // this server can run commands: never expose it to the network
-const DATA = process.env.PLANNER_DATA || path.join(ROOT, 'data');
-const SOCKET = process.env.PLANNER_SOCKET || 'planner';
+const DATA = process.env.AGENTS_SPY_DATA || path.join(ROOT, 'data');
+const SOCKET = process.env.AGENTS_SPY_SOCKET || 'agents-spy';
 const STATE_DIR = path.join(DATA, 'state');
-const DB_FILE = path.join(DATA, 'planner.json');
+const DB_FILE = path.join(DATA, 'agents-spy.json');
 const USAGE_FILE = path.join(DATA, 'usage.json');
 const STONES_FILE = path.join(DATA, 'stone-tokens.json');
 const HOOKS_FILE = path.join(DATA, 'claude-hooks.json');
 
 fs.mkdirSync(STATE_DIR, { recursive: true });
+moveData(DB_FILE);
+if (!process.env.AGENTS_SPY_SOCKET) moveSessions(SOCKET); // before anything asks tmux what is running
 
 // ---------- storage ----------
 let db = { projects: [], sessions: [] };
@@ -74,7 +77,7 @@ function find(list, id, label) {
 // Claude reports its own state through hooks, which write one word to a file per session.
 const hook = (state, matcher) => ({
   ...(matcher ? { matcher } : {}),
-  hooks: [{ type: 'command', command: `printf ${state} > "$PLANNER_STATE_FILE"` }],
+  hooks: [{ type: 'command', command: `printf ${state} > "${STATE_FILE_VAR}"` }],
 });
 const quote = (s) => `'${s.replaceAll("'", `'\\''`)}'`;
 fs.writeFileSync(HOOKS_FILE, JSON.stringify({
@@ -178,7 +181,7 @@ async function startSession(project, { resumeId, title }, from = null) {
   if (claudeId !== resumeId) args.push('--session-id', claudeId);
 
   await tmux('new-session', '-d', '-s', id, '-c', cwd, '-x', '120', '-y', '50',
-    '-e', `PLANNER_STATE_FILE=${stateFile(id)}`, ...args);
+    '-e', `AGENTS_SPY_STATE_FILE=${stateFile(id)}`, ...args);
 
   const session = {
     id, claudeId, projectId: project.id,

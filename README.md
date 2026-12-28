@@ -52,11 +52,11 @@ every 10 finished, and at least four.
 ## Good to know
 
 - **Sessions and terminals keep running** when you close the browser or restart Agents Spy, because they live in a private tmux server.
-  Reach them without the browser with `tmux -L planner attach`; stop them all with `tmux -L planner kill-server`.
+  Reach them without the browser with `tmux -L agents-spy attach`; stop them all with `tmux -L agents-spy kill-server`.
 - **Your Claude settings are not changed.** Agents Spy passes its own hooks and status line when it starts a session.
 - **Security.** The server listens on 127.0.0.1 only and rejects requests from other sites. It has no login and can run
   commands as you, so never expose it through a tunnel or proxy.
-- **Backup.** Projects and notes are in `data/planner.json`.
+- **Backup.** Projects and notes are in `data/agents-spy.json`.
 - **Usage limits** cover your whole account, but only update when Claude replies in a session started from Agents Spy.
 - **Token counts** are input, cache writes and output. What was reread from the cache is in the tooltip. A session's count
   covers its current conversation, so `/clear` starts again.
@@ -70,9 +70,7 @@ every 10 finished, and at least four.
 | Variable | Default | |
 |---|---|---|
 | `PORT` | `4747` | |
-| `PLANNER_DATA` | `data/` | Folder for projects, notes and totals |
-| `PLANNER_SOCKET` | `planner` | Name of the tmux server |
-
-Agents Spy used to be called Planner, and then Maestro. The folder, the data file, the tmux server and these variables still use the name Planner.
+| `AGENTS_SPY_DATA` | `data/` | Folder for projects, notes and totals |
+| `AGENTS_SPY_SOCKET` | `agents-spy` | Name of the tmux server |
 
 To work on the code, read [CLAUDE.md](CLAUDE.md).
