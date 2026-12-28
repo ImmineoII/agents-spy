@@ -138,14 +138,17 @@ main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .done > .dot { background: var(--dim); }
 /* Links: a stem out of the parent, a rail down the children, an elbow into each. */
 .branch { list-style: none; margin: 0; padding: 0 0 0 18px; display: grid; grid-template-columns: minmax(0, auto); gap: 8px; position: relative; min-width: 0; }
-.branch::before { content: ""; position: absolute; left: 0; top: var(--link-y); width: 18px; border-top: 2px solid var(--line); }
+/* The lines of the Default look: green all the way from the session to an agent at work, grey to the others. */
+.branch { --wire: color-mix(in srgb, var(--dim) 65%, var(--bg)); }
+.branch::before { content: ""; position: absolute; left: 0; top: var(--link-y); width: 18px; height: 2px; background: var(--wire); }
 .branch > li { position: relative; padding-left: 18px; }
-.branch > li::before { content: ""; position: absolute; left: 0; top: var(--link-y); width: 18px; border-top: 2px solid var(--line); }
-.branch > li::after { content: ""; position: absolute; left: 0; top: -8px; bottom: 0; border-left: 2px solid var(--line); }
-.branch > li:first-child::after { top: var(--link-y); }
-.branch > li:last-child::after { bottom: auto; height: calc(var(--link-y) + 10px); }
-.branch > li:first-child:last-child::after { display: none; }
-.branch > li.working::before { border-color: var(--work); }
+.branch > li::before { content: ""; position: absolute; left: 0; top: var(--link-y); width: 18px; height: 2px; background: var(--wire); }
+.branch > li::after { content: ""; position: absolute; left: 0; --up: 8px; --elbow: calc(var(--link-y) + var(--up) + 2px); top: calc(-1 * var(--up)); bottom: 0; width: 2px; --green: 0px; background: linear-gradient(var(--work) var(--green), var(--wire) var(--green)); }
+.branch > li:first-child::after { --up: calc(-1 * var(--link-y)); } /* from the stem on; from the box above where they are stacked, see below */
+.branch > li:last-child::after { bottom: auto; height: var(--elbow); }
+.branch:has(> li.working)::before, .branch > li.working::before { background: var(--work); }
+.branch > li.working::after { --green: var(--elbow); } /* down to its own line */
+.branch > li:has(~ li.working)::after { --green: 100%; } /* on to the next one at work */
 .box.agent:hover { border-color: var(--accent); }
 .tokens { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); } .tokens + .tokens { color: var(--dim); }
 .from { display: block; margin-bottom: 3px; }
@@ -305,10 +308,11 @@ dialog .error { color: var(--bad); }
 @container board (max-width: 1190px) { #view :is(.box.session, .box.agent) { width: 300px; } } /* room for an agent of an agent */
 @container board (max-width: 1095px) { /* no room for that: they go below the agent that started them */
   .branch li { flex-direction: column; } .branch li > .branch { margin-top: 8px; padding-left: 0; } .branch .branch::before { display: none; }
+  .branch .branch > li:first-child::after { --up: 17px; } /* from where the round corner of the box ends */
 }
 @container board (max-width: 770px) { #view :is(.box.session, .box.agent) { width: 240px; } }
 @container board (max-width: 599px) {
-  .tree, .branch li { flex-direction: column; } .tree > .branch, .branch li > .branch { margin-top: 8px; padding-left: 0; } .branch::before { display: none; }
+  .tree, .branch li { flex-direction: column; } .tree > .branch, .branch li > .branch { margin-top: 8px; padding-left: 0; } .branch::before { display: none; } .branch > li:first-child::after { --up: 17px; }
   #view .box, .branch, .tree { width: 100%; } .branch { grid-template-columns: minmax(0, 1fr); }
 }
 
