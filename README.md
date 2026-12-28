@@ -20,9 +20,12 @@ The demo is made up: it uses no tokens and touches no files.
 
 - **Board.** Every Claude session in the project's folder with its agents, live: state, current activity, time and tokens.
   Sessions started in another terminal appear too, with a dashed border: read along, copy them, or move them here.
-- **Chat.** Click a session to talk to Claude in a panel over the board. Permission questions become buttons, `/` lists the
-  skills and commands, and buttons under the message change the mode, model and effort for that session only.
-  **Show terminal** replaces the chat with the real terminal. Clicking an agent opens its conversation, read only.
+- **Claude's terminal.** Click a session to open its real terminal in a panel over the board. An agent opens the terminal of its
+  session, because it has none of its own.
+- **Chat.** **Show chat** replaces the terminal with a chat, and **Show agent chat** with the agent's conversation, read only.
+  Permission questions become buttons, `/` lists the skills and commands, and buttons under the message change the mode,
+  model and effort for that session only.
+  Sessions from another terminal and the demo always open as a chat.
 - **Terminal.** A shell in the project's folder, in the same panel. There is one per project, and it keeps running when you
   close the panel. Type `exit` or press **End terminal** to stop it.
 - **Git.** The repository's branches, tags, commits and uncommitted changes as a graph. It only reads, never changes anything.

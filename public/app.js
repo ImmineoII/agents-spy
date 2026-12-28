@@ -996,7 +996,9 @@ function renderShell(p) {
   renderTerm({ id: `t-${p.id}` });
 }
 panes.append($('#terms'));
-let terminalOpen = false;
+let terminalOpen = true; // what a session or agent opens with. "Show chat" lasts until something else is opened
+let openedAt = null;
+const hasTerminal = (s) => !s.external && !s.demo;
 function showTerminal(on) { if (on && route().session?.demo) return toast('The demo has no real terminal'); terminalOpen = on; render(); }
 function showDiffs(on) {
   diffs = on;
@@ -1016,7 +1018,8 @@ function drawAgentBar(a) {
   if (termBar.dataset.sig === sig) return;
   termBar.dataset.sig = sig;
   barStart.replaceChildren(barTitle(a.title, `${a.title}, agent of ${a.parentTitle}`, a.state && h('span', { class: `state ${a.state}` }, stateMark(a.state), AGENT_STATE[a.state])));
-  barEnd.replaceChildren(diffsButton(), closePanel(a));
+  const s = route().session;
+  barEnd.replaceChildren(diffsButton(), ...(hasTerminal(s) ? [h('button', { onclick: () => showTerminal(true) }, 'Show terminal')] : []), closePanel(a));
 }
 function renderAgent(s, aid) {
   const id = `${s.id}/agents/${aid}`;
@@ -1029,16 +1032,17 @@ function renderAgent(s, aid) {
   drawAgentBar(viewed);
   chat.show(viewed);
 }
-function renderSession(s) {
+/** An agent has no terminal of its own: it runs in the one of its session, so that is what `agent` opens too. */
+function renderSession(s, agent) {
   viewed = null;
   delete termBar.dataset.sig;
   drawTokens(s);
-  const terminal = terminalOpen && !s.external && !s.demo;
+  const terminal = terminalOpen && hasTerminal(s);
   barStart.replaceChildren(barTitle(s.title, s.title, stateTag(s)));
   barEnd.replaceChildren(
     ...(terminal ? [] : [diffsButton()]), // the terminal shows them its own way
     ...(s.external ? [] : [
-      h('button', { onclick: () => showTerminal(!terminalOpen) }, terminal ? 'Show chat' : 'Show terminal'),
+      h('button', { onclick: () => showTerminal(!terminalOpen) }, !terminal ? 'Show terminal' : agent ? 'Show agent chat' : 'Show chat'),
       h('button', { class: 'stop', onclick: () => stop(s) }, 'Stop session')]),
     closePanel(s));
   panes.classList.toggle('terminal', terminal);
@@ -1137,7 +1141,8 @@ function render() {
     if (git) renderGit(project);
     if (tools) renderTools(project);
     if (shell) renderShell(project);
-    if (session) { if (agent) renderAgent(session, agent); else renderSession(session); }
+    if (openedAt !== location.hash) { openedAt = location.hash; terminalOpen = true; }
+    if (session) { if (agent && !(terminalOpen && hasTerminal(session))) renderAgent(session, agent); else renderSession(session, agent); }
   } else renderOverview();
   renderStrip();
   const needs = data.sessions.filter((s) => s.state === 'needs' && !s.demo).length;
