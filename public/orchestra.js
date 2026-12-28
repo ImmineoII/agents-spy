@@ -1,0 +1,396 @@
+// Artwork for the Orchestra look: a night at the opera. The session is the conductor, its agents are the players,
+// and the tokens a project uses build concert halls.
+import { LAYOUTS, el, gradient, placeOf, standing, turn, widthOf } from '/egypt.js';
+
+const UNIT = 42; // notes for one hall
+const part = (cls, d, more) => el('path', { class: cls, d, ...more });
+const group = (attrs, ...kids) => el('g', attrs, ...kids);
+
+// ---------- portraits, in profile ----------
+const HEAD = 'M12 17C11.500 10 16 6.800 21 6.800C26 6.800 28 10.500 28.200 14.600L31.400 19.300C31.600 20 30.300 20.200 29.400 20.300L29.900 21.800 29 22.700 29.500 23.900C29.400 25.600 28.600 26.600 27 26.800L23.500 27.200V33.500H15V26C13 23.500 12.200 20.500 12 17Z';
+const coat = () => [part('coat', 'M1 40C3 34.500 9.500 32 16 31L23.500 31C29.500 32 34.500 35 36 40Z'), part('shirt', 'M17.500 31.500L24 31.300 27.500 40H21Z')];
+const EYE = 'M23.700 17.800C24.700 16.700 26.500 16.700 27.500 17.900C26.500 18.700 24.700 18.700 23.700 17.800Z';
+// The conductor: silver hair swept back, tailcoat and white tie, the baton raised.
+const conductor = () => [
+  ...coat(), part('skin', HEAD),
+  part('silver', 'M28.300 11.500C27.500 6.500 22.500 3.300 16.500 4.300C9 5.500 5.500 11 6.300 17C4.800 19.500 4.500 23 6.500 26C8.300 28.300 11.500 28.800 14.500 27.500C16.500 24.500 16.200 21.500 17.800 18.500C19.300 15.500 20 13 23 12.300C25 11.800 26.800 12.300 28.300 11.500Z'),
+  part('lines', 'M10 12C13 8.500 18 7.300 23 8.300M8.500 18C10.500 14.500 13.500 12 17 11M8.500 23.500C10 20.500 12 18.500 14 17'),
+  part('inkfill', EYE), part('ink', 'M23 15.300C24.500 14.200 26.300 14.200 27.700 15.200M27.300 24.200L29.300 24'),
+  part('shirt', 'M20.500 31.300L25.500 29.300V34L20.500 32.500ZM25 31L29.800 29.200V34Z'), group({ class: 'beat' }, part('baton', 'M33 36L38 12.500'), part('cork', 'M32.700 37.500L33.300 34.500')),
+];
+// A player: hair and instrument depend on who it is.
+const HAIR = [
+  ['M12 18.500C9.500 9 15.500 4.300 21.500 5C26 5.500 28.500 8.500 28.300 11.800C23.500 12.300 20.500 13.500 18.800 17.500L15.500 20.500Z', 'M12.500 11a4.800 4.800 0 1 0-9.600 0 4.800 4.800 0 1 0 9.600 0Z'], // a bun
+  ['M12.500 21C10 11.500 13 5 21 5C26.500 5 28.800 8.500 28.300 11.500C24.500 10.500 20.500 11 19 13L17.800 18.500 15.500 18Z'], // short
+  ['M28.500 11.500C30 8 27 4.500 23.500 5.300C21.500 2.800 17 3 15.500 5.300C11.500 4.800 8.800 8 10 11.500C7.300 13.500 7.500 17.800 10 19.300C9.800 22.500 12.500 24.500 15 23.500L17.500 18.500C18.500 15 21 12.500 28.500 11.500Z'], // curls
+  ['M28.300 11.800C27.500 6.500 23.500 4.300 18.500 5C10.500 6 9 13 9.500 20C9.800 25.500 7.500 28.500 6 31C10.500 33 15.500 31.500 16.500 28C17 23.500 17 20 18.800 16.800C20.500 13.500 24 12.800 28.300 11.800Z'], // long
+];
+const PLAYS = [
+  () => [part('wood', 'M24.500 27.500C27 24.500 31 26 31.500 28.500C33.500 27.500 37 29 36.500 32.500C36 35.500 31.500 36 30 33.800C27.500 35 23 31.500 24.500 27.500Z'), part('string', 'M27 29.500L44 36'), part('baton', 'M22 38.500L37.500 21')], // violin
+  () => [part('brass-line', 'M29.800 22.800H37M33 25.500H39'), part('brass', 'M35 21.200L43 16.500V29.500L35 24.500Z'), part('brass-line', 'M31.500 20.500V27.500M34 20.500V27.500')], // trumpet
+  () => [part('silver-line', 'M26.500 24.800L43 27.200'), part('inkdots', 'M32.500 25.700V25.700M35.500 26.100V26.100M38.500 26.500V26.500')], // flute
+  () => [part('black-line', 'M29.800 23.300L37.500 38'), part('keys', 'M32 27.300V27.300M33.600 30.400V30.400M35.200 33.500V33.500'), part('silver-line thin', 'M36.500 39.500L39.500 38')], // clarinet
+  () => [part('brass-line', 'M35.500 16.500L41 27H30.500Z'), part('string', 'M35.500 16V10'), part('silver-line thin', 'M30 32.500L33.800 28.500')], // triangle
+];
+const pick = (id, n, salt) => { let x = salt; for (const c of String(id ?? '')) x = (x * 31 + c.charCodeAt(0)) >>> 0; return ((x ^ (x >>> 7)) >>> 0) % n; };
+const player = (state, id) => [
+  ...coat(), part('skin', HEAD), ...HAIR[pick(id, HAIR.length, 7)].map((d) => part(`hair-${pick(id, 3, 3)}`, d)),
+  ...(state === 'done' ? [part('ink', 'M23.500 18.300C24.600 16.800 26.500 16.800 27.500 18.200M25.500 23C26.500 24.600 28 24.500 29.200 23.500'), part('stem', 'M33.500 40L34.500 30'), part('rose', 'M38.800 27.500a4.300 4.300 0 1 0-8.600 0 4.300 4.300 0 1 0 8.600 0Z'), part('petal', 'M33 28.500C33 26 36.500 26 36.500 28C36.500 29.500 34.500 29.700 34.500 28.300')]
+    : state === 'quiet' ? [part('ink', 'M23.500 17.700C24.600 19.200 26.500 19.200 27.500 18M27.500 23.900L29.200 24')]
+      : [part('inkfill', EYE), part('ink', 'M23.300 15.200L27.500 15.400'), ...PLAYS[pick(id, PLAYS.length, 1)]()]),
+  part('shirt', 'M19.500 31.300L24 29.500V33.800ZM23.500 31.300L28 29.500V33.800Z'),
+];
+function figure(role, state, id) {
+  if (state === 'failed') return el('svg', { viewBox: '0 0 40 40', class: 'bust boss', 'aria-hidden': 'true' }, part('snapped', 'M9 32L18.500 21.500M22 19L31 9M18.500 21.500L20.500 24.500M22 19L19.800 16'), part('cork', 'M8 33.500L11 30'));
+  if (role === 'boss') return el('svg', { viewBox: '0 0 40 40', class: 'bust boss', 'aria-hidden': 'true' }, ...conductor());
+  const shown = ['done', 'quiet'].includes(state) ? state : 'working';
+  return el('svg', { viewBox: '-4 0 44 44', class: 'bust player', 'aria-hidden': 'true' }, group({ transform: 'translate(40 1.5) scale(-1 1)' }, ...player(shown, id)), ...(shown === 'quiet' ? [part('zed', 'M4 6H8.500L4 11.500H8.500')] : []));
+}
+
+// ---------- status ----------
+const mark = (state) => ({
+  // A metronome, ticking.
+  working: () => el('svg', { viewBox: '0 0 22 24', class: 'mark metronome', 'aria-hidden': 'true' }, part('case', 'M7.500 2.500H14.500L19.500 21.500H2.500Z'), part('base', 'M4 16.500H18'), part('arm', 'M11 17.500V4.500'), part('weight', 'M8.900 8H13.100V11H8.900Z')),
+  // A fermata: hold until the conductor says so. That is you.
+  needs: () => el('svg', { viewBox: '0 0 26 20', class: 'mark fermata', 'aria-hidden': 'true' }, part('arch', 'M3 17C3 -.5 23 -.5 23 17'), el('circle', { cx: 13, cy: 14.5, r: 3 })),
+  // The baton is handed to you.
+  idle: () => el('svg', { viewBox: '0 0 24 24', class: 'mark handover', 'aria-hidden': 'true' }, part('stick', 'M7.500 16.500L20 4'), el('circle', { cx: 5.8, cy: 18.2, r: 3.6 }), part('beat', 'M12 4.500C9 5 6.500 7 5.500 10M20 12.500C19.500 15.500 17.500 18 14.500 19')),
+})[state]?.();
+
+// The ornament in the header line: a fermata between two flourishes.
+const ornament = () => el('svg', { viewBox: '0 0 120 20', class: 'winged flourish', 'aria-hidden': 'true' },
+  part('', 'M49 14C49 2 71 2 71 14'), el('circle', { cx: 60, cy: 12.5, r: 1.9 }),
+  ...[1, -1].map((s) => group({ transform: s < 0 ? 'translate(120 0) scale(-1 1)' : 'translate(0 0)' }, part('', 'M46 11C38 11 35 5 28 5C22.500 5 20.500 11.500 25 12.500C28.500 13 29.500 8.500 26.500 8.500M46 11C36 14.500 22 15.500 2 11'))));
+
+// ---------- concert halls ----------
+// Each one is drawn on 100 units of width, from the ground (0) up to about -60.
+const rect = (cls, x, y, w, h, r = 0) => el('rect', { class: cls, x, y, width: w, height: h, rx: r });
+const arches = (from, step, n, y, w, h) => part('lit-window', Array.from({ length: n }, (_, i) => { const x = from + i * step; return `M${x} ${y}V${y - h + w / 2}a${w / 2} ${w / 2} 0 0 1 ${w} 0V${y}Z`; }).join(''));
+const HALLS = [
+  { // a temple of music: columns and a pediment
+    plan: 'M3 0V-4H8V-38H14L50-57 86-38H92V-4H97V0Z',
+    draw: () => [rect('wall', 8, -38, 84, 34), arches(16.5, 12.600, 6, -5, 6, 20), rect('dark', 66, -38, 26, 34), ...Array.from({ length: 7 }, (_, i) => rect('pillar', 10.500 + i * 12.600, -34, 4, 30)), rect('trim', 6, -39, 88, 5), part('wall', 'M12 -39L50 -57 88 -39Z'), part('dark', 'M50 -57L88 -39H62Z'), el('circle', { class: 'gilt', cx: 50, cy: -45, r: 3.4 }), rect('trim', 3, -4, 94, 4), part('gilt-line', 'M50 -57V-61')],
+  },
+  { // white sails by the water
+    plan: 'M2 0V-9H9C11-30 21-42 34-46L35-40C41-49 48-54 57-57L58-38C64-42 71-44 79-45L80-29C84-31 88-31 93-31L90-9H98V0Z',
+    draw: () => [part('sail', 'M9 -9C11 -30 21 -42 34 -46C37 -32 35 -20 30 -9Z'), part('dark', 'M34 -46C37 -32 35 -20 30 -9H25C31 -20 34 -32 34 -46Z'), part('sail', 'M27 -9C29 -36 42 -52 57 -57C61 -38 57 -22 50 -9Z'), part('dark', 'M57 -57C61 -38 57 -22 50 -9H43C52 -22 57 -38 57 -57Z'), part('sail', 'M52 -9C55 -28 66 -41 79 -45C82 -30 79 -18 73 -9Z'), part('dark', 'M79 -45C82 -30 79 -18 73 -9H67C75 -18 79 -30 79 -45Z'), part('sail', 'M74 -9C77 -20 84 -28 93 -31C95 -21 93 -14 90 -9Z'), part('lit-window', 'M29 -9C30 -14 32 -17 35 -19L39 -9ZM54 -9C55 -13 57 -16 60 -18L64 -9Z'), rect('trim', 2, -9, 96, 9), rect('lit-window', 8, -5.500, 84, 1.600)],
+  },
+  { // the great opera: arcades, corner domes and a crown of copper
+    plan: 'M4 0V-33H9C9-41 19-41 19-33H28C28-56 72-56 72-33H81C81-41 91-41 91-33H96V0Z',
+    draw: () => [part('copper', 'M28 -32C28 -56 72 -56 72 -32Z'), part('dark', 'M56 -49.500C66 -47 72 -41 72 -32H58Z'), part('gilt-line', 'M50 -50V-53M46.500 -59C45 -54.500 47 -53 50 -53C53 -53 55 -54.500 53.500 -59M50 -53V-58'), part('gilt', 'M9 -32C9 -42 19 -42 19 -32ZM81 -32C81 -42 91 -42 91 -32Z'), rect('wall', 4, -33, 92, 31), rect('dark', 68, -33, 28, 31), arches(9.500, 12.300, 7, -2, 7.500, 13), arches(10.300, 12.300, 7, -19, 5.800, 9.500), rect('trim', 3, -18, 94, 2.200), rect('trim', 3, -34, 94, 2.600), rect('trim', 1, -2, 98, 2)],
+  },
+  { // glass waves on a brick warehouse
+    plan: 'M14 0V-52C20-45 27-45 33-54C39-46 46-43 53-51C60-43 68-45 75-58C79-52 83-51 86-53V0Z',
+    draw: () => [part('glass', 'M14 -23V-52C20 -45 27 -45 33 -54C39 -46 46 -43 53 -51C60 -43 68 -45 75 -58C79 -52 83 -51 86 -53V-23Z'), part('dark', 'M62 -23V-46.500C67 -48 71 -51 75 -58C79 -52 83 -51 86 -53V-23Z'), part('glazing', Array.from({ length: 5 }, (_, r) => `M16 ${-26 - r * 4.500}H84`).join('')), rect('brick', 14, -21, 72, 21), rect('dark', 62, -21, 24, 21), part('lit-window', Array.from({ length: 24 }, (_, i) => `M${19 + (i % 8) * 8.400} ${-17 + Math.floor(i / 8) * 6}h2.600v2.800h-2.600Z`).join('')), part('lit-window', 'M20 -31h5v3h-5ZM37 -36h5v3h-5ZM50 -27h5v3h-5ZM67 -40h5v3h-5ZM74 -31h5v3h-5ZM29 -45h4v3h-4Z')],
+  },
+  { // the round hall under its glass dome
+    plan: 'M6 0V-31H13C20-54 80-54 87-31H94V0Z',
+    draw: () => [part('glass', 'M13 -31C20 -54 80 -54 87 -31Z'), part('glazing', 'M50 -48.300V-31M36 -47C32 -42 30 -37 29 -31M64 -47C68 -42 70 -37 71 -31M18 -39.500H82'), part('gilt', 'M46 -48H54L52 -53H48Z'), rect('brick', 6, -31, 88, 31), part('dark', 'M70 -31H94V0H70Z'), arches(11, 11.700, 7, -13, 7, 12), arches(11.500, 11.700, 7, 0, 6, 9), rect('trim', 4, -32, 92, 5), rect('trim', 5, -12, 90, 2)],
+  },
+  { // folded steel
+    plan: 'M5 0L12-33C24-25 33-23 39-44C49-29 58-28 67-56C76-36 86-32 96-38L91 0Z',
+    draw: () => [part('steel', 'M5 0L12 -33C24 -25 33 -23 39 -44C41 -28 38 -12 34 0Z'), part('sail', 'M30 0C36 -12 40 -28 39 -44C49 -29 58 -28 67 -56C69 -34 65 -14 60 0Z'), part('steel', 'M56 0C64 -16 68 -36 67 -56C76 -36 86 -32 96 -38L91 0Z'), part('dark', 'M39 -44C41 -28 38 -12 34 0H26C35 -12 40 -28 39 -44ZM67 -56C69 -34 65 -14 60 0H50C61 -14 67 -34 67 -56ZM96 -38L91 0H78C88 -10 94 -24 96 -38Z'), part('lit-window', 'M41 0L45 -12 53 -9 51 0Z')],
+  },
+  { // the open-air shell
+    plan: 'M8 0C8-68 92-68 92 0Z',
+    draw: () => [part('sail', 'M8 0C8 -68 92 -68 92 0Z'), part('shell-1', 'M17 0C17 -56 83 -56 83 0Z'), part('shell-2', 'M26 0C26 -44 74 -44 74 0Z'), part('shell-1', 'M34 0C34 -32 66 -32 66 0Z'), part('lit-window', 'M41 0C41 -21 59 -21 59 0Z'), part('dark', 'M50 -51C78 -51 92 -30 92 0H83C83 -26 72 -43 50 -51Z'), rect('trim', 3, -3.500, 94, 3.500)],
+  },
+  { // the golden hall: a tall middle between two wings
+    plan: 'M2 0V-28H25V-43H22L50-58 78-43H75V-28H98V0Z',
+    draw: () => [rect('brick', 2, -26, 96, 26), rect('brick', 25, -42, 50, 42), rect('dark', 75, -26, 23, 26), rect('dark', 62, -42, 13, 42), arches(6, 9.500, 2, -2, 5.500, 16), arches(79.500, 9.500, 2, -2, 5.500, 16), arches(29, 11.500, 4, 0, 7, 17), arches(30, 11.500, 4, -23, 5, 12),
+      ...[26, 37.700, 49.200, 60.700, 72].map((x) => rect('pillar', x, -40, 2, 20)), rect('trim', 1, -28, 98, 3), rect('trim', 23, -21, 54, 2.200), part('gilt', 'M22 -43L50 -58 78 -43Z'), part('brick', 'M29 -44.200L50 -55.400 71 -44.200Z'), rect('trim', 22, -44, 56, 3), el('circle', { class: 'gilt', cx: 50, cy: -48.500, r: 2.600 }), ...[5, 95].map((cx) => el('circle', { class: 'gilt', cx, cy: -30, r: 2 }))],
+  },
+  { // a lotus
+    plan: 'M4 0V-22C10-23 15-23 20-21C19-26 20-30 22-34C27-34 31-33 35-31C37-43 42-53 50-58C58-53 63-43 65-31C69-33 73-34 78-34C80-30 81-26 80-21C85-23 90-23 96-22V0Z',
+    draw: () => { const both = (cls, d) => [part(cls, d), group({ transform: 'translate(100 0) scale(-1 1)' }, part(cls, d))]; return [part('steel', 'M50 -58C34 -48 30 -24 36 -4H64C70 -24 66 -48 50 -58Z'), part('dark', 'M50 -58C66 -48 70 -24 64 -4H54C60 -24 58 -46 50 -58Z'), ...both('sail', 'M22 -34C17 -20 22 -8 34 -4H50C51 -22 38 -35 22 -34Z'), part('dark', 'M78 -34C83 -20 78 -8 66 -4H56C68 -10 77 -20 78 -34Z'), ...both('steel', 'M4 -22C4 -12 10 -5 18 -4H42C37 -17 20 -25 4 -22Z'), part('dark', 'M96 -22C96 -12 90 -5 82 -4H70C83 -7 92 -13 96 -22Z'),
+      part('sail', 'M50 -31C39 -24 36 -13 40 -4H60C64 -13 61 -24 50 -31Z'), part('lit-window', 'M50 -20C45 -15 44 -9 45 -4H55C56 -9 55 -15 50 -20Z'), rect('trim', 2, -4, 96, 4)]; },
+  },
+  { // the old arena, with what is left of its outer ring
+    plan: 'M3 0V-28H9V-41H42V-37H47V-28H97V0Z',
+    draw: () => [rect('wall', 9, -40, 33, 40), rect('wall', 40, -36, 7, 36), rect('wall', 3, -27, 94, 27), rect('dark', 70, -27, 27, 27), arches(12.500, 7.500, 4, -29.500, 4.500, 8), arches(7, 8, 11, -15.500, 5, 9), arches(6.500, 8, 11, 0, 6, 12), rect('trim', 2, -28.500, 96, 2.200), rect('trim', 2, -14.500, 96, 2), rect('trim', 8, -41.500, 35, 2)],
+  },
+  { // a pagoda of three roofs
+    plan: 'M18 0V-16H7C14-19 18-22 20-27H26V-34H17C24-37 28-40 30-45H36V-49H31C42-50 47-54 50-61C53-54 58-50 69-49H64V-45H70C72-40 76-37 83-34H74V-27H80C82-22 86-19 93-16H82V0Z',
+    draw: () => [rect('brick', 18, -16, 64, 16), rect('brick', 26, -34, 48, 8), rect('brick', 36, -49, 28, 5), arches(24, 11.600, 5, 0, 6, 12), rect('lit-window', 31, -32, 38, 4), rect('lit-window', 41, -48, 18, 2.400), ...[20, 31.500, 43, 54.600, 66.200, 77].map((x) => rect('pillar', x, -16, 2.400, 16)),
+      part('copper', 'M7 -16C14 -19 18 -22 20 -27H80C82 -22 86 -19 93 -16ZM17 -34C24 -37 28 -40 30 -45H70C72 -40 76 -37 83 -34ZM31 -49C42 -50 47 -54 50 -61C53 -54 58 -50 69 -49Z'), part('dark', 'M60 -16C64 -20 64 -24 64 -27H80C82 -22 86 -19 93 -16ZM58 -34C61 -38 61 -41 61 -45H70C72 -40 76 -37 83 -34ZM50 -61C53 -54 58 -50 69 -49H55C54 -53 52 -57 50 -61Z'), part('gilt-line', 'M8 -16H92M18 -34H82M32 -49H68')],
+  },
+  { // a great egg, its curtain of glass parted
+    plan: 'M2 0C4-58 96-58 98 0Z',
+    draw: () => [part('steel', 'M2 0C4 -58 96 -58 98 0Z'), part('dark', 'M50 -43.500C78 -43.500 97 -26 98 0H82C81 -24 70 -39 50 -43.500Z'), part('glass', 'M50 -43.500C36 -34 29 -17 28 0H72C71 -17 64 -34 50 -43.500Z'), part('lit-window', 'M50 -22C42 -17 38 -8 38 0H62C62 -8 58 -17 50 -22Z'), part('glazing', 'M50 -43V0M40.500 -34C36 -23 34.500 -11 34 0M59.500 -34C64 -23 65.500 -11 66 0M36 -28H64M31 -15H69'), rect('trim', 0, -2, 100, 2)],
+  },
+  { // a grand piano, its lid up
+    plan: 'M5 0V-31H9L18-59C46-58 72-51 92-34V-31H95V0Z',
+    draw: () => [part('gilt', 'M11 -31L20 -50C46 -49 70 -44 88 -31Z'), part('dark', Array.from({ length: 9 }, (_, i) => `M${18 + i * 7} -31L${24 + i * 6.400} ${-49 + i * 1.500}h1L${19.500 + i * 7} -31Z`).join('')), part('ebony', 'M9 -31L18 -59C46 -58 72 -51 92 -34L90 -32C70 -47 46 -53 22 -54L14 -31Z'), rect('lit-window', 11, -17, 78, 15), part('glazing', 'M24 -17V-2M37 -17V-2M63 -17V-2M76 -17V-2'),
+      rect('ebony', 5, -31, 90, 15), rect('keys-white', 9, -26.500, 82, 7), part('ebony', Array.from({ length: 19 }, (_, i) => (i % 7 === 2 || i % 7 === 6 ? '' : `M${12 + i * 4.100} -26.500h2.200v4.200h-2.200Z`)).join('')), rect('ebony', 9, -17, 4.500, 16), rect('ebony', 47.700, -17, 4.500, 16), rect('ebony', 86.500, -17, 4.500, 16), rect('trim', 3, -2, 94, 2)],
+  },
+  { // the pipes of an organ
+    plan: 'M7 0V-31H19V-43H31V-52H43V-61H57V-52H69V-43H81V-31H93V0Z',
+    draw: () => { const tops = [30, 30, 42, 42, 51, 51, 60, 60, 51, 51, 42, 42, 30, 30]; return [...tops.map((h, i) => el('rect', { class: 'pipe', x: 8.400 + i * 6, y: -h, width: 5, height: h - 14, rx: 2.400 })), part('ebony', tops.map((h, i) => `M${9.500 + i * 6} ${-24 - (i % 2) * 2}h2.800l-1.400 -4Z`).join('')), part('dark', 'M68.400 -17V-42H80V-30H92.400V-17Z'), rect('brick', 7, -17, 86, 17), rect('dark', 70, -17, 23, 17), arches(12, 10.300, 3, -2, 6, 10), arches(63, 10.300, 3, -2, 6, 10), arches(44, 20, 1, 0, 12, 13), rect('gilt', 5, -19.500, 90, 3), rect('trim', 4, -2, 39, 2), rect('trim', 57, -2, 39, 2)]; },
+  },
+  { // a theatre with its curtain just opening
+    plan: 'M5 0V-46H11C16-61 84-61 89-46H95V0Z',
+    draw: () => [part('copper', 'M11 -45C16 -61 84 -61 89 -45Z'), part('dark', 'M50 -57C72 -57 86 -54 89 -45H66C65 -51 60 -56 50 -57Z'), rect('wall', 5, -45, 90, 45), rect('dark', 83, -45, 12, 45), rect('lit-window', 17, -39, 66, 34), part('velvet', 'M17 -39H51C49 -24 36 -12 24 -9V-5H17ZM83 -39H49C51 -24 64 -12 76 -9V-5H83Z'), part('folds', 'M25 -36C25 -25 23 -16 19 -10M34 -36C33 -25 29 -17 22 -11M43 -36C41 -27 35 -19 28 -13M75 -36C75 -25 77 -16 81 -10M66 -36C67 -25 71 -17 78 -11M57 -36C59 -27 65 -19 72 -13'),
+      part('gilt', `M17 -39H83V-35${'a5.500 4 0 0 1 -11 0'.repeat(6)}Z`), rect('pillar', 9, -43, 5, 38), rect('pillar', 86, -43, 5, 38), rect('trim', 4, -46.500, 92, 3.500), ...Array.from({ length: 9 }, (_, i) => el('circle', { class: 'bulb', cx: 14 + i * 9, cy: -44.700, r: 1.100 })), rect('trim', 3, -5, 94, 2.500), rect('trim', 1, -2.500, 98, 2.500)],
+  },
+];
+const at = (cx, w, y) => `translate(${(cx - w / 2).toFixed(1)} ${y}) scale(${(w / 100).toFixed(4)})`;
+const hall = (cx, w, y, number) => group({ transform: at(cx, w, y) }, ...HALLS[turn(number, HALLS.length)].draw());
+let clips = 0;
+// Built from the ground up as far as its notes reach, over an outline of the whole.
+function rising(cx, w, y, count, number, fresh) {
+  const h = w * 0.61;
+  const id = `raised-${++clips}`;
+  const level = el('rect', { x: cx - w / 2, y: y - (h * count) / UNIT, width: w, height: (h * count) / UNIT });
+  if (fresh) { level.setAttribute('class', 'rise'); level.style.setProperty('--step', `${h / UNIT}px`); }
+  return [group({ transform: at(cx, w, y) }, part('plan', HALLS[turn(number, HALLS.length)].plan)), el('clipPath', { id }, level), group({ 'clip-path': `url(#${id})` }, hall(cx, w, y, number))];
+}
+function mini(total) {
+  const now = total % UNIT || (total ? UNIT : 0);
+  return el('svg', { viewBox: '0 0 80 50', class: 'mini hall', 'aria-hidden': 'true' }, ...rising(40, 78, 49, now, Math.max(0, Math.ceil(total / UNIT) - 1)));
+}
+
+// ---------- the night of the concert ----------
+const lamp = (x, y, s) => group({ class: 'lamp', transform: `translate(${x} ${y}) scale(${s})` }, el('circle', { class: 'halo', cy: -44, r: 22 }), part('post', 'M0 0V-38M-4 0H4M-5 -38H5'), el('circle', { class: 'bulb', cy: -44, r: 5 }));
+// The music: a stave that drifts across the sky.
+const RIBBON = [[[540, 96], [690, 30], [800, 132], [980, 74]], [[980, 74], [1160, 12], [1330, 110], [1640, 34]]];
+const along = (t) => {
+  const [a, b, c, d] = RIBBON[t < 1 ? 0 : 1];
+  const u = t < 1 ? t : t - 1;
+  const f = (k) => (1 - u) ** 3 * a[k] + 3 * u * (1 - u) ** 2 * b[k] + 3 * u * u * (1 - u) * c[k] + u ** 3 * d[k];
+  return [f(0), f(1)];
+};
+// Drawn twice: on boards of medium width a shorter one is shown, which starts after the text.
+const stave = (cls, from) => group({ class: `stave ${cls}` },
+  ...[-2, -1, 0, 1, 2].map((k) => part('', RIBBON.map(([a, b, c, d], i) => `${i ? '' : `M${a[0]} ${a[1] + k * 7}`}C${b[0]} ${b[1] + k * 7} ${c[0]} ${c[1] + k * 7} ${d[0]} ${d[1] + k * 7}`).join(''))),
+  ...[[0.4, 1], [0.58, 0, 1], [0.8, 2], [0.95, 0], [1.12, -1, 1], [1.33, 1], [1.5, 0], [1.66, -2, 1], [1.82, 1]].filter(([t]) => along(t)[0] > from).map(([t, k, pair], i) => {
+    const [x, y] = along(t);
+    return group({ transform: `translate(${x.toFixed(1)} ${(y + k * 7).toFixed(1)})` }, group({ class: 'note', style: `--d: ${(-i * 0.7).toFixed(1)}s` }, el('ellipse', { rx: 5, ry: 3.700, transform: 'rotate(-20)' }), part('', pair ? 'M4.500 -1V-22L22 -26V-5' : 'M4.500 -1V-22C5.500 -17 10.500 -16 10 -10'), ...(pair ? [el('ellipse', { cx: 17.500, cy: -4, rx: 5, ry: 3.700, transform: 'rotate(-20 17.5 -4)' })] : [])));
+  }));
+
+function scene(total, fresh) {
+  const done = Math.floor(total / UNIT);
+  const far = standing(done).map((number, i) => ({ number, i, w: widthOf(i) })).sort((a, b) => a.w - b.w).map(({ number, i, w }) => {
+    const node = group({ class: 'far' }, hall(0, w, 0, number));
+    LAYOUTS.forEach((l, k) => node.style.setProperty(`--x${k}`, `${placeOf(k, i).x}px`));
+    node.style.setProperty('--y', `${(206 + w / 27).toFixed(1)}px`);
+    return node;
+  });
+  const small = (...kids) => group({ transform: 'translate(330 57.7) scale(.74)' }, ...kids);
+  const roofs = Array.from({ length: 58 }, (_, i) => { const x = i * 28; const h = 14 + ((i * 37) % 23); return `M${x} 226V${214 - h}${i % 3 ? 'h28' : 'l14 -9 14 9'}V226Z`; }).join('');
+  const windows = Array.from({ length: 70 }, (_, i) => `M${(i * 97) % 1600} ${196 + ((i * 53) % 14)}h2.200v3h-2.200Z`).join('');
+  return el('svg', { viewBox: '0 62 1600 198', class: 'scene concert', preserveAspectRatio: 'xMaxYMax slice', 'aria-hidden': 'true' },
+    el('defs', {}, gradient('dusk', {}, [0, 'dusk-a'], [0.6, 'dusk-b'], [1, 'dusk-c']), gradient('beam', {}, [0, 'beam-a'], [1, 'beam-b']), gradient('mist', {}, [0, 'mist-a'], [1, 'mist-b']), gradient('ribbon', { x1: 540, x2: 760, y2: 0, gradientUnits: 'userSpaceOnUse' }, [0, 'ribbon-a'], [1, 'ribbon-b']), gradient('ribbon-short', { x1: 940, x2: 1080, y2: 0, gradientUnits: 'userSpaceOnUse' }, [0, 'ribbon-a'], [1, 'ribbon-b'])),
+    el('rect', { y: 62, width: 1600, height: 198, fill: 'url(#dusk)' }),
+    ...[[610, 80], [724, 74], [846, 78], [1010, 82], [1210, 76], [1392, 90], [1518, 100], [520, 90], [470, 130], [1290, 130]].map(([cx, cy], i) => el('circle', { cx, cy, r: i % 3 ? 0.9 : 1.500, class: 'spark' })),
+    group({ transform: 'translate(0 58)' }, stave('long', 0), stave('short', 1010)),
+    group({ transform: 'translate(905 222)' }, part('beam one', 'M-5 0L-150 -190H-70L5 0Z')), group({ transform: 'translate(1190 222)' }, part('beam two', 'M-5 0L70 -190H150L5 0Z')),
+    part('roofs', roofs), part('town', windows),
+    small(...far),
+    el('rect', { y: 170, width: 1600, height: 54, fill: 'url(#mist)' }),
+    part('plaza', 'M0 215C300 209 700 217 1000 213S1400 211 1600 215V260H0Z'),
+    small(...rising(960, 270, 222, total % UNIT, done, fresh), lamp(772, 228, 1), lamp(1548, 228, 1.050)),
+    part('carpet', 'M1020 222H1060L1092 262H988Z'), part('street', 'M0 236C300 229 700 239 1010 235L988 262H0ZM1070 235C1250 231 1450 233 1600 236V262H1092Z'));
+}
+
+// ---------- the players on the board: a stave from the conductor to each of them, and everybody moving to the music ----------
+const STEPS = 28;
+const SPEED = 42; // px a second, for the notes
+const f1 = (x) => x.toFixed(1);
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wave = (now, seconds, phase = 0) => Math.sin((now / (seconds * 1000) + phase) * 2 * Math.PI);
+// The conductor draws a slow lying eight; every player sways a little in a rhythm of its own.
+const conducting = (now) => [7 * wave(now, 4.5), 11 * wave(now, 9)];
+const swaying = (now, sid) => { const k = pick(sid, 1000, 11) / 1000; return [3.5 * wave(now, 7 + k * 3, k), 4.5 * wave(now, 5.5 + k * 2.5, k * 7)]; };
+
+// Where a cord runs: in one curve, or, where boxes are stacked (phones), down beside them with a turn at each player.
+function course(a, b, bend, stacked) {
+  const pts = [];
+  if (stacked) {
+    const r = Math.min(b.x - a.x, 16);
+    const down = Math.max(1, b.y - r - a.y);
+    for (let i = 0; i < STEPS; i++) pts.push([a.x, a.y + (down * i) / STEPS]);
+    for (let i = 0; i <= 8; i++) { const q = (i / 8) * (Math.PI / 2); pts.push([a.x + r * (1 - Math.cos(q)), b.y - r + r * Math.sin(q)]); }
+    pts.push([b.x, b.y]);
+    return pts;
+  }
+  const mid = a.x + (b.x - a.x) * bend;
+  const mix = (t, p, q, r, z) => { const u = 1 - t; return u ** 3 * p + 3 * u * u * t * q + 3 * u * t * t * r + t ** 3 * z; };
+  for (let i = 0; i <= STEPS; i++) pts.push([mix(i / STEPS, a.x, mid, mid, b.x), mix(i / STEPS, a.y, a.y, b.y, b.y)]);
+  return pts;
+}
+// Five lines along it: a tight cord at the conductor, opening up to a stave at the player.
+function strings(pts, wide) {
+  const last = pts.length - 1;
+  const across = pts.map((_, i) => {
+    const [p, q] = [pts[Math.max(0, i - 1)], pts[Math.min(last, i + 1)]];
+    const len = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+    const open = Math.min(1, Math.max(0, (i / last - 0.25) / 0.6));
+    const gap = 0.9 + (wide - 0.9) * open * open * (3 - 2 * open);
+    return [(-(q[1] - p[1]) / len) * gap, ((q[0] - p[0]) / len) * gap];
+  });
+  return [-2, -1, 0, 1, 2].map((k) => pts.map(([x, y], i) => [x + across[i][0] * k, y + across[i][1] * k]));
+}
+const lengthOf = (pts) => pts.reduce((n, p, i) => (i ? n + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0);
+function pointAt(pts, share) { // the point at a share of the length
+  let left = lengthOf(pts) * share;
+  for (let i = 1; i < pts.length; i++) {
+    const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (left <= d && d) return [pts[i - 1][0] + ((pts[i][0] - pts[i - 1][0]) * left) / d, pts[i - 1][1] + ((pts[i][1] - pts[i - 1][1]) * left) / d];
+    left -= d;
+  }
+  return pts.at(-1);
+}
+const NOTES = [
+  () => [part('stem', 'M3.600 -.8V-15')],
+  () => [part('stem', 'M3.600 -.8V-15C4.300 -11.500 8 -11 7.600 -6.500')],
+  () => [part('stem', 'M3.600 -.8V-15L14.600 -17V-3'), el('ellipse', { cx: 11.200, cy: -2.200, rx: 3.900, ry: 2.900, transform: 'rotate(-20 11.2 -2.2)' })],
+];
+
+// ---------- the baton ----------
+// A conductor with players holds a baton at the edge of its box. While they work it beats four to the bar, pointing at the next
+// working player with every bar; otherwise it is held still.
+const BEAT = 720; // ms
+const LIFT = [24, 18, 22, 40]; // degrees it rises after each beat; the most before the first beat of a bar
+const HELD = -52; // degrees, when nobody plays
+const ABOVE = 26; // px from the pin of the staves up to the hand
+const aims = new Map(); // sid -> the direction it points in, so that it turns gently and a redraw changes nothing
+const baton = () => group({ class: 'wand' }, part('shaft', 'M9 -1.500L68 -.4V.4L9 1.500Z'), part('grip', 'M-5 0C-5 -4.500 1 -5 5 -3.200C8 -2 10 -1.600 13 -1.300V1.300C10 1.600 8 2 5 3.200C1 5 -5 4.500 -5 0Z'));
+function conduct(wand, now, passed) {
+  const { node, lead, hand, players } = wand;
+  const part = swing.get(lead.sid) ?? 0;
+  const x = hand.x + lead.at[0];
+  const y = hand.y + lead.at[1];
+  const beats = now / BEAT;
+  let aim = aims.get(lead.sid) ?? 0;
+  if (players.length) {
+    const { b, to } = players[Math.floor(beats / 4) % players.length];
+    const goal = Math.max(-50, Math.min(50, (Math.atan2(b.y + to.at[1] - y, b.x + to.at[0] - x) * 180) / Math.PI));
+    aim = aims.has(lead.sid) ? aim + (goal - aim) * (1 - Math.exp(-passed / 220)) : goal;
+    aims.set(lead.sid, aim);
+  }
+  const up = Math.abs(Math.sin(beats * Math.PI)); // down on the beat, and straight back up
+  const angle = HELD + (aim + 8 - LIFT[Math.floor(beats) % 4] * up - HELD) * part;
+  node.setAttribute('transform', `translate(${f1(x + 2 * wave(now, (BEAT * 4) / 1000) * part)} ${f1(y - 7 * up * part)}) rotate(${f1(angle)})`);
+}
+
+let stage = []; // what moves: { node, sid, boss, moves, parent, at: [x, y] }
+let edges = [];
+let wands = []; // the batons: { node, lead, hand, players: the edges to those at work }
+let playing = false;
+const swing = new Map(); // sid -> how much of its movement it makes, so that starting and stopping are gentle
+let before = 0;
+/** Draws the staves of every session on the board. Needs the board to be on the page, as it measures the boxes. */
+export function drawStaves(live) {
+  live.querySelectorAll('.score').forEach((s) => s.remove());
+  stage = [];
+  edges = [];
+  wands = [];
+  if (!live.isConnected || document.documentElement.dataset.theme !== 'orchestra') return;
+  for (const tree of live.querySelectorAll('.tree')) {
+    const session = tree.querySelector(':scope > .box.session');
+    for (const n of [session, ...tree.querySelectorAll('li')]) n.style.translate = ''; // measured at rest
+    const o = tree.getBoundingClientRect();
+    const link = parseFloat(getComputedStyle(tree).getPropertyValue('--link-y')) || 34;
+    const svg = el('svg', { class: 'score', width: Math.ceil(o.width), height: Math.ceil(o.height), 'aria-hidden': 'true' });
+    const row = getComputedStyle(tree).flexDirection === 'row';
+    const lead = { node: session, sid: session.dataset.sid, boss: true, moves: row && !!tree.querySelector('.box.agent.working'), parent: null };
+    stage.push(lead);
+    const known = new Map([[session, lead]]);
+    for (const list of tree.querySelectorAll('.branch')) { // every box that has agents of its own, parents first
+      const owner = list.parentElement.querySelector(':scope > .box');
+      const boxes = [...list.querySelectorAll(':scope > li > .box.agent')];
+      if (!owner || !boxes.length) continue;
+      for (const box of boxes) {
+        const actor = { node: box.parentElement, sid: box.dataset.sid, moves: row && box.classList.contains('working'), parent: owner === session ? null : known.get(owner) };
+        known.set(box, actor);
+        stage.push(actor);
+      }
+      svg.append(...staves(o, owner, boxes, link, known));
+    }
+    const own = edges.filter((e) => e.from === lead);
+    if (row && own.length) { // where boxes are stacked (phones) there is no room beside the conductor
+      const node = baton(); // last, so that it lies over the staves
+      svg.append(node);
+      wands.push({ node, lead, hand: { x: own[0].a.x - 5, y: own[0].a.y - ABOVE }, players: own.filter((e) => e.notes.length) });
+    }
+    if (svg.childElementCount) tree.append(svg);
+  }
+  before = Date.now();
+  draw(before, 0);
+  if (edges.length && !playing && !still()) { playing = true; requestAnimationFrame(frame); }
+}
+function staves(o, owner, boxes, link, known) {
+  const from = owner.getBoundingClientRect();
+  const rects = boxes.map((b) => b.getBoundingClientRect());
+  const stacked = rects[0].left < from.right;
+  const lead = owner.classList.contains('session');
+  const a = stacked ? { x: Math.max(from.left - o.left + 8, rects[0].left - o.left - 20), y: from.bottom - o.top + 4 }
+    : { x: from.right - o.left + 5, y: from.top - o.top + (lead ? from.height / 2 : link) };
+  const ends = rects.map((r) => ({ x: r.left - o.left - 5, y: r.top - o.top + link }));
+  const reach = Math.max(1, ...ends.map((b) => Math.abs(b.y - a.y)));
+  const wide = stacked ? 1.700 : 5.200; // between two lines at the player
+  const rows = boxes.map((box, i) => {
+    const state = ['working', 'done', 'quiet'].find((x) => box.classList.contains(x));
+    const edge = { a, b: ends[i], stacked, wide, from: known.get(owner), to: known.get(box), notes: [],
+      // The further away a player sits, the closer to the conductor its stave turns, so that they do not cross.
+      bend: 0.6 - 0.32 * (Math.abs(ends[i].y - a.y) / reach) };
+    edge.lines = [0, 1, 2, 3, 4].map(() => part('line', 'M0 0'));
+    edge.bars = group({}, part('bar', `M0 ${-wide * 2}V${wide * 2}`), part('bar thick', `M3.200 ${-wide * 2}V${wide * 2}`));
+    const length = lengthOf(course(a, ends[i], edge.bend, stacked));
+    edge.time = (length / SPEED) * 1000;
+    if (state === 'working') {
+      const count = Math.max(stacked ? 1 : 2, Math.round(length / (stacked ? 110 : 62)));
+      const { sid } = box.dataset;
+      edge.notes = Array.from({ length: count }, (_, k) => ({ line: 1 + (pick(sid, 97, k * 29 + 3) % 4), shift: k / count,
+        node: group({ class: 'crotchet' }, el('ellipse', { rx: 3.900, ry: 2.900, transform: 'rotate(-20)' }), ...NOTES[pick(sid, 97, k * 13 + 5) % NOTES.length]()) }));
+    }
+    edges.push(edge);
+    return group({ class: `strand ${state}` }, ...edge.lines, edge.bars, ...edge.notes.map((n) => n.node));
+  });
+  const pin = el('circle', { class: 'pin', r: stacked ? 4 : 5 });
+  edges.at(-1).pin = pin;
+  return [...rows, pin];
+}
+/** Puts everything where it belongs at this moment. All of it follows from the clock, so redrawing the board changes nothing. */
+function draw(now, passed) {
+  for (const s of stage) {
+    const goal = s.moves && !still() ? 1 : 0;
+    const was = swing.get(s.sid) ?? goal;
+    const part = was + Math.max(-1, Math.min(1, (goal - was) * 1e6)) * Math.min(Math.abs(goal - was), passed / 1200);
+    swing.set(s.sid, part);
+    const [x, y] = part ? (s.boss ? conducting(now) : swaying(now, s.sid)) : [0, 0];
+    const mine = [x * part, y * part];
+    s.node.style.translate = part ? `${mine[0].toFixed(2)}px ${mine[1].toFixed(2)}px` : '';
+    s.at = s.parent ? [mine[0] + s.parent.at[0], mine[1] + s.parent.at[1]] : mine; // agents of an agent move along with it
+  }
+  for (const e of edges) {
+    const a = { x: e.a.x + e.from.at[0], y: e.a.y + e.from.at[1] };
+    const b = { x: e.b.x + e.to.at[0], y: e.b.y + e.to.at[1] };
+    const rows = strings(course(a, b, e.bend, e.stacked), e.wide);
+    rows.forEach((pts, i) => e.lines[i].setAttribute('d', `M${pts.map(([x, y]) => `${f1(x)} ${f1(y)}`).join('L')}`));
+    e.bars.setAttribute('transform', `translate(${f1(b.x)} ${f1(b.y)})`);
+    e.pin?.setAttribute('cx', f1(e.stacked ? a.x : a.x - 5));
+    e.pin?.setAttribute('cy', f1(e.stacked ? a.y - 4 : a.y));
+    for (const n of e.notes) {
+      const t = still() ? 0.3 + n.shift * 0.7 : (now / e.time + n.shift) % 1;
+      const [x, y] = pointAt(rows[n.line], t);
+      const seen = Math.min(1, t / 0.2, (1 - t) / 0.13);
+      n.node.setAttribute('transform', `translate(${f1(x)} ${f1(y)}) scale(${(0.55 + 0.45 * Math.min(1, t / 0.2)).toFixed(2)})`);
+      n.node.setAttribute('opacity', seen.toFixed(2));
+    }
+  }
+  for (const w of wands) conduct(w, now, passed);
+}
+function frame() {
+  if (!edges.length || !stage[0].node.isConnected || document.documentElement.dataset.theme !== 'orchestra') { playing = false; return; }
+  const now = Date.now();
+  draw(now, now - before);
+  before = now;
+  requestAnimationFrame(frame);
+}
+
+export const orchestra = {
+  figure, mark, ornament, mini, scene, unit: UNIT, label: 'Concert halls', counting: 'Tuning up',
+  count: (n) => `${n.toLocaleString('en')} ${n === 1 ? 'note' : 'notes'} played`, finished: (n) => `${n} ${n === 1 ? 'concert hall' : 'concert halls'} opened`,
+  rule: `One note for every 100k tokens, ${UNIT} notes for a concert hall.`,
+};

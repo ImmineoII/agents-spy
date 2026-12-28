@@ -1,0 +1,79 @@
+# Maestro
+
+Local web server and page that run and show Claude Code sessions. Plain JavaScript: Node ESM server, no framework, no build step,
+no test suite. See README.md for what it does.
+
+## Commands
+
+    npm start                    # http://localhost:4747
+    npm run dev                  # restarts when a server file changes
+    node --check <file>          # syntax check, also for public/*.js
+
+A second copy that leaves the user's projects and sessions alone:
+
+    PORT=4801 PLANNER_DATA=$(mktemp -d) PLANNER_SOCKET=maestro-test npm start
+
+- `public/` files are read on every request: refreshing the page is enough. Root `*.js` files need a restart.
+- **A new file in `public/` must be added to `STATIC` in `server.js`**, and that needs a restart. Otherwise it is a 404.
+- Restarting the server does not stop sessions. `tmux -L planner kill-server` does: never run it, or stop a session, unless asked.
+
+## Server
+
+| File | |
+|---|---|
+| `server.js` | HTTP API, storage (`data/planner.json`), tmux sessions, terminal sockets |
+| `activity.js` | Finds running sessions (`claude agents --json`) and reads Claude's transcripts: chats, agents, activity |
+| `screen.js` | Reads Claude's terminal screen, to turn its questions and menus into buttons |
+| `git.js` | Read-only git: graph, commit, changes |
+| `skills.js`, `tokens.js`, `stones.js`, `system.js` | Skills list, token counts, tokens per project for the banner, CPU/GPU/memory |
+| `statusline.js` | Run by Claude Code, not by the server: saves usage limits, model and effort |
+
+Session state comes from hooks that write one word to `data/state/<session>`, combined with `claude agents`.
+
+## Page (`public/`)
+
+| File | |
+|---|---|
+| `app.js` | State, routes (`#/p/<project>/<session or git>/<agent>`), board, strip, notes, panel, terminals, themes |
+| `chat.js`, `controls.js`, `find.js`, `markdown.js` | The chat, its mode/model/effort buttons, search, Markdown to DOM |
+| `git.js` | The Git panel |
+| `demo.js` | The Demo project. It answers `/api` requests in the page, so nothing reaches the server |
+| `egypt.js`, `whip.js`, `banter.js` | Egypt: artwork, chains, whip and motion, phrases |
+| `orchestra.js` | Orchestra: artwork, staves and motion |
+| `style.css`, `egypt.css`, `orchestra.css` | Base and Default look; layout shared by illustrated themes plus Egypt; Orchestra |
+
+- The page polls `/api/state` every 1.5 s and redraws the board, so nodes do not last. Anything that moves must take its position
+  from the clock or from state kept outside the DOM, or it jumps at every redraw.
+- Boxes are measured at rest: clear their `translate` first (see `drawWhips`, `drawStaves`).
+
+## Themes
+
+An illustrated theme is an object like `egypt` or `orchestra` with `figure`, `mark`, `ornament`, `mini`, `scene`, `unit` and its
+words. To add one: register it in `THEMES`, `ART` and `TERMINAL` in `app.js`, add its files to `STATIC` and `index.html`, set its
+colours under `:root[data-theme=<name>]`, draw its links in `decorate()`, and clear them when another theme is active.
+
+- Use `[data-art]` for rules every illustrated theme shares, `[data-theme=<name>]` for one theme.
+- **All stylesheets are always loaded, and class names are global.** Scope artwork rules, and check that a new class is not used
+  elsewhere: `.panes` for a glass wall once faded the whole chat.
+- `light-dark()` only takes colours. For opacity put the alpha in the colour (`#ffd98a4d`).
+- `turn()` in `egypt.js` picks the design of a building. When the number of designs changes, check that the ones that stay in the
+  banner (`standing()`) are still varied.
+- Keep the demo showing every state, so that a theme can be judged there.
+
+## Rules
+
+- **Security.** The server can run commands as the user. Keep it on 127.0.0.1, keep the `trusted()` Host/Origin check and the content
+  security policy, validate ids and pass arguments as arrays, never through a shell string. Build DOM nodes; never put text from
+  Claude or a repository in `innerHTML`.
+- `git.js` must stay read-only, including `--no-optional-locks` and the options that stop a repository from running programs.
+- Transcripts and screens are internal to Claude Code and change without notice. Read them defensively, and never write to them.
+- Sessions with an `x-` id run in someone's own terminal: read only, unless the user moves them.
+- `data/` is the user's data: never edit or delete it, and use a second copy (above) for tests that write.
+- `planner` in file names, variables and the tmux server is the old name. Renaming it would lose running sessions and data.
+- Text on the page is plain, short English in sentence case.
+
+## Before calling a change done
+
+Open the Demo project in a real browser and look at it: Egypt, Orchestra and Default; light and dark; about 1500, 1000 and 390 px wide.
+Check the console for errors, that nothing overflows sideways, and that motion stops with reduced motion. For boxes that move,
+click with real mouse coordinates, because test tools wait for an element to stand still.

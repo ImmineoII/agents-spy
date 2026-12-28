@@ -1,0 +1,68 @@
+# Maestro
+
+A local web page that shows what Claude Code is doing in all your projects, and lets you start, watch and answer
+sessions from the browser. Each session and each agent it starts is a box on the project's board.
+
+## Start
+
+    npm install
+    npm start        # http://localhost:4747
+
+Needs Linux or WSL with Node 20+, `tmux` and the `claude` CLI, already logged in. `git` is used for the Git panel.
+Developed and tested on WSL only; macOS is untested.
+
+Then press **Add project** and choose a folder, or open **Demo** at the bottom of the projects menu to look around first.
+The demo is made up: it uses no tokens and touches no files.
+
+## What it does
+
+- **Board.** Every Claude session in the project's folder with its agents, live: state, current activity, time and tokens.
+  Sessions started in another terminal appear too, with a dashed border: read along, copy them, or move them here.
+- **Chat.** Click a session to talk to Claude in a panel over the board. Permission questions become buttons, `/` lists the
+  skills and commands, and buttons under the message change the mode, model and effort for that session only.
+  **Show terminal** replaces the chat with the real terminal. Clicking an agent opens its conversation, read only.
+- **Git.** The repository's branches, tags, commits and uncommitted changes as a graph. It only reads, never changes anything.
+- **Notes.** Boxes you can write, edit and copy on the board.
+- **Project strip.** All your projects at a glance, with what needs an answer from you.
+- **Header.** Load of the CPU, GPU (NVIDIA only) and memory, and how much of Claude's 5-hour and weekly limits is used.
+
+## Themes
+
+Choose one at the top right.
+
+| Theme | Sessions and agents | Tokens build |
+|---|---|---|
+| Egypt (first choice in a new browser) | Overseer and slaves, with chains, a whip and small talk | Pyramids |
+| Orchestra | Conductor and musicians, linked by staves with travelling notes | Concert halls |
+| Default | Plain boxes and lines | Nothing |
+
+Every 100,000 tokens used in a project add one stone or note, and 42 finish a building. The banner shows two finished ones,
+plus one more for every 10 finished.
+
+## Good to know
+
+- **Sessions keep running** when you close the browser or restart Maestro, because they live in a private tmux server.
+  Reach them without the browser with `tmux -L planner attach`; stop them all with `tmux -L planner kill-server`.
+- **Your Claude settings are not changed.** Maestro passes its own hooks and status line when it starts a session.
+- **Security.** The server listens on 127.0.0.1 only and rejects requests from other sites. It has no login and can run
+  commands as you, so never expose it through a tunnel or proxy.
+- **Backup.** Projects and notes are in `data/planner.json`.
+- **Usage limits** cover your whole account, but only update when Claude replies in a session started from Maestro.
+- **Token counts** are input, cache writes and output. What was reread from the cache is in the tooltip. A session's count
+  covers its current conversation, so `/clear` starts again.
+- **Long chats** show the latest 300 entries; searching loads up to 5,000.
+- **After a Claude Code update** some things may break, because Maestro reads Claude's transcripts and its terminal screens,
+  which are not a public interface. The terminal view keeps working.
+- On WSL, CPU and memory are those of the Linux side.
+
+## Settings
+
+| Variable | Default | |
+|---|---|---|
+| `PORT` | `4747` | |
+| `PLANNER_DATA` | `data/` | Folder for projects, notes and totals |
+| `PLANNER_SOCKET` | `planner` | Name of the tmux server |
+
+Maestro used to be called Planner. The folder, the data file, the tmux server and these variables still have that name.
+
+To work on the code, read [CLAUDE.md](CLAUDE.md).

@@ -1,0 +1,868 @@
+import { Terminal } from '/vendor/xterm.mjs';
+import { FitAddon } from '/vendor/fit.mjs';
+import { WebLinksAddon } from '/vendor/links.mjs';
+import { egypt } from '/egypt.js';
+import { drawStaves, orchestra } from '/orchestra.js';
+import { demoAnswer, withDemo } from '/demo.js';
+import { createChat } from '/chat.js';
+import { createGit } from '/git.js';
+import { copyButton } from '/markdown.js';
+import { drawWhips } from '/whip.js';
+import { createBanter } from '/banter.js';
+
+const $ = (s) => document.querySelector(s);
+const STATE = { starting: 'Starting', working: 'Working', needs: 'Needs you', idle: 'Your turn', failed: 'Failed' };
+
+let data = { projects: [], sessions: [] };
+let loaded = false;
+
+// ---------- themes ----------
+const THEMES = { plain: 'Default', egypt: 'Egypt', orchestra: 'Orchestra' }; // data-theme in the styles -> its name in the menu
+const root = document.documentElement;
+root.dataset.theme = Object.hasOwn(THEMES, localStorage.getItem('theme')) ? localStorage.getItem('theme') : 'egypt';
+const ART = { egypt, orchestra }; // the illustrated themes: their pictures and words
+const art = () => ART[root.dataset.theme];
+const showTheme = () => { root.toggleAttribute('data-art', !!art()); };
+showTheme();
+const TERMINAL = {
+  egypt: { background: '#0c1417', foreground: '#efe7d6', cursor: '#d8b673', selectionBackground: '#35494b' },
+  orchestra: { background: '#150c10', foreground: '#f4e8df', cursor: '#e0b15e', selectionBackground: '#4f2a35' },
+};
+const termTheme = () => (TERMINAL[root.dataset.theme] ?? { background: '#101312', foreground: '#e4eae7', cursor: '#63bda6', selectionBackground: '#35544c' });
+function setTheme(name) {
+  root.dataset.theme = name;
+  showTheme();
+  localStorage.setItem('theme', name);
+  delete termBar.dataset.sig; // its state icon belongs to the theme
+  $('#view').replaceChildren(); // nothing of the old look stays, whatever happens
+  for (const t of terms.values()) t.term.options.theme = termTheme();
+  render();
+}
+
+// ---------- helpers ----------
+function h(tag, props = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else if (k === 'value') el.value = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  el.append(...kids.flat().filter((x) => x != null && x !== false));
+  return el;
+}
+async function api(method, url, body) {
+  const made = demoAnswer(method, url, body);
+  if (made !== undefined) return made;
+  const res = await fetch('/api' + url, {
+    method,
+    ...(method === 'GET' ? {} : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) }),
+  });
+  const json = await res.json();
+  if (!res.ok) throw Object.assign(new Error(json.error || 'Request failed'), { code: json.code });
+  return json;
+}
+let toastTimer;
+function toast(msg) {
+  $('#toast').textContent = msg;
+  $('#toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 4000);
+}
+// Wraps an action: shows errors, then refreshes.
+const act = (fn) => async (...a) => {
+  try { await fn(...a); await refresh(true); } catch (e) { toast(e.message); }
+};
+function ago(t) {
+  const s = (Date.now() - t) / 1000;
+  if (s < 60) return 'just now';
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+  if (s < 86400 * 30) return `${Math.floor(s / 86400)}d ago`;
+  return new Date(t).toLocaleDateString();
+}
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const stateMark = (state) => art()?.mark(state) || h('span', { class: 'dot' });
+const stateTag = (s) => h('span', { class: `state ${s.state}` }, stateMark(s.state), STATE[s.state] || s.state);
+
+const ICONS = { // 24x24, filled, even-odd so inner shapes are holes
+  cog: (() => { // eight teeth around a ring, with a hole in the middle
+    const pt = (r, deg) => `${(12 + r * Math.cos(deg * Math.PI / 180)).toFixed(2)} ${(12 + r * Math.sin(deg * Math.PI / 180)).toFixed(2)}`;
+    const teeth = Array.from({ length: 8 }, (_, i) => i * 45)
+      .flatMap((a) => [pt(7.6, a - 14), pt(10.8, a - 9), pt(10.8, a + 9), pt(7.6, a + 14)]);
+    return `M${teeth.join('L')}Z M15.4 12a3.4 3.4 0 1 0-6.8 0 3.4 3.4 0 1 0 6.8 0Z`;
+  })(),
+  pencil: 'M3 21l1.2-5L15 5.2 18.8 9 8 19.8Z M16.3 3.9l1.5-1.5a1.4 1.4 0 0 1 2 0l1.8 1.8a1.4 1.4 0 0 1 0 2l-1.5 1.5Z',
+  edit: 'M4 4h9v2H6v12h12v-7h2v9H4Z M9.300 14.700l.9-3.700 8.500-8.500 2.800 2.800-8.500 8.500Z', // a pencil writing on a page
+  trash: 'M9 3h6l1 2h4v2H4V5h4Z M5.5 8.5h13L17.6 21H6.4Z M9 11v7.5h1.6V11Z M13.4 11v7.5H15V11Z',
+  user: 'M16.5 7.5a4.5 4.5 0 1 0-9 0 4.5 4.5 0 1 0 9 0Z M3.5 21c0-4.6 3.6-7.5 8.5-7.5s8.5 2.900 8.5 7.500Z',
+  // The same person in a suit: open collar with a tie.
+  branch: 'M9 5.500a3 3 0 1 0-4 2.830v7.340a3 3 0 1 0 2 0V13h7a4 4 0 0 0 4-4v-.670a3 3 0 1 0-2 0V9a2 2 0 0 1-2 2H7V8.330A3 3 0 0 0 9 5.500Z',
+  boss: 'M16.200 6.200a4.200 4.200 0 1 0-8.400 0 4.200 4.200 0 1 0 8.400 0Z M2.500 22c0-5 2.300-8.600 6-9.700L12 21l3.500-8.700c3.700 1.100 6 4.700 6 9.700Z M10.500 12h3l-.7 2 1 3.600L12 20l-1.800-2.400 1-3.600Z',
+};
+function icon(name) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', ICONS[name]);
+  path.setAttribute('fill-rule', 'evenodd');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.append(path);
+  return svg;
+}
+function badge(name, label, state, id) {
+  const drawn = art() && name !== 'pencil';
+  return h('span', { class: `badge ${drawn ? 'figure' : name}`, title: label, role: 'img', 'aria-label': label }, drawn ? art().figure(name, state, id) : icon(name));
+}
+
+// ---------- routing: #/  #/p/<project>  #/p/<project>/<session> ----------
+function route() {
+  const [, p, pid, sid, aid] = location.hash.split('/');
+  const project = p === 'p' ? data.projects.find((x) => x.id === pid) : null;
+  const session = project && data.sessions.find((s) => s.id === sid && s.projectId === pid);
+  const git = !!project && sid === 'git'; // the project's commits, in the panel a chat would use
+  return { project, session, agent: session && aid, git, panel: git || !!session };
+}
+const go = (pid, sid, aid) => { location.hash = pid ? `/p/${[pid, sid, aid].filter(Boolean).join('/')}` : '/'; };
+
+const open = (s) => go(s.projectId, s.id);
+
+// ---------- confirmation ----------
+/** Asks before something that can't be undone. Resolves to true only when the action button is used. */
+function ask({ title, text, action, danger = true }) {
+  return new Promise((resolve) => {
+    const cancel = h('button', { type: 'button', onclick: () => box.close() }, 'Cancel');
+    const ok = h('button', { type: 'button', class: danger ? 'stop' : 'primary', onclick: () => box.close('yes') }, action);
+    const box = h('dialog', { class: 'ask', role: 'alertdialog', 'aria-labelledby': 'ask-title', 'aria-describedby': 'ask-text' },
+      h('div', { class: 'askbody' }, h('h2', { id: 'ask-title' }, title), text && h('p', { id: 'ask-text' }, text),
+        h('div', { class: 'row' }, h('span', { class: 'grow' }), cancel, ok)));
+    // Pressing outside the box cancels. The body fills it, so only the backdrop hits the dialog itself.
+    box.addEventListener('pointerdown', (e) => { if (e.target === box) box.close(); });
+    box.addEventListener('close', () => { box.remove(); resolve(box.returnValue === 'yes'); });
+    document.body.append(box);
+    box.showModal();
+    (danger ? cancel : ok).focus();
+  });
+}
+
+// ---------- actions ----------
+const start = act(async (project, opts = {}) => {
+  const s = await api('POST', `/projects/${project.id}/sessions`, opts);
+  await refresh(true);
+  go(project.id, s.id);
+});
+const stop = act(async (s) => {
+  if (['working', 'needs'].includes(s.state) && !await ask({
+    title: 'Stop this session?', text: `Claude is in the middle of something in "${s.title}".`, action: 'Stop session',
+  })) return;
+  await api('DELETE', `/sessions/${s.id}`);
+  go(s.projectId);
+});
+
+// ---------- dialogs ----------
+function openDialog(title, fields, { submit, onsubmit, extra }) {
+  const error = h('p', { class: 'error', hidden: true, role: 'alert' });
+  const form = h('form', {
+    onsubmit: async (e) => {
+      e.preventDefault();
+      try { await onsubmit(Object.fromEntries(new FormData(form)), form); $('#dialog').close(); await refresh(true); }
+      catch (err) { error.textContent = err.message; error.hidden = false; }
+    },
+  }, h('h2', {}, title), fields, error,
+  h('div', { class: 'row' }, extra, h('span', { class: 'grow' }),
+    h('button', { type: 'button', onclick: () => $('#dialog').close() }, 'Cancel'),
+    h('button', { class: 'primary' }, submit)));
+  $('#dialog').replaceChildren(form);
+  $('#dialog').showModal();
+}
+async function addProject() {
+  const folders = await api('GET', '/suggestions').catch(() => []);
+  const pathInput = h('input', { name: 'path', required: true, placeholder: '~/my-project', spellcheck: 'false', class: 'mono' });
+  let offered = null;
+  openDialog('Add a project', [
+    h('label', {}, 'Folder', pathInput),
+    folders.length > 0 && h('div', { class: 'chips' }, folders.map((f) =>
+      h('button', { type: 'button', onclick: () => { pathInput.value = f; } }, f.split('/').pop()))),
+    h('label', {}, 'Name (optional)', h('input', { name: 'name', placeholder: 'Uses the folder name' })),
+  ], {
+    submit: 'Add project',
+    onsubmit: async (v, form) => {
+      try {
+        const p = await api('POST', '/projects', { ...v, create: offered === v.path });
+        await refresh(true);
+        go(p.id);
+      } catch (e) {
+        if (e.code !== 'missing-folder') throw e;
+        offered = v.path;
+        form.querySelector('.primary').textContent = 'Create folder and add';
+        throw new Error('That folder does not exist yet. Submit again to create it.');
+      }
+    },
+  });
+}
+function editProject(p) {
+  openDialog('Project settings', [
+    h('label', {}, 'Name', h('input', { name: 'name', required: true, value: p.name })),
+    h('p', { class: 'mono dim' }, p.path),
+  ], {
+    submit: 'Save project',
+    onsubmit: (v) => api('PATCH', `/projects/${p.id}`, v),
+    extra: h('button', {
+      type: 'button', class: 'plain danger',
+      onclick: act(async () => {
+        if (!await ask({
+          title: `Remove ${p.name}?`, text: 'Its notes are deleted and its sessions stopped. The folder itself is not touched.', action: 'Remove project',
+        })) return;
+        await api('DELETE', `/projects/${p.id}`);
+        $('#dialog').close();
+        go();
+      }),
+    }, 'Remove from Maestro'),
+  });
+}
+
+// ---------- views ----------
+function until(t) {
+  const m = Math.max(1, Math.round((t - Date.now()) / 60000));
+  if (m < 60) return `${m}m`;
+  if (m < 1440) return `${Math.floor(m / 60)}h ${m % 60}m`;
+  return `${Math.floor(m / 1440)}d ${Math.floor((m % 1440) / 60)}h`;
+}
+function usageMeter(label, name, u, hours) {
+  const current = u && u.resetsAt > Date.now(); // after a reset the old number means nothing
+  const pct = current ? Math.round(u.used) : null;
+  const title = current
+    ? `Claude ${name} limit: ${pct}% used. Resets in ${until(u.resetsAt)} (the mark in the bar shows how far the window has run), ${new Date(u.resetsAt).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })}. Number last changed ${ago(u.at)}.`
+    : `Claude ${name} limit: ${u ? 'the window has reset' : 'no reading yet'}. Updates when Claude replies in a Maestro session.`;
+  // The mark moves from left to right as the window runs; what is right of it is the time left until the reset.
+  const passed = current ? Math.max(0, Math.min(100, 100 - (u.resetsAt - Date.now()) / (hours * 36000))) : 0;
+  return h('div', { class: `usage ${level(pct)}`, title },
+    h('span', { class: 'dim' }, label),
+    h('span', { class: 'meter', role: 'meter', 'aria-label': `Claude ${name} usage`, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct ?? 0, 'aria-valuetext': title },
+      h('i', { style: `width:${Math.min(100, pct ?? 0)}%` }),
+      current && h('b', { style: `left:clamp(3px, ${passed.toFixed(1)}%, 100% - 3px)` })),
+    h('strong', {}, pct == null ? '–' : `${pct}%`),
+    current && h('span', { class: 'dim reset' }, `resets in ${until(u.resetsAt)}`));
+}
+
+// ---------- round gauges: this computer's CPU, GPU and memory ----------
+const gauges = h('div', { class: 'gauges' });
+const level = (pct) => (pct >= 90 ? 'high' : pct >= 75 ? 'warn' : '');
+function gauge(label) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const ring = (cls) => {
+    const c = document.createElementNS(ns, 'circle');
+    for (const [k, v] of Object.entries({ cx: 20, cy: 20, r: 17, pathLength: 100, class: cls })) c.setAttribute(k, v);
+    return c;
+  };
+  const arc = ring('arc');
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 40 40');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.append(ring('track'), arc);
+  const number = h('span', { class: 'number' });
+  const el = h('div', { class: 'gauge', role: 'meter', 'aria-label': `${label} usage`, 'aria-valuemin': 0, 'aria-valuemax': 100, hidden: true },
+    h('span', { class: 'dim' }, label), h('span', { class: 'dial' }, svg, number));
+  gauges.append(el);
+  return (load, title) => {
+    el.hidden = !load;
+    if (!load) return;
+    const pct = Math.max(0, Math.min(100, load.percent));
+    arc.style.strokeDasharray = `${pct} 100`;
+    arc.style.opacity = pct ? 1 : 0;
+    number.textContent = `${pct}%`;
+    el.className = `gauge ${level(pct)}`;
+    el.title = title;
+    el.setAttribute('aria-valuenow', pct);
+  };
+}
+const showCpu = gauge('CPU');
+const showGpu = gauge('GPU');
+const showMemory = gauge('RAM');
+const gb = (n) => (n / 1073741824).toFixed(1);
+async function pollSystem() {
+  if (!document.hidden) {
+    try {
+      const s = await api('GET', '/system');
+      showCpu(s.cpu, `CPU: ${s.cpu.percent}% of ${s.cpu.cores} cores`);
+      showGpu(s.gpu, s.gpu && `${s.gpu.name}: ${s.gpu.percent}% busy, ${gb(s.gpu.used)} of ${gb(s.gpu.total)} GB video memory used`);
+      showMemory(s.memory, `Memory: ${gb(s.memory.used)} of ${gb(s.memory.total)} GB used`);
+    } catch {}
+  }
+  setTimeout(pollSystem, 2000);
+}
+pollSystem();
+
+const demoTag = () => h('span', { class: 'demotag', title: 'An example, not a real project' }, 'Example');
+const menu = h('div', { id: 'projects', class: 'dropdown', popover: 'auto' });
+const themeMenu = h('div', { id: 'themes', class: 'dropdown', popover: 'auto' });
+themeMenu.addEventListener('beforetoggle', (e) => {
+  if (e.newState !== 'open') return;
+  const at = $('#bar .themepick').getBoundingClientRect();
+  themeMenu.style.top = `${at.bottom + 6}px`;
+  themeMenu.style.left = `${Math.max(12, Math.min(at.left, at.right - 170))}px`;
+  themeMenu.replaceChildren(...Object.entries(THEMES).map(([name, label]) => h('button', { 'aria-current': name === root.dataset.theme && 'true',
+    onclick: () => { themeMenu.hidePopover(); setTheme(name); $('#bar .themepick').focus(); } }, label)));
+});
+function renderBar(current) {
+  const pick = (pid) => { menu.hidePopover(); restore(pid); go(pid); render(); };
+  const item = (p) => {
+    const states = data.sessions.filter((s) => s.projectId === p.id).map((s) => s.state);
+    const top = ['needs', 'failed', 'working', 'idle', 'starting'].find((x) => states.includes(x));
+    return h('button', { 'aria-current': p === current && 'page', onclick: () => pick(p.id) },
+      h('span', { class: 'clip grow' }, p.name), p.demo ? demoTag() : top && stateTag({ state: top }));
+  };
+  menu.replaceChildren(
+    h('button', { 'aria-current': !current && 'page', onclick: () => pick() }, 'Overview'),
+    ...data.projects.filter((p) => !p.demo).map(item),
+    h('hr'), ...data.projects.filter((p) => p.demo).map(item));
+  $('#bar').replaceChildren(
+    h('button', { class: 'picker', popovertarget: 'projects', 'aria-label': `Projects, showing ${current?.name || 'Overview'}` },
+      h('span', { class: 'clip grow' }, current?.name || 'Overview'), current?.demo && demoTag(),
+      h('span', { class: 'chevron', 'aria-hidden': 'true' })),
+    h('button', { class: 'primary', onclick: addProject }, 'Add project'),
+    h('div', { class: 'usages' },
+      gauges,
+      usageMeter('5h', '5-hour', data.usage?.five_hour, 5),
+      usageMeter('Week', 'weekly', data.usage?.seven_day, 7 * 24),
+      h('button', { class: 'themepick', popovertarget: 'themes', title: 'Theme', 'aria-label': `Theme, now ${THEMES[root.dataset.theme]}` },
+        h('span', { class: 'label' }, THEMES[root.dataset.theme]), h('span', { class: 'chevron', 'aria-hidden': 'true' }))),
+    art() ? art().ornament() : '');
+}
+$('#bar').after(menu, themeMenu);
+
+// ---------- project strip: every project at a glance, and what Claude wants from you in it ----------
+const wants = (s) => s.activity || (s.waitingFor ? `waiting for ${s.waitingFor}` : 'waiting for your answer');
+function projectTab(p, current, openSession) {
+  const mine = data.sessions.filter((s) => s.projectId === p.id);
+  const of = (state) => mine.filter((s) => s.state === state);
+  // The session on screen shows its own question, so it is not repeated here.
+  const urgent = [...of('needs'), ...of('failed')].filter((s) => s !== openSession);
+  const yours = of('idle').filter((s) => s !== openSession);
+  const working = of('working').length + of('starting').length;
+  const first = urgent[0];
+  const key = (k) => ({ 'data-key': `${p.id}/${k}` });
+  const names = (list) => list.map((s) => s.title).join('\n');
+  return h('div', { class: `tab ${first ? `is-${first.state}` : ''}`, 'data-current': p === current },
+    h('button', { ...key(''), class: 'name', 'aria-current': p === current && 'page', title: `${p.name}: open the board`, onclick: () => go(p.id) },
+      h('span', { class: 'clip' }, p.name),
+      working > 0 && h('span', { class: 'state working', title: names([...of('working'), ...of('starting')]) }, stateMark('working'), `${working} working`)),
+    first && h('button', { ...key(first.id), class: 'want', title: `${first.title}\n${first.state === 'needs' ? wants(first) : 'This session failed'}`, onclick: () => open(first) },
+      stateTag(first), h('span', { class: 'clip' }, first.state === 'needs' ? wants(first) : first.title)),
+    urgent.length > 1 && h('button', { ...key('more'), class: 'want', title: names(urgent.slice(1)), onclick: () => go(p.id) }, `+${urgent.length - 1} more`),
+    yours.length > 0 && h('button', { ...key('yours'), class: 'want quiet', title: `Claude has finished and waits for your next message:\n${names(yours)}`, onclick: () => (yours.length > 1 ? go(p.id) : open(yours[0])) },
+      h('span', { class: 'state idle' }, stateMark('idle'), yours.length > 1 ? `${yours.length} your turn` : 'Your turn')),
+    h('button', { ...key('x'), class: 'close', title: 'Dismiss. Pick it in the projects menu to bring it back', 'aria-label': `Dismiss ${p.name}`, onclick: () => dismiss(p) }, '×'));
+}
+// Projects closed with the x: { project: [questions it had then] }. One comes back when it asks something new.
+let dismissed = {};
+try { dismissed = JSON.parse(localStorage.getItem('dismissed')) || {}; } catch {}
+const saveDismissed = () => localStorage.setItem('dismissed', JSON.stringify(dismissed));
+const questions = (p) => data.sessions.filter((s) => s.projectId === p.id && ['needs', 'failed'].includes(s.state))
+  .map((s) => `${s.id} ${s.state} ${s.state === 'needs' ? wants(s) : ''}`);
+function dismiss(p) {
+  dismissed[p.id] = questions(p);
+  saveDismissed();
+  renderStrip();
+}
+/** Choosing a project in the dropdown puts it back in the strip. */
+function restore(pid) {
+  if (!dismissed[pid]) return;
+  delete dismissed[pid];
+  saveDismissed();
+}
+function isDismissed(p) {
+  const old = dismissed[p.id];
+  if (!old) return false;
+  const now = questions(p);
+  if (now.some((q) => !old.includes(q))) delete dismissed[p.id];
+  else if (now.length < old.length) dismissed[p.id] = now; // answered: the same question later counts as new
+  else return true;
+  saveDismissed();
+  return !!dismissed[p.id];
+}
+const strip = h('div', { id: 'strip', role: 'navigation', 'aria-label': 'All projects', hidden: true });
+let stripSig = '';
+/** Drawn apart from the rest of the page, so a question shows up even while you are typing. */
+function renderStrip() {
+  const { project, session, panel } = route();
+  // It sits below the banner. Where a chat covers the board, only what needs you is shown, above the chat. The overview lists everything already.
+  const covered = panel && narrow.matches;
+  const asking = (p) => data.sessions.some((s) => s !== session && s.projectId === p.id && ['needs', 'failed'].includes(s.state));
+  const kept = project ? data.projects.filter((p) => !isDismissed(p) && (!p.demo || p === project)) : [];
+  const shownTabs = covered ? kept.filter(asking) : kept;
+  // A project on its own says nothing new, unless it is another one that needs you.
+  strip.hidden = !shownTabs.length || (shownTabs.length === 1 && !covered && !(shownTabs[0] !== project && asking(shownTabs[0])));
+  if (project && !covered) {
+    const bar = $('#view > .toolbar');
+    if (bar && bar.previousElementSibling !== strip) bar.before(strip);
+  } else if (strip.parentElement !== $('main')) $('#head').before(strip);
+  const sig = strip.hidden ? '' : JSON.stringify([root.dataset.theme, project.id, session?.id, shownTabs.map((p) => [p.id, p.name]),
+    data.sessions.map((s) => [s.id, s.projectId, s.state, s.title, s.state === 'needs' && wants(s)])]);
+  if (sig === stripSig) return;
+  stripSig = sig;
+  const focused = strip.contains(document.activeElement) && document.activeElement.dataset.key;
+  strip.classList.toggle('many', shownTabs.length > 8);
+  strip.replaceChildren(...(strip.hidden ? [] : shownTabs.map((p) => projectTab(p, project, session))));
+  if (focused) strip.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus();
+}
+
+function gitLine(p) {
+  if (p.missing) return h('span', { style: 'color:var(--bad)' }, 'Folder is missing');
+  if (!p.git) return 'Not a git repository';
+  return [p.git.branch, p.git.changes ? plural(p.git.changes, 'uncommitted file') : 'clean'].join(', ');
+}
+
+function renderOverview() {
+  $('#head').replaceChildren(h('h1', { class: 'unseen' }, 'Overview'));
+  const none = data.projects.every((p) => p.demo);
+  const byId = Object.fromEntries(data.projects.map((p) => [p.id, p]));
+  const waiting = data.sessions.filter((s) => !s.demo && (s.state === 'needs' || s.state === 'failed'));
+  const card = (p) => {
+    const sessions = data.sessions.filter((s) => s.projectId === p.id);
+    return h('article', { class: 'card' },
+      art()?.mini(p.stones || 0),
+      h('h3', { class: 'clip' }, h('button', { onclick: () => go(p.id) }, p.name), p.demo && demoTag()),
+      h('div', { class: 'dim clip' }, gitLine(p)),
+      p.git?.lastCommit && h('div', { class: 'dim clip', title: p.git.lastCommit.subject }, `${ago(p.git.lastCommit.at)}: ${p.git.lastCommit.subject}`),
+      p.notes.length > 0 && h('div', { class: 'dim' }, plural(p.notes.length, 'note')),
+      sessions.length > 0 && h('div', { class: 'sessions' }, sessions.map((s) =>
+        h('button', { onclick: () => open(s) }, h('span', { class: 'clip' }, s.title), stateTag(s)))));
+  };
+  $('#view').replaceChildren(
+    ...(waiting.length ? [h('div', { class: 'waiting' }, waiting.map((s) =>
+      h('button', { onclick: () => open(s) }, stateTag(s), h('strong', {}, byId[s.projectId]?.name), h('span', { class: 'clip' }, s.title))))] : []),
+    ...(none ? [h('div', { class: 'empty' }, h('p', {}, 'Add a project folder to run Claude in it and keep notes, or look around in the demo.'), h('button', { class: 'primary', onclick: addProject }, 'Add project'))] : []),
+    h('div', { class: 'cards' }, data.projects.map(card)));
+}
+
+function toolbar(p) {
+  return h('div', { class: 'toolbar row wrap' },
+    h('button', { class: 'primary', disabled: p.missing, 'data-keep': true, onclick: () => start(p) }, 'New Claude session'),
+    h('button', { class: 'withicon', disabled: !p.git, title: p.git ? 'Branches and commits' : 'This folder is not a git repository', onclick: () => go(p.id, 'git') }, icon('branch'), 'Git'),
+    h('button', { class: 'withicon', onclick: () => editNote(p) }, icon('pencil'), 'Add note'),
+    p.missing && h('span', { style: 'color:var(--bad)' }, `Folder is missing: ${p.path}`),
+    p.demo ? h('span', { class: 'dim right' }, 'An example: nothing here is real') : h('button', { class: 'withicon right', onclick: () => editProject(p) }, icon('cog'), 'Settings'));
+}
+const closePanel = (s) => h('button', { class: 'closepanel', title: 'Close. The session keeps running', 'aria-label': 'Close this panel', onclick: () => go(s.projectId) }, '×');
+
+// ---------- live map: a box per session, linked to a box per agent it spawned ----------
+function duration(ms) {
+  const m = Math.floor(ms / 60000);
+  return m < 1 ? '<1m' : m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${m % 60}m`;
+}
+// Tokens: the headline leaves out what was only read again from the cache, which would dwarf everything else.
+const compact = (n) => (n < 1000 ? String(n) : n < 999500 ? `${(n / 1000).toFixed(n < 9950 ? 1 : 0)}k` : `${(n / 1e6).toFixed(n < 9.95e6 ? 2 : 1)}M`);
+const fresh = (t) => t.input + t.cacheWrite + t.output;
+const tokenDetail = (t) => `${compact(t.input + t.cacheWrite)} read, ${compact(t.output)} written, ${compact(t.cacheRead)} reused from cache${t.context ? `. Context now ${compact(t.context)}` : ''}`;
+const tokenTag = (t) => t && h('span', { class: 'tokens', title: `Tokens: ${tokenDetail(t)}` }, `${compact(fresh(t))} tokens`);
+const agentTokenTag = (t) => t?.count > 0 && h('span', { class: 'tokens', title: `Tokens used by its agents: ${tokenDetail(t)}` }, `+ ${compact(fresh(t))} by ${plural(t.count, 'agent')}`);
+
+// The bottom of a card: how long it has been open on the left, tokens on the right. The rest is in the tooltips.
+const foot = (ms, about, tokens, detail) => h('span', { class: 'foot small' }, h('span', { class: 'dim', title: about }, duration(ms)),
+  tokens != null && h('span', { class: 'tokens', title: detail }, `${compact(tokens)} tokens`));
+const AGENT_STATE = { working: 'Working', done: 'Finished', quiet: 'No recent activity' };
+function agentNode(a, all, s) {
+  const box = h('button', { class: `box agent ${a.state}`, 'data-sid': `${s.id}/${a.id}`, onclick: () => go(s.projectId, s.id, a.id) },
+    h('span', { class: 'row' }, badge('user', 'Agent', a.state, a.id), h('strong', { class: 'clip grow', title: a.title }, a.title),
+      h('span', { class: `state ${a.state}` }, stateMark(a.state), AGENT_STATE[a.state])),
+    a.activity && h('span', { class: 'clip', title: a.activity }, a.activity),
+    foot((a.endedAt || Date.now()) - a.startedAt, `${a.endedAt ? 'Time it took' : 'Time since it started'}. ${a.type}, ${plural(a.tools, 'tool call')}`,
+      a.tokens && fresh(a.tokens), a.tokens && tokenDetail(a.tokens)));
+  return h('li', { class: a.state }, box, branch(all.filter((x) => x.parent === a.id), all, s));
+}
+const branch = (list, all, s) => list.length ? h('ul', { class: 'branch' },
+  list.map((a) => agentNode(a, all, s))) : null;
+
+function sessionNode(s) {
+  const now = s.state === 'needs' ? s.activity || (s.waitingFor ? `Waiting: ${s.waitingFor}` : 'Waiting for your answer')
+    : s.state === 'working' ? s.activity || (s.agents.some((a) => a.state === 'working') ? 'Waiting for its agents' : 'Thinking')
+    : s.state === 'failed' ? 'Claude exited with an error' : s.message || 'Ready for a prompt';
+  const kids = [
+    h('span', { class: 'row' }, badge('boss', 'Claude session', s.state), h('strong', { class: 'clip grow', title: s.title }, s.title), stateTag(s)),
+    h('span', { class: 'now', title: now }, now),
+    foot(Date.now() - s.createdAt, `Time since it was opened${s.external ? (s.background ? ', as a background session' : ', in another terminal') : ''}`,
+      s.tokens && fresh(s.tokens) + (s.agentTokens?.count ? fresh(s.agentTokens) : 0),
+      s.tokens && `Session: ${tokenDetail(s.tokens)}${s.agentTokens?.count ? `\n${plural(s.agentTokens.count, 'agent')}: ${tokenDetail(s.agentTokens)}` : ''}`),
+  ];
+  return h('div', { class: 'tree' },
+    h('button', { class: `box session ${s.state}${s.external ? ' external' : ''}`, 'data-sid': s.id, onclick: () => open(s) }, kids),
+    branch(s.agents.filter((a) => !a.parent), s.agents, s));
+}
+const live = h('section', { class: 'live', 'aria-label': 'Running sessions' });
+function renderLive(p) {
+  const focused = live.contains(document.activeElement) && document.activeElement.dataset.sid;
+  const sessions = data.sessions.filter((s) => s.projectId === p.id);
+  live.style.setProperty('--sync', `-${Date.now() % 60000}ms`); // keeps animations in step across redraws
+  live.replaceChildren(
+    ...(sessions.length ? sessions.map(sessionNode) : [h('p', { class: 'dim' }, 'No Claude sessions are running in this folder. Start one and it shows up here with every agent it spawns.')]));
+  if (focused) live.querySelector(`[data-sid="${focused}"]`)?.focus();
+  const { session, agent } = route(); // the box whose panel is open
+  if (session) live.querySelector(`.box[data-sid="${CSS.escape(agent ? `${session.id}/${agent}` : session.id)}"]`)?.setAttribute('aria-current', 'true');
+  queueMicrotask(decorate); // once the board is on the page, before it is painted
+}
+const banter = createBanter(live);
+function decorate() { drawWhips(live); drawStaves(live); banter.place(); }
+new ResizeObserver(() => decorate()).observe($('#view')); // the boxes move when the board gets wider or narrower
+new ResizeObserver(decorate).observe(live);
+
+// ---------- notes: boxes on the board, edited in place ----------
+const notes = h('div', { class: 'notes' });
+const iconButton = (name, label, onclick, props = {}) =>
+  h('button', { class: 'icon', title: label, 'aria-label': label, onclick, ...props }, icon(name));
+
+function noteBox(p, n) {
+  const el = h('article', { class: 'box note' },
+    h('div', { class: 'row' }, badge('pencil', 'Note'), h('strong', { class: 'grow' }, 'Note'),
+      copyButton(n.text, 'Copy note', 'icon'),
+      iconButton('edit', 'Edit note', () => editNote(p, n, el)),
+      iconButton('trash', 'Delete note', act(async () => {
+        if (!await ask({ title: 'Delete this note?', text: n.text.length > 140 ? `${n.text.slice(0, 140)}…` : n.text, action: 'Delete note' })) return;
+        await api('DELETE', `/projects/${p.id}/notes/${n.id}`);
+      }))),
+    h('div', { class: 'text' }, n.text));
+  return el;
+}
+// Replaces `el` with an editor, or adds a new one when there is no note yet. Leaving the box saves it.
+function editNote(p, n, el) {
+  const input = h('textarea', { rows: 5, value: n?.text || '', 'aria-label': 'Note text', placeholder: 'Write a note' });
+  let closed = false;
+  let saving = Promise.resolve();
+  const store = () => (saving = saving.catch(() => {}).then(async () => {
+    const value = input.value.trim();
+    if (!value || value === n?.text) return;
+    n = n ? await api('PATCH', `/projects/${p.id}/notes/${n.id}`, { text: value })
+      : await api('POST', `/projects/${p.id}/notes`, { text: value });
+  }));
+  const close = () => {
+    closed = true;
+    if (n) editor.replaceWith(noteBox(p, n)); else editor.remove();
+  };
+  const finish = async () => {
+    if (closed) return;
+    try { await store(); } catch (e) { return toast(`Note not saved: ${e.message}`); }
+    if (closed) return;
+    close();
+    refresh();
+  };
+  input.addEventListener('blur', () => {
+    // Switching to another window also blurs: save, but keep the editor open.
+    if (document.activeElement === input) store().catch((e) => toast(`Note not saved: ${e.message}`));
+    else finish();
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') close();
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) finish();
+  });
+  const editor = h('article', { class: 'box note editing' },
+    h('div', { class: 'row' }, badge('pencil', 'Note'), h('strong', { class: 'grow' }, n ? 'Edit note' : 'Add note'),
+      h('button', { class: 'primary small', onmousedown: (e) => e.preventDefault(), onclick: finish }, 'Save')),
+    input,
+    h('div', { class: 'dim small' }, 'Saves when you click away. Esc cancels.'));
+  if (el) el.replaceWith(editor); else notes.prepend(editor);
+  input.focus();
+  input.setSelectionRange(input.value.length, input.value.length);
+}
+
+// The building site: the tokens a project uses lay the stones (stones.js).
+const lastStones = new Map();
+function site(p) {
+  const n = p.stones || 0;
+  const fresh = lastStones.has(p.id) && n > lastStones.get(p.id);
+  if (p.stones != null) lastStones.set(p.id, n);
+  const { unit, label, counting, count, finished, rule, scene } = art();
+  return h('section', { class: 'site', 'aria-label': label }, scene(n, fresh), p.stones == null ? h('p', {}, h('strong', {}, counting))
+    : h('p', { title: `${rule}\nThis one has ${n % unit}, so ${unit - (n % unit)} to go.` }, h('strong', {}, count(n)), finished(Math.floor(n / unit))));
+}
+
+function renderBoard(p) {
+  renderLive(p);
+  notes.replaceChildren(...[...p.notes].reverse().map((n) => noteBox(p, n)));
+  $('#view').replaceChildren(
+    ...(art() ? [site(p)] : []),
+    toolbar(p),
+    h('div', { class: 'canvas' }, live, notes));
+}
+
+// ---------- terminals: one kept open per session visited ----------
+const terms = new Map();
+function connect(t) {
+  const ws = new WebSocket(`ws://${location.host}/term/${t.id}`);
+  t.ws = ws;
+  ws.binaryType = 'arraybuffer';
+  ws.onopen = () => { t.term.reset(); resize(t); };
+  ws.onmessage = (e) => t.term.write(typeof e.data === 'string' ? e.data : new Uint8Array(e.data));
+  ws.onclose = () => { // server restarted or session ended; retry while the session still exists
+    if (terms.get(t.id) === t) setTimeout(() => terms.get(t.id) === t && connect(t), 1500);
+  };
+}
+const sendTo = (t, msg) => t.ws?.readyState === 1 && t.ws.send(JSON.stringify(msg));
+function resize(t) {
+  if (t.el.hidden || !t.el.clientWidth) return;
+  t.fit.fit();
+  sendTo(t, { resize: [t.term.cols, t.term.rows] });
+}
+function makeTerm(id) {
+  const el = h('div');
+  const term = new Terminal({
+    fontFamily: getComputedStyle(root).getPropertyValue('--terminal').trim(), fontSize: 14, cursorBlink: true,
+    theme: termTheme(),
+  });
+  const t = { id, el, term, fit: new FitAddon() };
+  term.loadAddon(t.fit);
+  term.loadAddon(new WebLinksAddon());
+  term.onData((input) => sendTo(t, { input }));
+  // tmux sends copied text as OSC 52; pass it on to the system clipboard.
+  term.parser.registerOscHandler(52, (payload) => {
+    const b64 = payload.split(';')[1];
+    if (b64 && b64 !== '?') {
+      const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      navigator.clipboard?.writeText(new TextDecoder().decode(bytes)).catch(() => {});
+    }
+    return true;
+  });
+  term.attachCustomKeyEventHandler((e) => {
+    if (e.key === 'Enter' && e.shiftKey) { // newline in Claude's prompt
+      if (e.type === 'keydown') { e.preventDefault(); sendTo(t, { input: '\x1b\r' }); }
+      return false;
+    }
+    if (e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'v') return false; // let the browser paste
+    if (e.ctrlKey && e.key === 'c' && term.hasSelection()) {
+      if (e.type === 'keydown') { navigator.clipboard?.writeText(term.getSelection()); term.clearSelection(); }
+      return false;
+    }
+    return true;
+  });
+  terms.set(id, t);
+  return t;
+}
+// The search box sits between two parts that are redrawn, so it keeps its text and focus.
+const barStart = h('div', { class: 'part start' });
+const barEnd = h('div', { class: 'part end' });
+const termBar = h('div', { class: 'termbar' }, barStart, barEnd);
+const barTitle = (title, hint, tag) => h('div', { class: 'titles' }, h('strong', { class: 'clip', title: hint }, title), h('div', { class: 'under' }, tag, tokenBar));
+const termBox = h('div', { class: 'termbox' });
+$('#terms').append(termBox);
+new ResizeObserver(() => { if (!root.classList.contains('resizing')) for (const t of terms.values()) resize(t); }).observe(termBox); // after a drag, once
+
+let shown = null;
+function renderTerm(s) {
+  let t = terms.get(s.id);
+  const fresh = !t;
+  if (fresh) { t = makeTerm(s.id); termBox.append(t.el); }
+  for (const o of terms.values()) o.el.hidden = o !== t;
+  if (fresh) { t.term.open(t.el); connect(t); }
+  if (shown !== s.id) { shown = s.id; requestAnimationFrame(() => { resize(t); t.term.focus(); }); }
+}
+
+// ---------- session panel, over the right half of the board: chat, or the terminal in its place ----------
+const chat = createChat({ h, api, toast, act, ask, refresh: (f) => refresh(f), go, showTerminal: (on) => showTerminal(on), onAgent: (a) => drawAgentBar(a) });
+const page = h('section', { id: 'session', 'aria-label': 'Session', inert: true });
+const narrow = matchMedia('(max-width: 1000px)'); // too narrow for two halves: the panel covers the board
+narrow.addEventListener('change', () => render());
+const panes = h('div', { class: 'panes' }, chat.el);
+$('#terms').before(page);
+barStart.after(chat.search);
+page.append(termBar, panes);
+let gitAbout = null;
+const gitPanel = createGit({ h, api, ago, plural, onAbout: (a) => { gitAbout = a; const r = route(); if (r.git) drawGitBar(r.project); } });
+page.append(gitPanel.el);
+function drawGitBar(p) {
+  const a = gitAbout?.project.id === p.id ? gitAbout : null;
+  const place = a && (a.branch || (a.head ? `not on a branch, at ${a.head.slice(0, 7)}` : 'no commits yet'));
+  const sig = JSON.stringify(['git', p.id, p.name, place, a?.changes, gitPanel.all()]);
+  if (termBar.dataset.sig === sig) return;
+  termBar.dataset.sig = sig;
+  const view = (on, label, title) => h('button', { 'aria-pressed': String(gitPanel.all() === on), title, onclick: () => { gitPanel.setAll(on); drawGitBar(p); } }, label);
+  barStart.replaceChildren(h('div', { class: 'titles' }, h('strong', { class: 'clip' }, `Git: ${p.name}`),
+    h('div', { class: 'under' }, place && h('span', { class: 'clip', title: place }, place), a && h('span', { class: 'dim' }, a.changes ? plural(a.changes, 'uncommitted change') : 'nothing to commit'))));
+  barEnd.replaceChildren(h('div', { class: 'switch', role: 'group', 'aria-label': 'Which commits' }, view(true, 'All branches', 'Every branch, remote and tag'), view(false, 'Current', 'Only the history of what is checked out')),
+    closePanel({ projectId: p.id }));
+}
+function renderGit(p) {
+  viewed = null;
+  shown = null;
+  chat.show(null);
+  drawGitBar(p);
+  gitPanel.show(p);
+}
+panes.append($('#terms'));
+let terminalOpen = false;
+function showTerminal(on) { if (on && route().session?.demo) return toast('The demo has no real terminal'); terminalOpen = on; render(); }
+const tokenBar = h('span', { class: 'small row' });
+const drawTokens = (s) => tokenBar.replaceChildren(...[tokenTag(s.tokens), agentTokenTag(s.agentTokens)].filter(Boolean));
+// An agent's conversation, read only. The chat loads its details, so finished agents open too.
+let viewed = null;
+function drawAgentBar(a) {
+  if (a !== viewed || !route().agent) return;
+  drawTokens(a);
+  const sig = JSON.stringify([a.id, a.state, a.title, a.parentTitle]);
+  if (termBar.dataset.sig === sig) return;
+  termBar.dataset.sig = sig;
+  barStart.replaceChildren(barTitle(a.title, `${a.title}, agent of ${a.parentTitle}`, a.state && h('span', { class: `state ${a.state}` }, stateMark(a.state), AGENT_STATE[a.state])));
+  barEnd.replaceChildren(closePanel(a));
+}
+function renderAgent(s, aid) {
+  const id = `${s.id}/agents/${aid}`;
+  const known = s.agents?.find((x) => x.id === aid);
+  if (viewed?.id !== id) viewed = { title: 'Agent', ...known, id, agent: true, external: true, projectId: s.projectId, parentId: s.id };
+  viewed.parentTitle = s.title;
+  panes.classList.remove('terminal');
+  $('#terms').hidden = true;
+  shown = null;
+  drawAgentBar(viewed);
+  chat.show(viewed);
+}
+function renderSession(s) {
+  viewed = null;
+  delete termBar.dataset.sig;
+  drawTokens(s);
+  const terminal = terminalOpen && !s.external && !s.demo;
+  barStart.replaceChildren(barTitle(s.title, s.title, stateTag(s)));
+  barEnd.replaceChildren(
+    ...(s.external ? [] : [
+      h('button', { onclick: () => showTerminal(!terminalOpen) }, terminal ? 'Show chat' : 'Show terminal'),
+      h('button', { class: 'stop', onclick: () => stop(s) }, 'Stop session')]),
+    closePanel(s));
+  panes.classList.toggle('terminal', terminal);
+  $('#terms').hidden = !terminal;
+  if (terminal) renderTerm(s); else shown = null;
+  chat.show(s);
+}
+
+// Dragging the panel's left edge sets its width, kept as a share of the window for next time.
+const HALF = 0.5;
+const grip = h('div', { class: 'grip-edge', role: 'separator', tabindex: 0, 'aria-orientation': 'vertical', 'aria-label': 'Panel width', title: 'Drag to resize. Double-click for half the window' });
+page.prepend(grip);
+let share = HALF;
+function setShare(value, save) {
+  const w = innerWidth;
+  share = Math.min(Math.max(value, 380 / w), Math.max(HALF, 1 - 60 / w)); // always wide enough to use, and never hiding the whole board
+  page.style.setProperty('--share', `${(share * 100).toFixed(2)}%`);
+  grip.setAttribute('aria-valuenow', Math.round(share * 100));
+  if (save) localStorage.setItem('panel', share.toFixed(4));
+}
+const savedShare = () => Number(localStorage.getItem('panel')) || HALF;
+setShare(savedShare());
+addEventListener('resize', () => setShare(savedShare()));
+grip.addEventListener('pointerdown', (e) => {
+  if (e.button) return;
+  e.preventDefault();
+  grip.setPointerCapture(e.pointerId);
+  const off = e.clientX - page.getBoundingClientRect().left; // the edge stays under the pointer where it was grabbed
+  root.classList.add('resizing');
+  const move = (m) => setShare((innerWidth - m.clientX + off) / innerWidth);
+  grip.addEventListener('pointermove', move);
+  grip.addEventListener('lostpointercapture', () => {
+    grip.removeEventListener('pointermove', move);
+    root.classList.remove('resizing');
+    setShare(share, true);
+    for (const t of terms.values()) resize(t);
+  }, { once: true });
+});
+grip.addEventListener('dblclick', () => setShare(HALF, true));
+grip.addEventListener('keydown', (e) => {
+  const step = { ArrowLeft: 0.02, ArrowRight: -0.02 }[e.key];
+  if (!step) return;
+  e.preventDefault();
+  setShare(share + step, true);
+});
+
+// Clicking outside the panel closes it, unless that click opens another chat.
+let pressedAt = null; // { outside, hash } when the button went down, so selecting text out of the chat does not count
+const isOutside = (e) => !e.composedPath().some((n) => n === page || n.matches?.('dialog, [popover], #bar button, [data-keep]'));
+addEventListener('pointerdown', (e) => { pressedAt = { outside: isOutside(e), hash: location.hash }; }, true);
+addEventListener('click', (e) => {
+  const from = pressedAt;
+  pressedAt = null;
+  const { project, panel } = route();
+  // A changed address means the click already led somewhere: another chat or another project.
+  if (!panel || !from?.outside || !isOutside(e) || location.hash !== from.hash || narrow.matches) return;
+  go(project.id);
+});
+
+// The panel slides over the board, which stays as it is underneath.
+let emptied;
+function slidePanel(on) {
+  if (page.classList.contains('open') === on) return;
+  clearTimeout(emptied);
+  page.classList.toggle('open', on);
+  page.inert = !on;
+  // It keeps its content until it is out of sight.
+  if (!on) emptied = setTimeout(() => { shown = null; viewed = null; delete termBar.dataset.sig; chat.show(null); gitPanel.show(null); }, 300);
+}
+
+// ---------- render & refresh ----------
+let boardOf = null;
+function render() {
+  if (!loaded) return;
+  const { project, session, agent, git, panel } = route();
+  for (const t of [...terms.values()]) { // drop terminals whose session ended
+    if (!data.sessions.some((s) => s.id === t.id)) { terms.delete(t.id); t.ws?.close(); t.term.dispose(); t.el.remove(); }
+  }
+  renderBar(project);
+  slidePanel(panel);
+  if (panel) { // what it shows; while it slides out it keeps showing the same
+    page.classList.toggle('showgit', git);
+    gitPanel.el.hidden = !git;
+    page.setAttribute('aria-label', git ? 'Git' : 'Session');
+    if (!git) gitPanel.show(null);
+  }
+  $('#view').inert = panel && narrow.matches; // fully covered
+  if (project) {
+    $('#head').replaceChildren(h('h1', { class: 'unseen' }, project.name)); // the dropdown shows it; this is for screen readers
+    // A note being written stays put; only the boxes around it are redrawn.
+    if (boardOf === project.id && notes.isConnected && notes.querySelector('.editing')) renderLive(project); else renderBoard(project);
+    boardOf = project.id;
+    if (git) renderGit(project);
+    if (session) { if (agent) renderAgent(session, agent); else renderSession(session); }
+  } else renderOverview();
+  renderStrip();
+  const needs = data.sessions.filter((s) => s.state === 'needs' && !s.demo).length;
+  document.title = `${needs ? `(${needs}) ` : ''}${project ? project.name + ' - ' : ''}Maestro`;
+}
+
+// Don't redraw under the user while they type, drag, or have a menu open.
+let pressed = false; // redrawing between press and release would swallow the click
+addEventListener('pointerdown', () => { pressed = true; }, true);
+for (const e of ['pointerup', 'pointercancel']) addEventListener(e, () => setTimeout(() => { pressed = false; }), true);
+const busy = () => pressed || $('.dropdown:popover-open') || document.activeElement?.matches('#view input, #view textarea');
+
+let last = '';
+let lastLive = '';
+let offline = false;
+async function refresh(force) {
+  let next;
+  try { next = withDemo(await api('GET', '/state')); } catch (e) {
+    if (!offline) toast('Lost connection to the Maestro server. Retrying.');
+    offline = true;
+    if (force) throw e;
+    return;
+  }
+  offline = false;
+  // Activity changes constantly, so it redraws only the live map; everything else redraws on real changes.
+  const minute = Math.floor(Date.now() / 60000);
+  const json = JSON.stringify([minute, next], (k, v) => (['activity', 'message', 'agents', 'tokens', 'agentTokens', 'waitingFor'].includes(k) ? undefined : v));
+  const liveJson = JSON.stringify([minute, next.sessions]);
+  data = next;
+  loaded = true;
+  if (force || (json !== last && !busy())) {
+    last = json;
+    lastLive = liveJson;
+    return render();
+  }
+  if (liveJson === lastLive || pressed) return;
+  lastLive = liveJson;
+  renderStrip();
+  const { project, session, agent } = route();
+  if (project && live.isConnected) renderLive(project);
+  if (session && !agent) { drawTokens(session); chat.show(session); }
+}
+addEventListener('hashchange', render);
+async function poll() {
+  await refresh().catch(() => {});
+  setTimeout(poll, 1500);
+}
+poll();

@@ -1,0 +1,80 @@
+/* Orchestra look: a night at the opera (dark) and the morning after the premiere (light). Velvet red, brass and warm light.
+   The layout comes from egypt.css, which all illustrated themes share. */
+@font-face { font-family: Playfair; src: url(/fonts/playfair.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
+:root[data-theme=orchestra] {
+  --bg: light-dark(#faf4ef, #150c10);
+  --panel: light-dark(#fffdfb, #231419);
+  --sunk: light-dark(#f2e6df, #1b0f14);
+  --line: light-dark(#e3d0c7, #43292f);
+  --ink: light-dark(#2e1a1d, #f4e8df);
+  --dim: light-dark(#775d5d, #b89f9c);
+  --accent: light-dark(#8f2438, #e0b15e);
+  --on-accent: light-dark(#fffaf6, #271508);
+  --work: light-dark(#28735d, #84cbae);
+  --needs: light-dark(#b0480e, #ff9a63);
+  --needs-bg: light-dark(#fdeadd, #371b17);
+  --bad: light-dark(#a3174f, #ff93a8);
+  --note: light-dark(#fbf3df, #f1e4cf); --note-line: light-dark(#e2cfa8, #cfb894); --note-ink: #7a3a2e;
+  --term: #150c10;
+  --link-y: 34px;
+  --display: Playfair, "Playfair Display", Didot, "Bodoni MT", Georgia, serif;
+}
+[data-theme=orchestra] .site strong { color: light-dark(#5e1626, #f8e6cf); font-size: 29px; }
+[data-theme=orchestra] .site p { color: light-dark(#775d5d, #d0b8b0); }
+[data-theme=orchestra] .meter { background: light-dark(#ecd9cf, #3a222a); }
+.flourish path { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; } .flourish circle { fill: currentColor; }
+
+/* portraits */
+[data-theme=orchestra] .badge.figure { width: 44px; height: 44px; background: #7a2134; border-color: light-dark(#7a2134, #9a3b4d); } [data-theme=orchestra] .agent .badge.figure { width: 42px; height: 42px; background: #33435a; border-color: light-dark(#33435a, #4c617e); }
+.badge.figure .bust { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.bust .coat { fill: #17101a; } .bust .shirt { fill: #fffaf2; } .bust .skin { fill: #f0cda9; } .bust .silver { fill: #ece6e0; } .bust .lines { stroke: #b6aca8; stroke-width: 1.1; }
+.bust .hair-0 { fill: #4a2a1d; } .bust .hair-1 { fill: #1c1418; } .bust .hair-2 { fill: #b8602c; }
+.bust .ink { stroke: #2b1a18; stroke-width: 1.3; } .bust .inkfill { fill: #2b1a18; }
+.bust .baton { stroke: #fff3dc; stroke-width: 1.5; } .bust .cork { stroke: #d99b4a; stroke-width: 3.4; } .bust .snapped { stroke: #fff3dc; stroke-width: 2; }
+.bust .wood { fill: #b5652a; stroke: #7d3f16; stroke-width: .8; } .bust .string { stroke: #f3dcb6; stroke-width: 1.4; }
+.bust .brass { fill: #f0bd4c; } .bust .brass-line { stroke: #f0bd4c; stroke-width: 2.1; } .bust .silver-line { stroke: #dfe6ec; stroke-width: 2.4; } .bust .thin { stroke-width: 1.4; } .bust .black-line { stroke: #100b10; stroke-width: 3.4; } .bust .keys { stroke: #dfe6ec; stroke-width: 1.7; } .bust .inkdots { stroke: #46566a; stroke-width: 1.5; }
+.bust .stem { stroke: #6fae7d; stroke-width: 1.6; } .bust .rose { fill: #e2415a; } .bust .petal { stroke: #9c1c36; stroke-width: 1.1; } .bust .zed { stroke: #fff3dc; stroke-width: 1.6; }
+[data-theme=orchestra] .agent.quiet .bust { opacity: .6; }
+
+/* status */
+.metronome, .fermata, .handover { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.metronome { color: var(--work); height: 18px; } .metronome .case { stroke: currentColor; stroke-width: 1.7; fill: color-mix(in srgb, currentColor 18%, transparent); } .metronome .base { stroke: currentColor; stroke-width: 1.4; }
+.metronome :is(.arm, .weight) { transform-origin: 11px 17.5px; animation: tick 1.6s ease-in-out infinite alternate; animation-delay: var(--sync, 0s); } .metronome .arm { stroke: var(--accent); stroke-width: 1.8; } .metronome .weight { fill: var(--accent); stroke: none; }
+@keyframes tick { from { transform: rotate(-27deg); } to { transform: rotate(27deg); } }
+.fermata { height: 15px; color: var(--needs); animation: gaze 1.8s ease-in-out infinite; } .fermata .arch { stroke: currentColor; stroke-width: 2.6; } .fermata circle { fill: currentColor; stroke: none; }
+.handover { height: 18px; color: var(--accent); } .handover .stick { stroke: currentColor; stroke-width: 2.2; } .handover circle { fill: currentColor; stroke: none; } .handover .beat { stroke: currentColor; stroke-width: 1.4; opacity: .7; }
+
+/* the banner */
+.dusk-a { stop-color: light-dark(#faf4ef, #150c10); } .dusk-b { stop-color: light-dark(#f8dfd3, #3a1826); } .dusk-c { stop-color: light-dark(#efb9a3, #8a3b35); }
+.mist-a { stop-color: light-dark(#f3c4ae, #c1694a); stop-opacity: 0; } .mist-b { stop-color: light-dark(#f3c4ae, #c1694a); stop-opacity: .38; }
+.beam-a { stop-color: light-dark(#fff, #ffe2ac); stop-opacity: 0; } .beam-b { stop-color: light-dark(#ffffffb3, #ffe2ac57); }
+.beam { fill: url(#beam); transform-origin: 0 0; opacity: .55; animation: sweep 9s ease-in-out infinite alternate; } .beam.two { animation-direction: alternate-reverse; }
+@keyframes sweep { from { transform: rotate(-9deg); } to { transform: rotate(13deg); } }
+.spark { fill: light-dark(transparent, #f8e6cf); opacity: .7; }
+.stave > path { fill: none; stroke: url(#ribbon); stroke-width: 1; opacity: .5; } .ribbon-a { stop-color: light-dark(#a24a56, #e0b15e); stop-opacity: 0; } .ribbon-b { stop-color: light-dark(#a24a56, #e0b15e); } .stave .note { fill: light-dark(#8f2438, #f3cf86); animation: bob 3.4s ease-in-out infinite; animation-delay: var(--d); } .stave .note path { fill: none; stroke: light-dark(#8f2438, #f3cf86); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes bob { 50% { transform: translateY(-5px); } }
+.roofs { fill: light-dark(#e6b6a4, #2a1420); } .town { fill: light-dark(#fff3dc, #f3b765); opacity: .55; }
+.plaza { fill: light-dark(#d9a08c, #40202a); } .street { fill: light-dark(#cd917e, #26131a); } .carpet { fill: light-dark(#a32940, #a12a41); }
+.lamp .post { fill: none; stroke: light-dark(#5b3038, #0f080b); stroke-width: 3; stroke-linecap: round; } .lamp .bulb { fill: #ffe9b8; } .lamp .halo { fill: light-dark(#ffd98a4d, #ffd98a33); }
+:is(.concert, .hall) { --lit: light-dark(#fff0c4, #ffcf72); }
+:is(.concert, .hall) .wall { fill: light-dark(#f6e0cb, #c39a7c); } :is(.concert, .hall) .trim { fill: light-dark(#fff3e4, #dcb996); } :is(.concert, .hall) .pillar { fill: light-dark(#fffaf2, #ecd2b4); } :is(.concert, .hall) .dark { fill: light-dark(#7a2e3a33, #1d0b146b); }
+:is(.concert, .hall) .lit-window { fill: light-dark(#a9485a, #ffcf72); } :is(.concert, .hall) .gilt { fill: light-dark(#d79a2b, #f0bd4c); } .gilt-line { fill: none; stroke: light-dark(#d79a2b, #f0bd4c); stroke-width: 1.8; stroke-linecap: round; }
+:is(.concert, .hall) .copper { fill: light-dark(#7fb3a0, #5f9a88); } :is(.concert, .hall) .sail { fill: light-dark(#fffaf4, #efe0d2); } :is(.concert, .hall) .brick { fill: light-dark(#c9705c, #94473c); } :is(.concert, .hall) .glass { fill: light-dark(#a9cbd6, #6d93a8); } .glazing { fill: none; stroke: light-dark(#fff, #d8ecf2); stroke-width: .7; opacity: .6; } :is(.concert, .hall) .steel { fill: light-dark(#cfd4dc, #a3a9b8); }
+.shell-1 { fill: light-dark(#eab49f, #8f4d48); } .shell-2 { fill: light-dark(#fff3e4, #d9ab8c); }
+:is(.concert, .hall) .plan { stroke-width: .5; }
+.stave.short { display: none; } .stave.short > path { stroke: url(#ribbon-short); }
+@container board (min-width: 765px) and (max-width: 1330px) { .stave.long { display: none; } .stave.short { display: inline; } }
+
+/* the stave from a conductor to each player */
+.score { position: absolute; top: 0; overflow: visible; pointer-events: none; z-index: 1; fill: none; }
+.score .line { stroke: light-dark(#a8606b, #d9ab62); stroke-width: .9; opacity: .8; } .score .bar { stroke: light-dark(#8f2438, #e0b15e); stroke-width: 1.2; } .score .bar.thick { stroke-width: 3; }
+.score .strand:not(.working) { opacity: .4; }
+.score .pin { fill: light-dark(#8f2438, #e0b15e); stroke: var(--bg); stroke-width: 2; }
+.score .crotchet { fill: light-dark(#6d1528, #ffe3a8); } .score .stem { fill: none; stroke: light-dark(#6d1528, #ffe3a8); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.score { left: 0; }
+.wand .shaft { fill: light-dark(#fffaf0, #fff3dc); stroke: light-dark(#6d1528, #7a5a34); stroke-width: .8; stroke-linejoin: round; } .wand .grip { fill: light-dark(#b5702c, #d99b4a); stroke: light-dark(#6e3d12, #7d4d1c); stroke-width: 1; }
+.ebony { fill: light-dark(#2f2128, #0d080b); } .keys-white { fill: #fffaf2; } .velvet { fill: light-dark(#a32940, #a12a41); } .folds { fill: none; stroke: light-dark(#7a1b2f, #6d1729); stroke-width: 1.2; stroke-linecap: round; } .pipe { fill: light-dark(#d5dbe2, #b9c2cf); stroke: light-dark(#a3adba, #6f7a8b); stroke-width: .7; } :is(.concert, .hall) .bulb { fill: #ffe9b8; }
+/* the conductor stands in the middle of the players, and beats time while there is work */
+@container board (min-width: 600px) { [data-theme=orchestra] .tree > .box.session { align-self: center; } }
+.beat { transform-origin: 33px 36px; } [data-theme=orchestra] .working .beat { animation: beat 2.6s ease-in-out infinite alternate; animation-delay: var(--sync, 0s); }
+@keyframes beat { from { transform: rotate(-26deg); } to { transform: rotate(7deg); } }

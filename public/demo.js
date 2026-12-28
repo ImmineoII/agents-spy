@@ -1,0 +1,172 @@
+// The Demo project: always there, entirely made up, and living in this page only. It answers the same requests as the server,
+// so the board, the chat and the git panel work as usual without a folder, Claude or tokens. Reloading starts it over.
+export const DEMO = 'demo';
+const T0 = Date.now();
+const MIN = 60000;
+const PER_NOTE = 9000; // ms for one more stone or note in the banner
+const START = 42 * 63 + 24;
+
+const use = (input, cacheWrite, output, cacheRead, context) => ({ input, cacheWrite, output, cacheRead, context });
+const grown = (at, perSecond, base = 0) => { const n = base + Math.max(0, (Date.now() - at) / 1000) * perSecond; return use(Math.round(n * 0.05), Math.round(n * 0.6), Math.round(n * 0.35), Math.round(n * 9), Math.round(Math.min(160000, 18000 + n))); };
+
+// ---------- agents: each place has one at work, then finished for a while, then the next one ----------
+const JOBS = {
+  a: [['Write tests for the cart', 'Running npm test -- cart', 'Editing cart.test.js'], ['Check the card form on phones', 'Reading CardForm.jsx', 'Editing card-form.css'], ['Review the refund logic', 'Reading refunds.js', 'Searching "partialRefund"']],
+  b: [['Find every price in the pages', 'Searching "formatPrice"', 'Reading ProductList.jsx'], ['Translate the error messages', 'Editing messages.it.json', 'Reading messages.en.json'], ['Measure page load time', 'Running lighthouse', 'Reading report.json']],
+  c: [['Compare the search libraries', 'Searching the web for "typo tolerant search"', 'Opening a web page'], ['Index the product names', 'Running node scripts/index.js', 'Editing index.js']],
+};
+const PLACES = {
+  'demo-build': [{ key: 'a', run: 75000, shift: 77000 }, { key: 'b', run: 110000, shift: 50000 }],
+  'demo-search': [{ key: 'c', run: 160000, shift: 125000 }],
+};
+const DONE = 25000;
+function fromPlace({ key, run, shift }) {
+  const t = Date.now() - T0 + shift;
+  const round = Math.floor(t / (run + DONE));
+  const into = t % (run + DONE);
+  const [title, ...doing] = JOBS[key][round % JOBS[key].length];
+  const startedAt = Date.now() - into;
+  const over = into > run;
+  const n = Math.min(into, run) / 1000;
+  return { id: `${key}-${round}`, title, type: 'general-purpose', state: over ? 'done' : 'working', startedAt, endedAt: over ? startedAt + run : null,
+    activity: over ? '' : doing[Math.floor(into / 9000) % doing.length], tools: Math.floor(n / 6), tokens: use(900, Math.round(n * 520), Math.round(n * 210), Math.round(n * 6000), 30000), parent: null };
+}
+function agentsOf(id) {
+  if (id === 'demo-build') {
+    return [{ id: 'lead', title: 'Connect the payment provider', type: 'general-purpose', state: 'working', startedAt: T0 - 23 * MIN, activity: ['Editing payments.js', 'Running npm test -- payments', 'Waiting for its agent'][Math.floor(Date.now() / 11000) % 3], tools: 41, tokens: grown(T0, 300, 212000), parent: null },
+      { id: 'helper', title: 'Read the provider documentation', type: 'Explore', state: 'working', startedAt: T0 - 4 * MIN, activity: 'Reading webhooks.md', tools: 9, tokens: grown(T0, 120, 38000), parent: 'lead' },
+      ...PLACES[id].map(fromPlace),
+      { id: 'silent', title: 'Watch the build server', type: 'general-purpose', state: 'quiet', startedAt: T0 - 48 * MIN, activity: '', tools: 6, tokens: use(800, 21000, 4100, 90000, 25000), parent: null }];
+  }
+  return (PLACES[id] || []).map(fromPlace);
+}
+
+// ---------- sessions ----------
+const you = (text) => ({ role: 'you', text });
+const claude = (text) => ({ role: 'claude', text });
+const did = (label, what, result = '', more = {}) => ({ role: 'tool', label, what, result, lines: result ? result.split('\n').length : 0, done: true, ...more });
+const DIFF = ' export function total(cart) {\n-  return cart.items.reduce((sum, i) => sum + i.price, 0);\n+  return cart.items.reduce((sum, i) => sum + i.price * i.quantity, 0);\n }';
+const QUESTION = { mode: 'menu', permissionMode: 'manual', sig: 'demo-question', multi: false, selected: 0,
+  about: ['Bash command', 'npm install stripe', 'Install the payment library', 'Do you want to proceed?'],
+  options: [{ label: 'Yes', note: '', checked: null }, { label: "Yes, and don't ask again for npm install", note: '', checked: null }, { label: 'No, and tell Claude what to do differently', note: '', checked: null, entry: true }] };
+const first = () => [
+  { id: 'demo-build', title: 'Build the checkout page', state: 'working', createdAt: T0 - 71 * MIN, rate: 260, base: 486000, chat: [
+    you('Build the checkout page: cart summary, address, card payment. Split the work between agents.'),
+    claude("I'll look at what is there first, then hand out the parts."),
+    did('Read', 'src/pages/Cart.jsx', '1  import { total } from "../cart.js";\n2  export function Cart() {'), did('Search', 'checkout', 'src/routes.js:14\nsrc/pages/Cart.jsx:52'),
+    did('Bash', 'Run the tests', 'Exit code 1\nFAIL cart.test.js\n  total() ignores the quantity', { failed: true, detail: 'npm test', lang: 'bash' }),
+    claude('One thing to fix before anything else: `total()` ignores the quantity, so two of the same item cost as much as one.'),
+    did('Edit', 'src/cart.js', '', { detail: DIFF, lang: 'diff', stat: '+1 −1' }), did('Bash', 'Run the tests', '18 passed', { detail: 'npm test', lang: 'bash' }),
+    claude('Fixed. The plan:\n\n| Part | Who | State |\n|---|---|---|\n| Payment provider | agent | running |\n| Cart tests | agent | running |\n| Address form | me | next |\n\n- The card number never touches our server\n- Prices are always computed again on the server'),
+    did('Agent', 'Connect the payment provider', '', { done: false }), did('Agent', 'Write tests for the cart', '', { done: false })] },
+  { id: 'demo-ask', title: 'Add card payments', state: 'needs', createdAt: T0 - 12 * MIN, rate: 0, base: 74000, activity: 'npm install stripe', chat: [
+    you('Add card payments to the shop'), did('Read', 'package.json', '{\n  "name": "demo-shop"\n}'), claude('The shop has no payment library yet. I need to install one.')] },
+  { id: 'demo-search', title: 'Make the search forgiving', state: 'working', createdAt: T0 - 34 * MIN, rate: 150, base: 158000, activity: 'Editing search.js', chat: [
+    you('Searching "hedphones" should find headphones'), claude('An agent is comparing libraries while I prepare the search box.'), did('Edit', 'src/search.js', '', { detail: '-const hits = names.filter((n) => n.includes(q));\n+const hits = closest(names, q, { typos: 2 });', lang: 'diff', stat: '+1 −1' })] },
+  { id: 'demo-ready', title: 'Dark mode', state: 'idle', createdAt: T0 - 155 * MIN, rate: 0, base: 231000, message: 'Dark mode is ready. It follows the system setting.', chat: [
+    you('Add a dark mode'), did('Read', 'src/theme.css'), did('Edit', 'src/theme.css', '', { stat: '+38 −6', detail: '+:root { color-scheme: light dark; }', lang: 'diff' }), did('Bash', 'Take screenshots', '12 screenshots saved'),
+    claude('Dark mode is ready. It follows the system setting.\n\n1. Colours are defined once in `theme.css`\n2. Every page was checked in both modes\n\nWant a switch in the header too?')] },
+  { id: 'demo-failed', title: 'Upgrade the database', state: 'failed', createdAt: T0 - 9 * MIN, rate: 0, base: 41000, chat: [you('Upgrade the database to the new version'), did('Bash', 'Start the migration', 'Exit code 1\nconnection refused', { failed: true, detail: 'npm run migrate', lang: 'bash' })] },
+  { id: 'demo-start', title: 'New session', state: 'starting', createdAt: T0, rate: 0, base: 0, chat: [] },
+];
+let count = 0;
+const numbered = (list) => list.map((m) => ({ ...m, id: `demo-m${++count}` }));
+const sessions = first().map((s) => ({ ...s, home: s.state, chat: numbered(s.chat), settings: { model: 'Opus 5.6', effort: 'high' }, permissionMode: s.id === 'demo-ask' ? 'manual' : 'auto', then: null }));
+const say = (s, ...m) => s.chat.push(...numbered(m));
+/** What happens later: [when, change]. Looked at on every request, so nothing runs while nobody is watching. */
+function catchUp(s) { while (s.then?.length && Date.now() >= s.then[0][0]) s.then.shift()[1](); }
+const after = (s, ...steps) => { s.then = steps.map(([ms, f]) => [Date.now() + ms, f]); };
+const settle = (s, message) => { s.state = 'idle'; s.activity = ''; s.message = message; };
+
+const REPLIES = ['This is the demo, so nothing was really done. In your own projects this is where Claude answers.',
+  'Done, in the way demos are always done: perfectly, and without touching a single file.', 'Noted. A real session would now read your code, change it and run the tests.'];
+let replies = 0;
+function answer(s, text) {
+  const back = s.home === 'working';
+  s.state = 'working'; s.activity = 'Thinking';
+  const reply = REPLIES[replies++ % REPLIES.length];
+  if (text) say(s, you(text));
+  after(s, [2500, () => { s.activity = 'Reading demo.js'; say(s, did('Read', 'demo.js', 'export const DEMO = true;')); }],
+    [5500, () => { say(s, claude(reply)); if (back) s.activity = ''; else settle(s, reply); }]);
+}
+function choose(s, index) {
+  if (index === 2) { settle(s, 'What should I do instead?'); say(s, claude('What should I do instead?')); } else {
+    s.state = 'working'; s.activity = 'Running npm install stripe';
+    after(s, [5000, () => { say(s, did('Bash', 'Install the payment library', 'added 1 package in 2s', { detail: 'npm install stripe', lang: 'bash' }), claude('Installed. Card payments can go in now.')); settle(s, 'Installed. Card payments can go in now.'); }],
+      [45000, () => { say(s, claude('The library needs to be installed on the test server too.')); s.state = 'needs'; s.activity = 'npm install stripe'; }]); // so there is always one that needs you
+  }
+}
+const shown = (s) => {
+  const agents = agentsOf(s.id);
+  const all = agents.reduce((t, a) => { for (const k of ['input', 'cacheWrite', 'output', 'cacheRead']) t[k] += a.tokens[k]; return t; }, { ...use(0, 0, 0, 0), count: agents.length });
+  const { chat, then, home, rate, base, settings, permissionMode, ...rest } = s;
+  return { ...rest, projectId: DEMO, demo: true, agents, tokens: base ? grown(T0, rate, base) : null, agentTokens: agents.length ? all : null };
+};
+
+// ---------- git ----------
+const hash = (n) => Array.from({ length: 40 }, (_, i) => ((n * 7919 + i * i * 31 + i * 17 + (n * i) % 13) % 16).toString(16)).join('');
+const LOG = [ // number, parents, who, hours ago, subject, refs
+  [20, [19, 17], 'Ada', 1, 'Merge branch "search"', [['main', 'branch', true], ['origin/main', 'remote']]], [19, [16], 'Ada', 2, 'Compute the total with quantities'],
+  [18, [15], 'Grace', 3, 'Payment form, first version', [['payments', 'branch']]], [17, [14], 'Linus', 5, 'Show the closest matches first', [['search', 'branch']]], [16, [13], 'Ada', 8, 'Dark mode'],
+  [15, [13], 'Grace', 11, 'Add the payment page'], [14, [12], 'Linus', 20, 'Search ignores accents'], [13, [12, 10], 'Ada', 26, 'Merge branch "cart"', [['v1.1', 'tag']]], [12, [11], 'Ada', 31, 'Faster product list'],
+  [11, [8], 'Ada', 49, 'Update the dependencies'], [10, [9], 'Grace', 52, 'Keep the cart after a reload'], [9, [8], 'Grace', 55, 'Change quantities in the cart'], [8, [7], 'Ada', 75, 'Product pages', [['v1.0', 'tag']]], [7, [], 'Ada', 99, 'First version'],
+].map(([n, parents, author, hours, subject, refs = []]) => ({ hash: hash(n), parents: parents.map(hash), author, at: T0 - hours * 60 * MIN, subject, refs: refs.map(([name, kind, current]) => ({ name, kind, ...(current && { current }) })) }));
+const FILES = [{ path: 'src/cart.js', state: '', added: 1, removed: 1 }, { path: 'src/pages/Checkout.jsx', state: 'new', added: 84, removed: 0 }];
+function history(all) {
+  if (all) return LOG;
+  const main = new Set([LOG[0].hash]);
+  for (const c of LOG) if (main.has(c.hash)) c.parents.forEach((p) => main.add(p));
+  return LOG.filter((c) => main.has(c.hash));
+}
+
+// ---------- the answers ----------
+const project = { id: DEMO, name: 'Demo', path: 'Made up, no folder', demo: true, createdAt: T0, missing: false, git: { branch: 'main', changes: 2, lastCommit: { at: LOG[0].at, subject: LOG[0].subject } }, notes: [
+  { id: 'demo-n1', text: 'This project is made up. Click anything: nothing here is real, and it costs no tokens.' }, { id: 'demo-n2', text: 'Before the release:\n- test the card form on a phone\n- ask Grace about refunds' }] };
+const fail = (m) => { throw new Error(m); };
+const NOT_HERE = 'The demo has no real session behind it, so this does nothing here';
+const routes = [
+  ['GET', /^\/projects\/demo\/skills$/, () => [{ name: 'review', about: 'Review the latest changes', kind: 'skill' }, { name: 'compact', about: 'Shorten the conversation so far', kind: 'command' }]],
+  ['GET', /^\/projects\/demo\/git$/, (_, q) => ({ head: LOG[0].hash, branch: 'main', changes: 2, more: false, commits: history(q.get('all') !== '0') })],
+  ['GET', /^\/projects\/demo\/git\/commit$/, (_, q) => ({ message: `${LOG.find((c) => c.hash === q.get('hash'))?.subject ?? ''}\n\nA made-up commit, for the demo.`, files: FILES })],
+  ['GET', /^\/projects\/demo\/git\/changes$/, (_, q) => ({ text: q.get('file') === FILES[0].path ? `@@ -3,3 +3,3 @@\n${DIFF}` : '@@ -0,0 +1,3 @@\n+export function Checkout() {\n+  return <Summary cart={useCart()} />;\n+}' })],
+  ['POST', /^\/projects\/demo\/sessions$/, () => { const s = { id: `demo-new${++count}`, title: 'New session', state: 'starting', home: 'idle', createdAt: Date.now(), rate: 0, base: 0, chat: [], settings: { model: 'Opus 5.6', effort: 'high' }, permissionMode: 'auto' }; sessions.push(s); after(s, [2500, () => settle(s, '')]); return shown(s); }],
+  ['POST', /^\/projects\/demo\/notes$/, (_, q, b) => { const n = { id: `demo-n${++count}x`, text: b.text }; project.notes = [...project.notes, n]; return n; }],
+  ['PATCH', /^\/projects\/demo\/notes\/([\w-]+)$/, ([id], q, b) => { project.notes = project.notes.map((n) => (n.id === id ? { ...n, text: b.text } : n)); return { id, text: b.text }; }],
+  ['DELETE', /^\/projects\/demo\/notes\/([\w-]+)$/, ([id]) => { project.notes = project.notes.filter((n) => n.id !== id); return {}; }],
+  ['GET', /^\/sessions\/(demo-[\w]+)\/chat$/, ([id], q) => {
+    const s = find(id);
+    const rev = `${id} ${s.chat.length}`;
+    const screen = s.state === 'needs' ? QUESTION : { mode: ['starting', 'failed'].includes(s.state) ? 'other' : 'prompt', permissionMode: s.permissionMode };
+    return { rev, more: false, messages: q.get('have') === rev ? null : [...s.chat], screen, settings: s.settings };
+  }],
+  ['GET', /^\/sessions\/(demo-[\w]+)\/agents\/([\w-]+)\/chat$/, ([id, aid], q) => {
+    const a = agentsOf(id).find((x) => x.id === aid) || { id: aid, title: 'Finished agent', state: 'done', tokens: null };
+    const list = [you(`${a.title}. Report what you find in a few lines.`), claude("I'll start with the code that is already there."), did('Search', 'src/**/*.js', 'src/cart.js\nsrc/payments.js'), did('Read', 'src/payments.js', 'export async function pay(order) {'),
+      ...(a.state === 'done' ? [claude('Finished. Everything passes, with **no open questions**.')] : [did('Bash', a.activity || 'Waiting', '', { done: false })])].map((m, i) => ({ ...m, id: `${aid}-${i}` }));
+    const rev = `${aid} ${a.state} ${a.activity}`;
+    return { rev, more: false, messages: q.get('have') === rev ? null : list, screen: { mode: 'prompt' }, agent: a };
+  }],
+  ['POST', /^\/sessions\/(demo-[\w]+)\/input$/, ([id], q, b) => { const s = find(id); if (['starting', 'failed'].includes(s.state)) fail(NOT_HERE); answer(s, b.text); return {}; }],
+  ['POST', /^\/sessions\/(demo-[\w]+)\/settings$/, ([id], q, b) => { const s = find(id); if (b.mode) s.permissionMode = b.mode; if (b.model) s.settings = { ...s.settings, model: b.model }; if (b.effort) s.settings = { ...s.settings, effort: b.effort }; return {}; }],
+  ['POST', /^\/sessions\/(demo-[\w]+)\/choose$/, ([id], q, b) => { choose(find(id), b.index); return {}; }],
+  ['POST', /^\/sessions\/(demo-[\w]+)\/key$/, ([id], q, b) => { const s = find(id); if (b.key === 'Escape' && ['working', 'needs'].includes(s.state)) { s.then = null; settle(s, 'Interrupted'); } return {}; }],
+  ['DELETE', /^\/sessions\/(demo-[\w]+)$/, ([id]) => { sessions.splice(sessions.indexOf(find(id)), 1); return {}; }],
+];
+const find = (id) => { const s = sessions.find((x) => x.id === id) || fail('This demo session was stopped. Reload the page to bring it back'); catchUp(s); return s; };
+
+/** The demo's answer to a request, or undefined when the request is for the server. */
+export function demoAnswer(method, url, body = {}) {
+  if (!/^\/(projects\/demo|sessions\/demo-)/.test(url)) return undefined;
+  const [path, query] = url.split('?');
+  for (const [m, re, handler] of routes) {
+    const hit = m === method && re.exec(path);
+    if (hit) return handler(hit.slice(1), new URLSearchParams(query), body);
+  }
+  return fail(NOT_HERE);
+}
+/** The server's state with the demo added at the end. */
+export function withDemo(state) {
+  sessions.forEach(catchUp);
+  return { ...state, sessions: [...state.sessions, ...sessions.map(shown)],
+    projects: [...state.projects, { ...project, stones: START + Math.floor((Date.now() - T0) / PER_NOTE) }] };
+}
