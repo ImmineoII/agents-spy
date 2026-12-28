@@ -43,7 +43,15 @@ const TERMINAL = {
   muna: { background: '#191622', foreground: '#f6f1ea', cursor: '#ff7fa9', selectionBackground: '#4a3a5c' },
   cats: { background: '#231a2b', foreground: '#fbeee4', cursor: '#ff8fb3', selectionBackground: '#5a3f5f' },
 };
-const termTheme = () => (TERMINAL[root.dataset.theme] ?? { background: '#101312', foreground: '#e4eae7', cursor: '#63bda6', selectionBackground: '#35544c' });
+/** Claude Code puts colour 236, a grey, behind the messages you sent. Here it is a lighter shade of the theme's background. */
+const SENT = 236;
+const lighter = (back, front, part) => `#${[1, 3, 5].map((i) => { const [a, b] = [back, front].map((c) => parseInt(c.slice(i, i + 2), 16)); return Math.round(a + (b - a) * part).toString(16).padStart(2, '0'); }).join('')}`;
+function termTheme() {
+  const theme = TERMINAL[root.dataset.theme] ?? { background: '#101312', foreground: '#e4eae7', cursor: '#63bda6', selectionBackground: '#35544c' };
+  const extendedAnsi = []; // colours 16 to 255; the ones left out stay as they are
+  extendedAnsi[SENT - 16] = lighter(theme.background, theme.foreground, 0.15);
+  return { ...theme, extendedAnsi };
+}
 function setTheme(name) {
   root.dataset.theme = name;
   showTheme();
