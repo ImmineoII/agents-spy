@@ -49,12 +49,12 @@ Session state comes from hooks that write one word to `data/state/<session>`, co
 | `orchestra.js` | Orchestra: artwork, staves and motion |
 | `kitchen.js`, `kitchen.css` | Hell's Kitchen: artwork, ticket rails, motion and look. Its class names start with `k-` |
 | `santa.js`, `santa.css` | Santa's Workshop: artwork, strings of lights, motion and look. Its class names start with `sw-` |
-| `corporate.js`, `corporate.css` | Corporate Inc: artwork, red tape, motion and look. Its class names start with `co-` |
+| `corporate.js`, `corporate.css` | Corporate Inc: artwork, org chart, motion and look. Its class names start with `co-` |
 | `style.css`, `egypt.css`, `orchestra.css` | Base and Default look; layout shared by illustrated themes plus Egypt; Orchestra |
 
 - The page polls `/api/state` every 1.5 s and redraws the board, so nodes do not last. Anything that moves must take its position
   from the clock or from state kept outside the DOM, or it jumps at every redraw.
-- Boxes are measured at rest: clear their `translate` first (see `drawWhips`, `drawStaves`, `drawRails`, `drawLights`, `drawTape`).
+- Boxes are measured at rest: clear their `translate` first (see `drawWhips`, `drawStaves`, `drawRails`, `drawLights`, `drawChart`).
 
 ## Themes
 
@@ -74,6 +74,7 @@ Every illustrated theme must have all of this, at the standard of the others. `s
    It stops on hover and focus, so that boxes can be clicked, and there is none with reduced motion or on a phone.
 6. **Phrases** in five lists: the boss's orders, answers, shouts, the boss's replies to shouts, and goodbyes. About 36, 36, 28, 24
    and 34 of them, silly but kind, none used by another theme. Shouted goodbyes are all capitals. Bubbles get the theme's colours.
+   A gesture that looks like shouting (the megaphone, the chef's hat) comes with a few words of its own: see `BLAST` and `SLAM`.
 7. **A banner**: a scene with some life in it, and 20 things the tokens build, each with an outline that fits. Nothing busy behind the text
    at any width.
 8. **A look**: light and dark colours, a display font (bundled, never from the web), terminal colours, an ornament in the header line,

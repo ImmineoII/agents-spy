@@ -1,7 +1,7 @@
 // Artwork for the Corporate Inc look: an office that takes itself very seriously. The session is a middle manager, its agents are the
 // interns, and the tokens a project uses build monuments to nothing in particular. Class names start with co-, as all stylesheets are loaded.
 import { LAYOUTS, el, gradient, placeOf, standing, turn, widthOf } from '/egypt.js';
-import { EYE, GLASSES, HEAD, MOUSTACHE, carryBubbles, course, f1, group, lengthOf, part, person, pick, pointAt, still } from '/orchestra.js';
+import { EYE, GLASSES, HEAD, MOUSTACHE, carryBubbles, f1, group, lengthOf, part, person, pick, pointAt, still } from '/orchestra.js';
 
 const UNIT = 42; // slides for one monument
 const circle = (cls, cx, cy, r) => el('circle', { class: cls, cx, cy, r });
@@ -276,6 +276,9 @@ function yelling(sid, now) {
   const into = r?.sid ? (now - r.yell) / YELL : -1;
   return into >= 0 && into < 1 ? into : null;
 }
+let heard = () => {}; // told whenever a manager starts to shout
+export const onShout = (tell) => { heard = tell; };
+const loudNow = new Set(); // sessions whose manager is shouting
 /** How much of the megaphone there is: it comes out just before the shouting, and is put away just after. */
 function raised(sid, now) {
   const r = rounds.get(sid);
@@ -326,22 +329,24 @@ function move(now, passed) {
   carryBubbles(stage);
 }
 
-// ---------- red tape from the manager to each intern, with emails on their way along it to whoever is at work ----------
-const APART = 74; // px between emails
+// ---------- the org chart: a line from the manager to each intern, with emails and meetings in turn on their way to whoever is at work ----------
+const APART = 74; // px between an email and a meeting
 const SPEED = 52; // px a second
-const PRINT = 'RED TAPE  ·  FORM 27-B  ·  PENDING APPROVAL  ·  DO NOT CUT  ·  ';
-const PER_CHAR = 4.3; // px, about
 let stage = []; // who moves: { node, sid, at: [x, y] }, parents first
-let fans = []; // the tapes from one box: { a, from, stacked, roll, runs: [{ b, to, tape, pin, working, seed, mails }] }
-let ids = 0;
+let fans = []; // the lines from one box: { a, from, stacked, knot, runs: [{ b, to, line, title, pin, working, mails }] }
 const aims = new Map(); // session -> where the megaphone points, in degrees
 let running = false;
 let before = 0;
 const mail = () => group({ class: 'co-email' }, rect('co-letter', -9, -6.5, 18, 13, 1.5), part('co-crease', 'M-8.5 -5.5L0 1L8.5 -5.5'), circle('co-dot', 8.5, -6, 3.2));
+// A video meeting that could have been an email.
+const meeting = () => group({ class: 'co-meeting' }, group({ transform: 'scale(1.15)' }, // two people behind a tile with a T
+  circle('co-guest', 8.4, -4.4, 2), part('co-guest', 'M5 -1.6H10.4Q11.4 -1.6 11.4 -.6V2.6A3.6 3.6 0 0 1 5 4.6Z'),
+  circle('co-host', 2.6, -6, 2.9), part('co-host', 'M-2.5 -2.2H6.4Q7.6 -2.2 7.6 -1V3.4A5 5 0 0 1 -2.5 3.4Z'),
+  rect('co-tile', -10.5, -4.6, 11, 11, 1.6), part('co-tee', 'M-8 -2.2H-2V-.5H-4.1V4.2H-5.9V-.5H-8Z')));
 const megaphone = () => group({ class: 'co-megaphone' }, line('co-l-dark', 'M9 5L7 13', 4), part('co-gold', 'M4 -4.5L23 -13V13L4 4.5Z'), part('co-shade', 'M4 0L23 0V13L4 4.5Z'), rect('co-white', 21.5, -14.5, 5, 29, 2.5), rect('co-dark', -2, -5.5, 8, 11, 2));
 const WAVES = 4;
-/** Draws the red tape of every session on the board. Needs the board to be on the page, as it measures the boxes. */
-export function drawTape(live) {
+/** Draws the org chart of every session on the board. Needs the board to be on the page, as it measures the boxes. */
+export function drawChart(live) {
   live.querySelectorAll('.co-links').forEach((s) => s.remove());
   stage = [];
   fans = [];
@@ -368,7 +373,7 @@ export function drawTape(live) {
         stage.push(one);
         if (owner === session && working) boss.desks.push({ sid: one.sid, y: box.getBoundingClientRect().top - r.top });
       }
-      svg.append(...tapes(o, owner, boxes, link, known));
+      svg.append(...reports(o, owner, boxes, link, known));
     }
     if (svg.childElementCount) tree.append(svg);
   }
@@ -376,7 +381,7 @@ export function drawTape(live) {
   send(before, 0);
   if (stage.length && !running && !still()) { running = true; requestAnimationFrame(frame); }
 }
-function tapes(o, owner, boxes, link, known) {
+function reports(o, owner, boxes, link, known) {
   const from = owner.getBoundingClientRect();
   const rects = boxes.map((b) => b.getBoundingClientRect());
   const stacked = rects[0].left < from.right;
@@ -384,28 +389,27 @@ function tapes(o, owner, boxes, link, known) {
   const a = stacked ? { x: Math.max(from.left - o.left + 8, rects[0].left - o.left - 20), y: from.bottom - o.top + 4 }
     : { x: from.right - o.left + 7, y: from.top - o.top + (lead ? from.height / 2 : link) };
   const loud = lead && !stacked && boxes.some((b) => b.classList.contains('working')) ? { x: from.right - o.left + 3, y: from.top - o.top + 24, horn: megaphone(), waves: Array.from({ length: WAVES }, () => part('co-wave', 'M0 0')) } : null;
-  const fan = { a, from: known.get(owner), stacked, loud, roll: group({ class: 'co-roll' }, circle('co-reel', 0, 0, stacked ? 6 : 8), circle('co-core', 0, 0, stacked ? 2.6 : 3.6)),
-    runs: boxes.map((box, i) => ({ b: { x: rects[i].left - o.left - 5, y: rects[i].top - o.top + link }, to: known.get(box), working: box.classList.contains('working'), seed: pick(box.dataset.sid, 1000, 11) })) };
+  const fan = { a, from: known.get(owner), stacked, loud, knot: rect('co-knot', -5, -5, 10, 10, 2),
+    runs: boxes.map((box, i) => ({ b: { x: rects[i].left - o.left - 5, y: rects[i].top - o.top + link }, to: known.get(box), working: box.classList.contains('working') })) };
   for (const run of fan.runs) {
-    const longest = Math.hypot(run.b.x - a.x, o.height) * 1.1;
-    const id = `co-tape-${++ids}`;
-    run.tape = [part('co-tape-rim', 'M0 0'), part('co-tape', 'M0 0', { id })];
-    const along = el('textPath', { href: `#${id}`, startOffset: 12 });
-    along.textContent = PRINT.repeat(Math.ceil(longest / (PRINT.length * PER_CHAR)) + 1);
-    run.print = el('text', { class: 'co-print', dy: 2.3 }, along);
+    const longest = run.b.x - a.x + o.height + 40; // round the corners, with some room to move
+    run.line = part('co-report', 'M0 0');
+    run.title = words('co-role', 0, 0, 7, run.working ? 'REPORTS TO' : 'DOTTED LINE');
     run.pin = circle('co-pin', 0, 0, 4);
-    run.mails = Array.from({ length: run.working ? Math.ceil(longest / APART) + 1 : 1 }, mail);
+    run.mails = Array.from({ length: run.working ? Math.ceil(longest / APART) + 2 : 0 }, (_, k) => (k % 2 ? meeting() : mail()));
   }
   fans.push(fan);
-  return [...fan.runs.toSorted((p, q) => p.working - q.working).map((run) => group({ class: `co-run${run.working ? ' working' : ''}` }, ...run.tape, run.print, ...run.mails, run.pin)), fan.roll, ...(loud ? [...loud.waves, loud.horn] : [])]; // the busy ones in front
+  return [...fan.runs.toSorted((p, q) => p.working - q.working).map((run) => group({ class: `co-run${run.working ? ' working' : ''}` }, run.line, run.title, ...run.mails, run.pin)), fan.knot, ...(loud ? [...loud.waves, loud.horn] : [])]; // the busy ones in front
 }
-/** Holds up the megaphone at the top of the box, clear of the tape, turns it to whoever is being watched, and sends the sound over. */
+/** Holds up the megaphone at the top of the box, clear of the lines, turns it to whoever is being watched, and sends the sound over. */
 function shout({ horn, waves }, sid, start, target, now, passed) {
   const goal = target ? Math.max(-60, Math.min(60, Math.atan2(target.y - start.y, target.x - start.x) * 180 / Math.PI)) : 0;
   const was = aims.get(sid) ?? goal;
   const aim = was + (goal - was) * Math.min(1, passed / 220);
   aims.set(sid, aim);
   const into = target ? yelling(sid, now) : null;
+  if (into == null) loudNow.delete(sid);
+  else if (!loudNow.has(sid) && !still()) { loudNow.add(sid); heard(sid); }
   const out = raised(sid, now);
   horn.style.opacity = out.toFixed(2);
   const force = into == null ? 0 : Math.min(1, into * 8, (1 - into) * 8);
@@ -419,33 +423,35 @@ function shout({ horn, waves }, sid, start, target, now, passed) {
     w.setAttribute('transform', `translate(${f1(start.x)} ${f1(start.y)}) rotate(${f1(aim)}) translate(${f1(30 + reach * q)} 0)`);
   });
 }
-/** Puts everybody, the tape and the emails where they belong at this moment. */
+/** Puts everybody, the lines and what they carry where they belong at this moment. */
 function send(now, passed) {
   move(now, passed);
-  for (const { a, from, stacked, loud, roll, runs } of fans) {
+  for (const { a, from, stacked, loud, knot, runs } of fans) {
     const start = { x: a.x + from.at[0], y: a.y + from.at[1] };
     const ends = runs.map(({ b, to }) => ({ x: b.x + to.at[0], y: b.y + to.at[1] }));
-    const reach = Math.max(1, ...ends.map((b) => Math.abs(b.y - start.y)));
-    roll.setAttribute('transform', `translate(${f1(start.x)} ${f1(start.y)})`);
+    const trunk = stacked ? start.x : start.x + (Math.min(...ends.map((b) => b.x)) - start.x) * 0.3; // everybody hangs on the same one
+    knot.setAttribute('transform', `translate(${f1(start.x)} ${f1(start.y)})`);
     if (loud) shout(loud, from.sid, { x: loud.x + from.at[0], y: loud.y + from.at[1] }, ends[runs.findIndex((run) => run.to.sid === rounds.get(from.sid)?.sid)], now, passed);
     runs.forEach((run, i) => {
       const lively = run.working && !still();
-      const row = course(start, ends[i], 0.6 - 0.32 * (Math.abs(ends[i].y - start.y) / reach), stacked);
-      const flutter = stacked || !lively ? 0 : 1;
-      const pts = row.map(([x, y], k) => { const t = k / (row.length - 1); return [x, y + flutter * Math.sin(t * Math.PI) * 3 * Math.sin(now / 420 + run.seed - t * 5)]; });
-      const d = `M${pts.map(([x, y]) => `${f1(x)} ${f1(y)}`).join('L')}`;
-      for (const t of run.tape) t.setAttribute('d', d);
-      run.pin.setAttribute('cx', f1(ends[i].x)); run.pin.setAttribute('cy', f1(ends[i].y));
+      const end = ends[i];
+      const slant = stacked ? 0 : Math.max(0, 12 - Math.abs(end.y - start.y)); // boxes almost level: a gentle slope, not a kink
+      const pts = [[start.x, start.y], [trunk - slant, start.y], [trunk + slant, end.y], [end.x, end.y]];
+      run.line.setAttribute('d', `M${pts.map(([x, y]) => `${f1(x)} ${f1(y)}`).join('L')}`);
+      run.pin.setAttribute('cx', f1(end.x)); run.pin.setAttribute('cy', f1(end.y));
+      run.title.setAttribute('visibility', stacked ? 'hidden' : 'visible'); // no room for words there
+      run.title.setAttribute('x', f1((trunk + end.x) / 2 + 1)); run.title.setAttribute('y', f1(end.y - 11));
       const length = lengthOf(pts);
-      // Tapes that share a course (stacked boxes) keep the same time, so that their emails do not pile up.
-      const phase = run.working ? (still() ? 0.5 : (((now / 1000) * SPEED) / APART + (stacked ? 0 : run.seed / 1000)) % 1) : 0;
+      // All lines keep the same time, so that on the trunk they share nothing piles up.
+      // Everything moves up two places before it starts over, as emails and meetings take turns.
+      const phase = still() ? 0.5 : (((now / 1000) * SPEED) / APART) % 2 - 1;
       run.mails.forEach((m, k) => {
-        const gone = run.working ? (k + phase) * APART : length * 0.55; // the others wait in the outbox
+        const gone = (k + phase) * APART;
         const seen = Math.max(0, Math.min(1, (gone - 8) / 14, (length - gone - 6) / 14));
         m.style.opacity = seen.toFixed(2);
         if (!seen) return;
         const [x, y] = pointAt(pts, gone / length);
-        m.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(lively ? 7 * Math.sin(gone / 13 + run.seed) : -6).toFixed(1)})`);
+        m.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(lively ? 7 * Math.sin(gone / 13) : -6).toFixed(1)})`);
       });
     });
   }

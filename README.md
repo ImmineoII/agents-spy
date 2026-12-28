@@ -45,7 +45,7 @@ Choose one at the top right.
 | Orchestra | Conductors and musicians, linked by staves with travelling notes | Concert halls |
 | Hell's Kitchen | Head chefs and line cooks, linked by ticket rails with travelling orders | Dishes |
 | Santa's Workshop | Santa, Mrs Claus, Father Christmas or a snowman, and the elves, linked by strings of lights that run towards whoever is at work | Toys |
-| Corporate Inc | Middle managers with a megaphone and the interns, linked by red tape that carries urgent emails | Pointless monuments |
+| Corporate Inc | Middle managers with a megaphone and the interns, linked by an org chart that carries urgent emails and video meetings | Pointless monuments |
 | Default | Plain boxes and lines | Nothing |
 
 Every theme has 4 different sessions and 12 different agents. The sessions of a project, and the agents of a session, only look alike once all

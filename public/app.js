@@ -5,7 +5,7 @@ import { egypt } from '/egypt.js';
 import { drawStaves, orchestra, pick } from '/orchestra.js';
 import { drawRails, kitchen } from '/kitchen.js';
 import { drawLights, santa } from '/santa.js';
-import { corporate, drawTape } from '/corporate.js';
+import { corporate, drawChart } from '/corporate.js';
 import { demoAnswer, withDemo } from '/demo.js';
 import { createChat } from '/chat.js';
 import { createGit } from '/git.js';
@@ -755,7 +755,7 @@ function renderLive(p) {
   queueMicrotask(decorate); // once the board is on the page, before it is painted
 }
 const banter = createBanter(live);
-function decorate() { drawWhips(live); drawStaves(live); drawRails(live); drawLights(live); drawTape(live); banter.place(); }
+function decorate() { drawWhips(live); drawStaves(live); drawRails(live); drawLights(live); drawChart(live); banter.place(); }
 new ResizeObserver(() => decorate()).observe($('#view')); // the boxes move when the board gets wider or narrower
 new ResizeObserver(decorate).observe(live);
 

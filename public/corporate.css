@@ -76,14 +76,14 @@
 .co-lit { fill: #ffdf85; } .co-unlit { fill: #55617d; } .co-tower { fill: #7d93ba; } .co-tower-side { fill: #64789f; } .co-leaf { fill: #3f9560; } .co-leaf-pale { fill: #62b27d; } .co-leaf-dead { fill: #b08a45; } .co-dough { fill: #d99a55; } .co-hole { fill: light-dark(#a3743f, #6e4a2a); } .co-steel { fill: #b9c3d2; } .co-l-thread { stroke: light-dark(#7b869b, #c4ccda); } .co-glass { fill: light-dark(#9db8d066, #b9d4ea40); stroke: light-dark(#8296ab, #a5b8c9); stroke-width: .8; } .co-net { fill: #ffffff80; }
 .co-ring-blue, .co-ring-red { fill: none; stroke: #3f7be0; stroke-width: 1.5; } .co-ring-red { stroke: #d8383f; }
 
-/* red tape from the manager to each intern */
+/* the org chart from the manager to each intern */
 .co-links { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 1; fill: none; }
-.co-tape, .co-tape-rim { stroke-linejoin: round; stroke: light-dark(#d5343d, #c9373f); stroke-width: 9; } .co-tape-rim { stroke: light-dark(#9d1f28, #ff8287); stroke-width: 10.6; }
-.co-print { fill: #ffffff; font: 800 6.4px/1 Figtree, system-ui, sans-serif; letter-spacing: .3px; white-space: pre; }
-.co-letter { fill: #ffffff; stroke: light-dark(#5a6477, #20242d); stroke-width: 1.1; } .co-crease { fill: none; stroke: light-dark(#5a6477, #4c5465); stroke-width: 1.1; stroke-linejoin: round; } .co-dot { fill: light-dark(#f0a810, #ffc65c); stroke: light-dark(#5a6477, #20242d); stroke-width: .9; }
-.co-pin { fill: light-dark(#8b95a7, #c4ccda); stroke: var(--bg); stroke-width: 1.5; } .co-reel { fill: light-dark(#b3262e, #e0525a); stroke: var(--bg); stroke-width: 1.5; } .co-core { fill: var(--bg); }
+.co-report { fill: none; stroke: light-dark(#2456b8, #7ea8f5); stroke-width: 2.6; stroke-linejoin: miter; }
+.co-role { fill: light-dark(#2456b8, #a9c6ff); letter-spacing: .3px; }
+.co-letter { fill: #ffffff; stroke: light-dark(#5a6477, #20242d); stroke-width: 1.1; } .co-crease { fill: none; stroke: light-dark(#5a6477, #4c5465); stroke-width: 1.1; stroke-linejoin: round; } .co-guest { fill: #5059c9; } .co-host { fill: #7b83eb; } .co-tile { fill: #444bb0; } .co-tee { fill: #ffffff; } .co-guest, .co-host, .co-tile { stroke: var(--bg); stroke-width: 1.6; paint-order: stroke; } .co-dot { fill: light-dark(#f0a810, #ffc65c); stroke: light-dark(#5a6477, #20242d); stroke-width: .9; }
+.co-pin { fill: light-dark(#2456b8, #7ea8f5); stroke: var(--bg); stroke-width: 1.5; } .co-knot { fill: light-dark(#2456b8, #7ea8f5); stroke: var(--bg); stroke-width: 1.5; }
 .co-wave { fill: none; stroke: light-dark(#c98a10, #ffd062); stroke-width: 2.6; stroke-linecap: round; }
-.co-run:not(.working) { opacity: .42; } .co-run:not(.working) .co-tape { stroke: light-dark(#b98a8e, #7c5055); } .co-run:not(.working) .co-tape-rim { stroke: light-dark(#94686c, #a5747a); }
+.co-run:not(.working) .co-report { stroke: light-dark(#8b95a7, #6b7589); stroke-width: 2.2; stroke-dasharray: .1 5.5; stroke-linecap: round; } .co-run:not(.working) .co-role { fill: var(--dim); } .co-run:not(.working) .co-pin { fill: light-dark(#8b95a7, #6b7589); }
 @container board (min-width: 600px) { [data-theme=corporate] .tree > .box.session { align-self: center; } }
 /* small talk (banter.js): through the megaphone from above, and chat messages from below */
 [data-theme=corporate] .bubble { background: #ffef9e; color: #3a2f05; border-color: #cdb33c; } [data-theme=corporate] .bubble.boss { text-transform: uppercase; font-weight: 750; animation-name: yell; } [data-theme=corporate] .bubble::after { border-color: inherit; }

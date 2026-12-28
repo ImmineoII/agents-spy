@@ -32,7 +32,7 @@ const BOSSES = [
     coat('sw-red'), part('sw-snow', 'M12 31.500C14 29.500 25 28.500 28 31C29 34 26 36 23.500 34.500C21.500 37 18 37 16.500 34.800C13.500 36 11 34.500 12 31.500Z'), part('sw-rosy', HEAD), circle('sw-cheek', 22.800, 21.500, 2.300),
     circle('sw-beard', 13, 1.500, 6), line('sw-l-fold', 'M9.500 1.500C10.500 -1.500 14.500 -2 16 .500', 1), part('sw-beard', 'M12.500 21.500C8 13 11 4.500 20.500 4.500C26.500 4.500 29.500 8.500 28.500 12.500C24 11.500 20.500 13 18.800 17L16 21.500Z'), line('sw-l-fold', 'M12.500 13.500C14.500 9.500 18.500 7.500 23.500 8', 1),
     ...holly(16.500, 6), part('inkfill', EYE), line('sw-l-snow', 'M23.500 13.800L28 13.900', 1.500), spectacles(), part('sw-red', 'M26.300 24.200C27.300 22.800 28.800 22.600 30 23.300C29.300 25.200 27.500 25.600 26.300 24.200Z'), list()],
-  () => [...claus('sw-green', 'skin tone-3'), ...holly(20.500, 11), list()], // Father Christmas, in green
+  () => [...claus('sw-red', 'skin tone-3'), ...holly(20.500, 11), list()], // Father Christmas, with holly on the hat
   () => [ // the snowman: top hat, carrot and scarf
     circle('sw-snow', 18, 43, 17), circle('sw-snow', 18, 18, 11.500), part('sw-frost', 'M18 29.500A11.500 11.500 0 0 1 9 10.800C8.500 18 12 24.500 22 28.700Z'), circle('sw-ink', 22, 15, 1.500), circle('sw-ink', 27, 15.300, 1.300),
     part('sw-orange', 'M25 17.500L36 20.500L25 21.500C23.800 20.500 23.800 18.500 25 17.500Z'), line('sw-l-ink', 'M18.500 22.500C20.500 25 23.500 25.700 26 24.800', 1.400), part('sw-red', 'M8.500 26.500C14 30 22 30 28 26.500L29 30.500C23 34 13.500 34 8 30.500ZM11 31H17L16 39.500H10.500Z'),

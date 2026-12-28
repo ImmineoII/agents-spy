@@ -307,7 +307,13 @@ const LIFT = 300; // ms
 const LAND = LIFT + 150;
 const GONE = 2900; // by then he has it on again
 const hats = new Map(); // session -> when the hat comes off
-export const throwHat = (sid) => { hats.set(sid, Date.now() + 1500); }; // a moment to read what he shouted
+const READ = 3000; // ms to read what he shouted
+/** Has the chef throw his hat in a moment. Returns how long until it lands, or null where there is none (phones, reduced motion). */
+export function throwHat(sid) {
+  if (still() || !stage.some((s) => s.sid === sid && s.hat)) return null;
+  hats.set(sid, Date.now() + READ);
+  return READ + LAND;
+}
 const DUST = [[-30, -5, 5], [-22, -11, 4], [-36, -1, 3], [30, -5, 5], [22, -12, 4], [37, -1, 3]]; // where the dust goes, and how big it gets
 const hat = () => {
   const dust = DUST.map(() => circle('k-dust', 0, 0, 0));
