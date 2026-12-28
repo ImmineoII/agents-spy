@@ -15,6 +15,7 @@ import { createGit } from '/git.js';
 import { copyButton } from '/markdown.js';
 import { drawWhips } from '/whip.js';
 import { createToolbox } from '/toolbox.js';
+import { createFiles } from '/files.js';
 import { createBanter } from '/banter.js';
 import { EVENTS, SOUND_NAMES, chooseSound, chosenSound, playSound, ringFor } from '/sound.js';
 
@@ -206,9 +207,10 @@ function route() {
   const project = p === 'p' ? data.projects.find((x) => x.id === pid) : null;
   const session = project && data.sessions.find((s) => s.id === sid && s.projectId === pid);
   const git = !!project && sid === 'git'; // the project's commits, in the panel a chat would use
+  const files = !!project && sid === 'files'; // its folder tree
   const tools = !!project && sid === 'skills'; // what Claude can use in it
   const shell = sid === 'terminal' && !!project?.terminal; // a terminal in the project's folder, as long as it runs
-  return { project, session, agent: session && aid, git, tools, shell, panel: git || tools || shell || !!session };
+  return { project, session, agent: session && aid, git, files, tools, shell, panel: git || files || tools || shell || !!session };
 }
 const go = (pid, sid, aid) => { location.hash = pid ? `/p/${[pid, sid, aid].filter(Boolean).join('/')}` : '/'; };
 
@@ -705,6 +707,7 @@ function toolbar(p) {
     h('button', { class: 'withicon', disabled: p.missing, 'data-keep': true, title: p.terminal ? 'Open the terminal running in this folder' : 'Start a terminal in this folder', onclick: () => openShell(p) },
       icon('terminal'), 'Terminal', p.terminal && h('span', { class: 'on', role: 'img', 'aria-label': 'Running' })),
     h('button', { class: 'withicon', disabled: !p.git, title: p.git ? 'Branches and commits' : 'This folder is not a git repository', onclick: () => go(p.id, 'git') }, icon('branch'), 'Git'),
+    h('button', { class: 'withicon', disabled: p.missing, title: 'The folders and files of this project', onclick: () => go(p.id, 'files') }, icon('folder'), 'Files'),
     h('button', { class: 'withicon', disabled: p.missing, title: 'Skills, MCP servers, plugins and agents Claude can use here', onclick: () => go(p.id, 'skills') }, icon('spark'), 'Skills'),
     h('button', { class: 'withicon', onclick: () => editNote(p) }, icon('pencil'), 'Add note'),
     p.missing && h('span', { style: 'color:var(--bad)' }, `Folder is missing: ${p.path}`),
@@ -967,6 +970,20 @@ function renderGit(p) {
   drawGitBar(p);
   gitPanel.show(p);
 }
+const filePanel = createFiles({ h, api });
+page.append(filePanel.el);
+function renderFiles(p) {
+  viewed = null;
+  shown = null;
+  chat.show(null);
+  const sig = JSON.stringify(['files', p.id, p.name, p.path]);
+  if (termBar.dataset.sig !== sig) {
+    termBar.dataset.sig = sig;
+    barStart.replaceChildren(h('div', { class: 'titles' }, h('strong', { class: 'clip' }, `Files: ${p.name}`), h('div', { class: 'under' }, h('span', { class: 'clip dim', title: p.path }, p.path))));
+    barEnd.replaceChildren(closePanel({ projectId: p.id }, 'Close'));
+  }
+  filePanel.show(p);
+}
 const toolPanel = createToolbox({ h, api, plural });
 page.append(toolPanel.el);
 function renderTools(p) {
@@ -1110,14 +1127,14 @@ function slidePanel(on) {
   page.classList.toggle('open', on);
   page.inert = !on;
   // It keeps its content until it is out of sight.
-  if (!on) emptied = setTimeout(() => { shown = null; viewed = null; delete termBar.dataset.sig; chat.show(null); gitPanel.show(null); toolPanel.show(null); }, 300);
+  if (!on) emptied = setTimeout(() => { shown = null; viewed = null; delete termBar.dataset.sig; chat.show(null); gitPanel.show(null); filePanel.show(null); toolPanel.show(null); }, 300);
 }
 
 // ---------- render & refresh ----------
 let boardOf = null;
 function render() {
   if (!loaded) return;
-  const { project, session, agent, git, tools, shell, panel } = route();
+  const { project, session, agent, git, files, tools, shell, panel } = route();
   for (const t of [...terms.values()]) { // drop terminals whose session ended
     if (!data.sessions.some((s) => s.id === t.id) && !data.projects.some((p) => p.terminal && t.id === `t-${p.id}`)) { terms.delete(t.id); t.ws?.close(); t.term.dispose(); t.el.remove(); }
   }
@@ -1125,11 +1142,14 @@ function render() {
   slidePanel(panel);
   if (panel) { // what it shows; while it slides out it keeps showing the same
     page.classList.toggle('showgit', git);
+    page.classList.toggle('showfiles', files);
     page.classList.toggle('showtools', tools);
     gitPanel.el.hidden = !git;
+    filePanel.el.hidden = !files;
     toolPanel.el.hidden = !tools;
-    page.setAttribute('aria-label', git ? 'Git' : tools ? 'Skills' : shell ? 'Terminal' : 'Session');
+    page.setAttribute('aria-label', git ? 'Git' : files ? 'Files' : tools ? 'Skills' : shell ? 'Terminal' : 'Session');
     if (!git) gitPanel.show(null);
+    if (!files) filePanel.show(null);
     if (!tools) toolPanel.show(null);
   }
   $('#view').inert = panel && narrow.matches; // fully covered
@@ -1139,6 +1159,7 @@ function render() {
     if (boardOf === project.id && notes.isConnected && notes.querySelector('.editing')) renderLive(project); else renderBoard(project);
     boardOf = project.id;
     if (git) renderGit(project);
+    if (files) renderFiles(project);
     if (tools) renderTools(project);
     if (shell) renderShell(project);
     if (openedAt !== location.hash) { openedAt = location.hash; terminalOpen = true; }

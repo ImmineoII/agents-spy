@@ -25,13 +25,13 @@ function refsOf(text) {
   }).filter((r) => !/\/HEAD$/.test(r.name));
 }
 /** `git status` as [{ path, from, state }], state being added, deleted, renamed, conflict, new or changed. */
-async function working(root) {
-  const parts = (await git(root, 'status', '--porcelain', '-z', '--untracked-files=all')).split('\0');
+async function working(root, ...more) {
+  const parts = (await git(root, 'status', '--porcelain', '-z', '--untracked-files=all', ...more)).split('\0');
   const files = [];
   for (let i = 0; i < parts.length; i++) {
     if (parts[i].length < 4) continue;
     const code = parts[i].slice(0, 2);
-    const file = { path: parts[i].slice(3), state: code === '??' ? 'new' : /U|AA|DD/.test(code) ? 'conflict' : /D/.test(code) ? 'deleted' : /A/.test(code) ? 'added' : /R/.test(code) ? 'renamed' : 'changed' };
+    const file = { path: parts[i].slice(3), state: code === '!!' ? 'ignored' : code === '??' ? 'new' : /U|AA|DD/.test(code) ? 'conflict' : /D/.test(code) ? 'deleted' : /A/.test(code) ? 'added' : /R/.test(code) ? 'renamed' : 'changed' };
     if (/[RC]/.test(code)) file.from = parts[++i];
     files.push(file);
   }
@@ -74,6 +74,20 @@ export async function commit(dir, hash) {
     files.push(file);
   }
   return { message: about.trim(), files };
+}
+
+/** The files in `dir` that are not as in the last commit, and what git ignores there, with their paths from `dir`. */
+export async function states(dir) {
+  const [root, inside] = await Promise.all([top(dir), git(dir, 'rev-parse', '--show-prefix').then((s) => s.replace(/\n$/, ''))]);
+  const files = (await working(root, '--ignored=matching')).filter((f) => f.path.startsWith(inside));
+  return { files: files.map(({ path: file, state }) => ({ path: file.slice(inside.length), state })) };
+}
+
+/** What is not committed yet in one file, given its path from `dir`. */
+export async function changesHere(dir, file) {
+  if (typeof file !== 'string' || !file) throw new Error('No file given');
+  const inside = (await git(dir, 'rev-parse', '--show-prefix')).replace(/\n$/, '');
+  return changes(dir, 'working', inside + file);
 }
 
 /** What one file's changes were, as a diff. */

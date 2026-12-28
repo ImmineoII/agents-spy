@@ -23,8 +23,10 @@ A second copy that leaves the user's projects and sessions alone:
 | `server.js` | HTTP API, storage (`data/agents-spy.json`), tmux sessions, terminal sockets |
 | `activity.js` | Finds running sessions (`claude agents --json`) and reads Claude's transcripts: chats, agents, activity |
 | `screen.js` | Reads Claude's terminal screen, to turn its questions and menus into buttons |
-| `git.js` | Read-only git: graph, commit, changes |
+| `git.js` | Read-only git: graph, commit, changes, state of each file |
 | `skills.js`, `tokens.js`, `stones.js`, `system.js` | Skills list, token counts, tokens per project for the banner, CPU/GPU/memory |
+| `files.js` | The folder tree, one folder at a time, and what is in one file, never outside the project. Also makes empty files and folders; it must never replace, change or delete one |
+| `icons.js` | Picks the icon of a file or folder with the rules of the Material Icon Theme extension for VS Code, and serves only those icons |
 | `toolbox.js` | Skills, MCP servers, plugins and agents of a project. Must never send a server's command, address or keys to the page |
 | `rename.js` | Brings over data and running sessions from the time the app was called Planner |
 | `statusline.js` | Run by Claude Code, not by the server: saves usage limits, model and effort |
@@ -37,9 +39,11 @@ Session state comes from hooks that write one word to `data/state/<session>`, co
 
 | File | |
 |---|---|
-| `app.js` | State, routes (`#/p/<project>/<session, git, skills or terminal>/<agent>`), board, strip, notes, panel, terminals, themes |
+| `app.js` | State, routes (`#/p/<project>/<session, git, files, skills or terminal>/<agent>`), board, strip, notes, panel, terminals, themes |
 | `chat.js`, `controls.js`, `find.js`, `markdown.js` | The chat, its mode/model/effort buttons, search, Markdown to DOM |
 | `git.js` | The Git panel |
+| `files.js` | The Files panel, laid out like VS Code's explorer. Files, Git and Skills are on `--term`, the background of the terminal |
+| `viewer.js` | The file shown in the Files panel, coloured by highlight.js, whose HTML is rebuilt as nodes |
 | `toolbox.js` | The Skills panel |
 | `demo.js` | The Demo project. It answers `/api` requests in the page, so nothing reaches the server |
 | `egypt.js`, `whip.js` | Egypt: artwork, chains, whip and motion |

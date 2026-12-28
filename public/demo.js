@@ -128,10 +128,40 @@ const TOOLBOX = { seen: true,
   mcp: [{ name: 'shop-database', about: 'Runs on this computer', from: 'project', note: 'Not approved yet' }, { name: 'browser', about: 'Runs on this computer', from: 'user', tools: 24 }, { name: 'tickets', about: 'Remote, at mcp.example.com', from: 'user', note: 'Needs sign-in' }, { name: 'maps', about: 'Remote, at maps.example.com', from: 'user', off: true }],
   plugins: [{ name: 'design', about: 'Skills for looking at pages', from: 'project' }, { name: 'old-linter', about: 'Checks code style', from: 'user', off: true }],
   agents: [{ name: 'test-writer', about: 'Writes tests for the files that changed', from: 'project' }, { name: 'Explore', about: 'Searches the code without changing it', from: 'builtin' }] };
+// The names of the icons: the server picks them for real files, with the rules in icons.js.
+const DRAWN = { js: 'javascript', jsx: 'react', json: 'nodejs', md: 'markdown', css: 'css', html: 'html', svg: 'svg', gitignore: 'git', 'test.js': 'test-js', 'README.md': 'readme', env: 'tune' };
+const file = (name, size) => ({ name, size, icon: DRAWN[name] ?? DRAWN[name.slice(name.indexOf('.') + 1)] ?? 'file' });
+const folder = (name) => { const icon = { '.claude': 'folder-claude', agents: 'folder-robot', skills: 'folder-skills', node_modules: 'folder-node', pages: 'folder-views' }[name] ?? (['public', 'src', 'test', 'images', 'components', 'review'].includes(name) ? `folder-${name}` : 'folder'); return { name, folder: true, icon, open: `${icon}-open` }; };
+const TREE = { '': [folder('.claude'), folder('node_modules'), folder('public'), folder('src'), folder('test'), file('.env', 64), file('.gitignore', 48), file('package.json', 912), file('README.md', 3140)],
+  '.claude': [folder('agents'), folder('skills')], '.claude/agents': [file('test-writer.md', 640)], '.claude/skills': [folder('review')], '.claude/skills/review': [file('SKILL.md', 1280)],
+  public: [folder('images'), file('favicon.svg', 730), file('index.html', 1460)], 'public/images': [],
+  node_modules: [folder('react')], 'node_modules/react': [file('index.js', 190)], src: [folder('components'), folder('pages'), file('cart.js', 2210), file('payments.js', 4870), file('search.js', 3020), file('theme.css', 6400)],
+  'src/components': [file('CardForm.jsx', 3350), file('ProductList.jsx', 1980)], 'src/pages': [file('Checkout.jsx', 2790)], test: [file('cart.test.js', 1730), file('payments.test.js', 2450)] };
+const WRITTEN = {
+  'src/cart.js': "import { load, save } from './storage.js';\n\nexport function total(cart) {\n  return cart.items.reduce((sum, i) => sum + i.price * i.quantity, 0);\n}\n\n// The cart is kept in the browser, so that it is still there after a reload.\nexport function add(product, quantity = 1) {\n  const cart = load('cart') ?? { items: [] };\n  const known = cart.items.find((i) => i.id === product.id);\n  if (known) known.quantity += quantity;\n  else cart.items.push({ ...product, quantity });\n  save('cart', cart);\n  return cart;\n}\n",
+  'src/pages/Checkout.jsx': 'export function Checkout() {\n  return <Summary cart={useCart()} />;\n}\n',
+  'src/theme.css': ':root {\n  color-scheme: light dark;\n  --ink: light-dark(#1d2321, #e4eae7);\n}\n\n/* one column on a phone */\n@media (max-width: 600px) {\n  .products { grid-template-columns: 1fr; }\n}\n',
+  'package.json': '{\n  "name": "demo-shop",\n  "private": true,\n  "scripts": {\n    "start": "vite",\n    "test": "vitest"\n  },\n  "dependencies": {\n    "react": "^19.0.0"\n  }\n}\n',
+  'README.md': '# Demo shop\n\nA small shop that sells **nothing real**.\n\n- `npm start` opens it\n- `npm test` checks the cart\n',
+  '.gitignore': '# not in the repository\nnode_modules/\n.env\n',
+};
 const NOT_HERE = 'The demo has no real session behind it, so this does nothing here';
 const routes = [
   ['GET', /^\/projects\/demo\/skills$/, () => [{ name: 'review', about: 'Review the latest changes', kind: 'skill' }, { name: 'compact', about: 'Shorten the conversation so far', kind: 'command' }]],
   ['GET', /^\/projects\/demo\/toolbox$/, () => TOOLBOX],
+  ['GET', /^\/projects\/demo\/files\/states$/, () => ({ files: [...FILES.map((f) => ({ path: f.path, state: f.state || 'changed' })), { path: 'node_modules/', state: 'ignored' }, { path: '.env', state: 'ignored' }] })],
+  ['POST', /^\/projects\/demo\/files$/, (_, q, b) => {
+    const list = TREE[b.path] ?? fail('This folder no longer exists');
+    if (/[\\/]/.test(b.name)) fail('A name cannot have slashes or line breaks');
+    if (list.some((x) => x.name === b.name)) fail('There is already something with this name here');
+    if (b.folder) TREE[b.path ? `${b.path}/${b.name}` : b.name] = [];
+    list.push(b.folder ? folder(b.name) : file(b.name, 0));
+    list.sort((x, y) => !!y.folder - !!x.folder || x.name.localeCompare(y.name, 'en', { numeric: true }));
+    return {};
+  }],
+  ['GET', /^\/projects\/demo\/files\/content$/, (_, q) => (Object.hasOwn(WRITTEN, q.get('path')) ? { text: WRITTEN[q.get('path')] } : { note: 'This file is made up, and there is nothing in it. Try src/cart.js' })],
+  ['GET', /^\/projects\/demo\/files\/changes$/, () => ({ text: `@@ -3,3 +3,3 @@\n${DIFF}` })],
+  ['GET', /^\/projects\/demo\/files$/, (_, q) => ({ entries: TREE[q.get('path') || ''] ?? fail('This folder no longer exists'), more: 0 })],
   ['GET', /^\/projects\/demo\/git$/, (_, q) => ({ head: LOG[0].hash, branch: 'main', changes: 2, more: false, commits: history(q.get('all') !== '0') })],
   ['GET', /^\/projects\/demo\/git\/commit$/, (_, q) => ({ message: `${LOG.find((c) => c.hash === q.get('hash'))?.subject ?? ''}\n\nA made-up commit, for the demo.`, files: FILES })],
   ['GET', /^\/projects\/demo\/git\/changes$/, (_, q) => ({ text: q.get('file') === FILES[0].path ? `@@ -3,3 +3,3 @@\n${DIFF}` : '@@ -0,0 +1,3 @@\n+export function Checkout() {\n+  return <Summary cart={useCart()} />;\n+}' })],

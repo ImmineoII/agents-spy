@@ -29,6 +29,10 @@ The demo is made up: it uses no tokens and touches no files.
 - **Terminal.** A shell in the project's folder, in the same panel. There is one per project, and it keeps running when you
   close the panel. Type `exit` or press **End terminal** to stop it.
 - **Git.** The repository's branches, tags, commits and uncommitted changes as a graph. It only reads, never changes anything.
+- **Files.** The folder tree of the project, looking like the explorer of VS Code: the icons of its Material Icon Theme extension,
+  and the colours and letters of git for what changed. Sizes show when you point at a file.
+  Click a file to read it with its code in colour, or to see what
+  changed since the last commit. The icons on top make an empty file or folder. It does not change or delete files.
 - **Skills.** The skills, MCP servers, plugins and agents Claude can use in the project, and which are off or need you to sign in.
   It only reads: servers are not started, and their keys and commands are not shown.
 - **Notes.** Boxes you can write, edit and copy on the board.

@@ -13,6 +13,8 @@ import { readEffort, readModels, readScreen } from './screen.js';
 import { createStones } from './stones.js';
 import { callable } from './skills.js';
 import { toolbox } from './toolbox.js';
+import { create, listFolder, readFile } from './files.js';
+import { iconFile } from './icons.js';
 import { agentChat, inspect, messages, runningSessions, transcriptDir } from './activity.js';
 import * as repo from './git.js';
 import { STATE_FILE_VAR, moveData, moveSessions } from './rename.js';
@@ -464,6 +466,20 @@ const routes = [
     const p = find(db.projects, pid, 'Project');
     return toolbox(p.path, transcriptDir(p.path), cleanEnv());
   }],
+  ['GET', '/api/projects/:pid/files', async ({ pid }, q) => {
+    const p = find(db.projects, pid, 'Project');
+    try { return await listFolder(p.path, q.path); } catch (e) { throw e.status ? new HttpError(e.status, e.message) : e; }
+  }],
+  ['GET', '/api/projects/:pid/files/content', async ({ pid }, q) => {
+    const p = find(db.projects, pid, 'Project');
+    try { return await readFile(p.path, q.path); } catch (e) { throw e.status ? new HttpError(e.status, e.message) : e; }
+  }],
+  ['GET', '/api/projects/:pid/files/changes', async ({ pid }, q) => gitView(pid, (dir) => repo.changesHere(dir, q.path))],
+  ['POST', '/api/projects/:pid/files', async ({ pid }, b) => {
+    const p = find(db.projects, pid, 'Project');
+    try { return await create(p.path, b); } catch (e) { throw e.status ? new HttpError(e.status, e.message) : e; }
+  }],
+  ['GET', '/api/projects/:pid/files/states', async ({ pid }) => gitView(pid, (dir) => repo.states(dir))],
   ['GET', '/api/projects/:pid/git', async ({ pid }, q) => gitView(pid, (dir) => repo.graph(dir, { all: q.all !== '0', limit: Math.min(5000, Math.max(50, Number(q.limit) || 300)) }))],
   ['GET', '/api/projects/:pid/git/commit', async ({ pid }, q) => gitView(pid, (dir) => repo.commit(dir, q.hash))],
   ['GET', '/api/projects/:pid/git/changes', async ({ pid }, q) => gitView(pid, (dir) => repo.changes(dir, q.hash, q.file, q.from))],
@@ -558,6 +574,7 @@ const routes = [
   method, handler, re: new RegExp(`^${pattern.replace(/:(\w+)/g, '(?<$1>[\\w-]+)')}$`),
 }));
 
+const HIGHLIGHT = path.join(ROOT, 'node_modules/@highlightjs/cdn-assets/es');
 const nm = (p) => path.join(ROOT, 'node_modules/@xterm', p);
 const STATIC = {
   '/logo.svg': [path.join(ROOT, 'public/logo.svg'), 'image/svg+xml'],
@@ -565,6 +582,8 @@ const STATIC = {
   '/app.js': [path.join(ROOT, 'public/app.js'), 'text/javascript'],
   '/fonts/marcellus.woff2': [path.join(ROOT, 'node_modules/@fontsource/marcellus/files/marcellus-latin-400-normal.woff2'), 'font/woff2'],
   '/fonts/figtree.woff2': [path.join(ROOT, 'node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2'), 'font/woff2'],
+  '/viewer.js': [path.join(ROOT, 'public/viewer.js'), 'text/javascript'],
+  '/files.js': [path.join(ROOT, 'public/files.js'), 'text/javascript'],
   '/toolbox.js': [path.join(ROOT, 'public/toolbox.js'), 'text/javascript'],
   '/sound.js': [path.join(ROOT, 'public/sound.js'), 'text/javascript'],
   '/tick.js': [path.join(ROOT, 'public/tick.js'), 'text/javascript'],
@@ -603,6 +622,8 @@ const STATIC = {
   '/egypt.js': [path.join(ROOT, 'public/egypt.js'), 'text/javascript'],
   '/egypt.css': [path.join(ROOT, 'public/egypt.css'), 'text/css'],
   '/style.css': [path.join(ROOT, 'public/style.css'), 'text/css'],
+  '/vendor/highlight.mjs': [path.join(HIGHLIGHT, 'highlight.min.js'), 'text/javascript'],
+  ...Object.fromEntries(fs.readdirSync(path.join(HIGHLIGHT, 'languages')).filter((f) => f.endsWith('.min.js')).map((f) => [`/vendor/languages/${f.slice(0, -7)}.mjs`, [path.join(HIGHLIGHT, 'languages', f), 'text/javascript']])),
   '/vendor/xterm.css': [nm('xterm/css/xterm.css'), 'text/css'],
   '/vendor/xterm.mjs': [nm('xterm/lib/xterm.mjs'), 'text/javascript'],
   '/vendor/fit.mjs': [nm('addon-fit/lib/addon-fit.mjs'), 'text/javascript'],
@@ -647,6 +668,11 @@ const server = http.createServer(async (req, res) => {
         'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'",
       });
       return void res.end(fs.readFileSync(file));
+    }
+    const picture = req.method === 'GET' && iconFile(pathname.match(/^\/icons\/([\w.-]+)\.svg$/)?.[1]);
+    if (picture) {
+      res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'max-age=86400', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'" });
+      return void res.end(fs.readFileSync(picture));
     }
     for (const r of routes) {
       const m = r.method === req.method && pathname.match(r.re);
