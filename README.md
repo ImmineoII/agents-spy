@@ -53,6 +53,9 @@ every 10 finished, and at least four.
 
 - **Sessions and terminals keep running** when you close the browser or restart Agents Spy, because they live in a private tmux server.
   Reach them without the browser with `tmux -L agents-spy attach`; stop them all with `tmux -L agents-spy kill-server`.
+- **Watching costs no tokens.** Agents Spy never prompts Claude on its own: it reads the transcripts Claude Code already saves, and
+  the small talk is prewritten. Messages you send from the page cost the same as in a terminal. Resuming or copying a long
+  conversation can cost more, because Claude has to read its history again.
 - **Your Claude settings are not changed.** Agents Spy passes its own hooks and status line when it starts a session.
 - **Security.** The server listens on 127.0.0.1 only and rejects requests from other sites. It has no login and can run
   commands as you, so never expose it through a tunnel or proxy.
