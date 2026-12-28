@@ -430,6 +430,10 @@ function draw(now, passed) {
     }
   }
   for (const w of wands) conduct(w, now, passed);
+  for (const b of document.querySelectorAll('.score ~ .bubble')) { // small talk (banter.js) stays with whoever says it
+    const s = stage.find((x) => x.sid === b.dataset.sid);
+    if (s) b.style.translate = `${s.at[0].toFixed(2)}px ${s.at[1].toFixed(2)}px`;
+  }
 }
 function frame() {
   if (!edges.length || !stage[0].node.isConnected || document.documentElement.dataset.theme !== 'orchestra') { playing = false; return; }

@@ -90,3 +90,7 @@
 .k-paper { fill: #fffdf5; stroke: light-dark(#9a9a8a, #00000059); stroke-width: .7; } .k-order { stroke: #a63a26; stroke-width: 1.1; } .k-clip { stroke: light-dark(#3b3f40, #e3e6ea); stroke-width: 2.4; stroke-linecap: round; }
 [data-theme=kitchen] .site p { max-width: 360px; } /* the count on one line, clear of the small dishes */
 @container board (min-width: 600px) { [data-theme=kitchen] .tree > .box.session { align-self: center; } }
+/* small talk (banter.js) */
+[data-theme=kitchen] .bubble { background: #ffe4cf; color: #4d1a0b; border-color: #e07b45; } [data-theme=kitchen] .bubble::after { border-color: inherit; }
+[data-theme=kitchen] .bubble.worker { background: #f3f5f4; color: #24302d; border-color: #98a5a2; }
+[data-theme=kitchen] .bubble.yell { background: #ffd873; color: #4a1d00; border-color: #d9591c; }

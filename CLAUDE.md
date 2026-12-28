@@ -37,7 +37,8 @@ Session state comes from hooks that write one word to `data/state/<session>`, co
 | `chat.js`, `controls.js`, `find.js`, `markdown.js` | The chat, its mode/model/effort buttons, search, Markdown to DOM |
 | `git.js` | The Git panel |
 | `demo.js` | The Demo project. It answers `/api` requests in the page, so nothing reaches the server |
-| `egypt.js`, `whip.js`, `banter.js` | Egypt: artwork, chains, whip and motion, phrases |
+| `egypt.js`, `whip.js` | Egypt: artwork, chains, whip and motion |
+| `banter.js` | Small talk in every illustrated theme: phrases and speech bubbles |
 | `orchestra.js` | Orchestra: artwork, staves and motion |
 | `kitchen.js`, `kitchen.css` | Hell's Kitchen: artwork, ticket rails and look. Its class names start with `k-` |
 | `style.css`, `egypt.css`, `orchestra.css` | Base and Default look; layout shared by illustrated themes plus Egypt; Orchestra |
@@ -50,7 +51,7 @@ Session state comes from hooks that write one word to `data/state/<session>`, co
 
 An illustrated theme is an object like `egypt` or `orchestra` with `figure`, `mark`, `ornament`, `mini`, `scene`, `unit` and its
 words. To add one: register it in `THEMES`, `ART` and `TERMINAL` in `app.js`, add its files to `STATIC` and `index.html`, set its
-colours under `:root[data-theme=<name>]`, draw its links in `decorate()`, and clear them when another theme is active.
+colours under `:root[data-theme=<name>]`, give it phrases in `SCRIPTS` in `banter.js`, draw its links in `decorate()`, and clear them when another theme is active.
 
 - Use `[data-art]` for rules every illustrated theme shares, `[data-theme=<name>]` for one theme.
 - **All stylesheets are always loaded, and class names are global.** Scope artwork rules, and check that a new class is not used

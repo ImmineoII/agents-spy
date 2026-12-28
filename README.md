@@ -32,10 +32,12 @@ Choose one at the top right.
 
 | Theme | Sessions and agents | Tokens build |
 |---|---|---|
-| Egypt (first choice in a new browser) | Overseer and slaves, with chains, a whip and small talk | Pyramids |
+| Egypt (first choice in a new browser) | Overseer and slaves, with chains and a whip | Pyramids |
 | Orchestra | Conductor and musicians, linked by staves with travelling notes | Concert halls |
 | Hell's Kitchen | Head chef and line cooks, linked by ticket rails with travelling orders | Dishes |
 | Default | Plain boxes and lines | Nothing |
+
+In every theme but Default, the boss and the working agents make small talk in speech bubbles.
 
 Every 50,000 tokens used in a project add one stone, note or ingredient, and 42 finish a building or dish. The banner shows one for
 every 10 finished, and at least four.

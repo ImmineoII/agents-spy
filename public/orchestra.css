@@ -86,3 +86,7 @@
 @keyframes beat { from { transform: rotate(-26deg); } to { transform: rotate(7deg); } }
 /* the drum's cords and sticks, and the rail of the bandstand */
 .zigzag { fill: none; stroke: light-dark(#fff3e4, #efe0d2); stroke-width: 1.6; stroke-linejoin: round; } .sticks { fill: none; stroke: light-dark(#8a5426, #d9ab6c); stroke-width: 2.4; stroke-linecap: round; } :is(.concert, .hall) .rail { fill: none; stroke: light-dark(#7d5a4c, #ecd2b4); stroke-width: 1.1; }
+/* small talk (banter.js) */
+[data-theme=orchestra] .bubble { background: #fff6ea; color: #4a1420; border-color: #c98a55; } [data-theme=orchestra] .bubble::after { border-color: inherit; }
+[data-theme=orchestra] .bubble.worker { background: #e6ebf3; color: #1d2a3d; border-color: #8296b3; }
+[data-theme=orchestra] .bubble.yell { background: #f8d3d6; color: #560f1f; border-color: #c03a52; }
