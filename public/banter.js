@@ -2,6 +2,7 @@
 // and the agent answers, sometimes with others joining in. One exchange at a time, in bubbles that fade away.
 import { nextShout, onShout } from '/corporate.js';
 import { throwHat } from '/kitchen.js';
+import { nextPlanet, onFlare } from '/orio.js';
 import { drawWhips, nextCrack, punish } from '/whip.js';
 
 const FIRST = [6000, 14000]; // ms until the first exchange once an agent is at work
@@ -390,6 +391,61 @@ function deck(lines) {
 }
 
 // What is said in each theme, and what goes with it, if anything: `next` tells who the boss turns to next, and when (without it, anyone);
+// ---------- Orio: the stars of Orion and their planets ----------
+const SUN = [
+  'Orbit left! Your other left!', 'You revolve around me. It is physics.', 'I am 600 light years away and I can still see that typo.',
+  'Faster! Light does not take coffee breaks!', 'Shine! No, that is my part. You reflect!', 'Who parked an asteroid in the belt? MY belt!',
+  'Keep spinning, or nobody gets a morning.', 'I will go supernova. Not today. Maybe Tuesday.', 'Hold that course! And your atmosphere!',
+  'One small step for you, one giant ticket for me.', 'You are in a good place: not too hot, not too cold, not done.', 'Gravity called. It wants you to settle down.',
+  'I did not burn hydrogen for this.', 'Orion has a club, you know. I only have deadlines.', 'Look up! Everybody is looking at us!',
+  'That is not a bug, that is a small black hole.', 'Every atom in you was mine once. Look after them!', 'Do it before the next eclipse. I hate working in the dark.',
+  'Less wobbling, more orbiting!', 'I count nine planets. Do not tell the committee.', 'Space is big. Your excuse is bigger.',
+  'Map that corner! Here be dragons, or at least dust.', 'The dog star is a good boy. Be like the dog star.', 'Your ring is crooked. I am only saying.',
+  'We launch on zero. Not on "sort of zero".', 'Three stars in my belt, and none for tidiness!', 'Is there life on you? Then use it!',
+  'You have the whole sky. Try to stay inside the lines.', 'I twinkle because the air is bad, not because I am happy.', 'Turn your bright side to the customer!',
+  'Aim for the moon. If you miss, please file a report.', 'A light year is a distance, not a due date!', 'Excellent transit! Very round!',
+  'Somewhere a telescope is watching. Look round!', 'The scorpion is behind schedule and also behind me.', 'I am a giant. A red one. Do not make me redder!',
+];
+const WORLD = [
+  'I have been going in circles all day. On purpose.', 'Mostly harmless, slightly late.', 'My day is ten hours long. Overtime starts at lunch.',
+  'I would rush, but I have a moon in tow.', 'Yes, star. Shining back at you, star.', 'It rains diamonds here and I still cannot afford rings.',
+  'I am not small. I am far away.', 'My weather is a storm that started in 1665.', 'I have an atmosphere now. It is mostly tension.',
+  'One more lap and I am one year older.', 'I leaned over once and now I have seasons.', 'I passed a comet. It did not wave.',
+  'There is a rover on me and it does not pay rent.', 'I am tidally locked. I can only see your good side.', 'I dusted. It is all still dust.',
+  'My poles are cold and so is my tea.', 'I found water! Somebody spilled it.', 'I am rocky inside but trying my best.',
+  'I cleared my orbit and my inbox.', 'The view is great. The commute is 365 days.', 'Which way is up? Asking for a satellite.',
+  'I asked the Moon to help. It is going through a phase.', 'My ring is made of ice and good intentions.', 'I have 95 moons and nobody to babysit.',
+  'I can explain the crater.', 'Nobody told me about the leap year.', 'Counting stars. I lost count. Starting over.',
+  'I am in retrograde. It only looks like I am going backwards.', 'I put a flag on it. That means it is done, right?', 'It is quiet here. No sound travels. Bliss.',
+  'My core is molten and so are my plans.', 'I bumped into a probe. We exchanged records.', 'I will be there in eight minutes, like the light.',
+  'A telescope looked at me and said "blurry".', 'Rolling along. Literally. On my side.', 'I am a dwarf planet with giant ambitions.',
+];
+const WORLD_YELL = [
+  'STOP STARING! YOU ARE A STAR, I GET IT!', 'I AM A PLANET! SAY IT! SAY IT!', 'MY SUNBURN IS 460 DEGREES!', 'WHO TURNED OFF THE SUN?! OH. NIGHT.',
+  'I HAVE BEEN ROUND FOUR BILLION TIMES! LET ME SIT!', 'THAT FLARE FRIED MY RADIO!', 'GET THAT ROVER OFF MY LAWN!', 'IN SPACE NOBODY CAN HEAR ME ASK FOR A RAISE!',
+  'ANOTHER METEOR?! I JUST HAD THIS SURFACE DONE!', 'I DEMAND A SECOND MOON!', 'MY TILT IS A MEDICAL MATTER!', 'YOU CALL THIS A HABITABLE ZONE?!',
+  'STOP CALLING ME GASSY!', 'I AM NOT LATE! YOUR LIGHT IS OLD!', 'TOO CLOSE! TOO CLOSE! MY ICE!', 'NOBODY LANDS ON ME ANY MORE!',
+  'HOUSTON, YOU HAVE A PROBLEM! IT IS HIM!', 'I ONLY GET VISITORS EVERY 76 YEARS!', 'THE COMET CUT ME OFF!', 'SPIN IT YOURSELF!',
+  'I HAVE CONTINENTS DRIFTING AND NO TIME!', 'MY MAGNETIC FIELD HAS FEELINGS!', 'WHO LET A BLACK HOLE NEAR THE BUFFET?!', 'I WANT TO SPEAK TO THE GALAXY!',
+  'THREE HUNDRED EARTHS OF WORK AND ONE OF ME!', 'I AM LOSING MY ATMOSPHERE!', 'THIS ORBIT HAS NO TOILET!', 'EVEN THE ASTEROIDS GET A BELT!',
+];
+const SUN_BACK = [
+  'I heard that. In 600 years I will be furious.', 'Mind your tone, or I expand.', 'That was hot air, and you barely have air.', 'Shout louder. It is a vacuum.',
+  'I have burned for ten million years and never complained once.', 'Take it up with gravity.', 'You are welcome for the daylight.', 'Do another lap and calm down.',
+  'Somebody is having a solar flare-up, and it is not me.', 'I will miss you when I am a black hole. Briefly.', 'Such energy! Put it in the orbit!', 'Careful. I have swallowed bigger.',
+  'I am not bossy. I am massive.', 'Noted, and written in the stars. In very small stars.', 'Your complaint is now a constellation.', 'Ask the scorpion how arguing with Orion went.',
+  'You do have a point. It is behind your moon.', 'Fine. Tomorrow I rise four minutes earlier.', 'Is that thunder? Adorable.', 'I dim for nobody.',
+  'You are my favourite planet. I say that to all twelve.', 'Cool down. No, not to absolute zero!', 'We are all stardust. You are the dusty part.', 'Fair. Have some extra sunshine.',
+];
+const SET = [
+  'Orbit complete. Same place, much wiser.', 'I have landed. Everybody clap.', 'Going dark. In a good way.', 'Mission over. Keeping the postcard.', 'See you next conjunction!', 'My work here is spun.',
+  'Signing off from the far side.', 'Splashdown! Bring towels!', 'I leave you this rock. It is a good rock.', 'Off to see a nebula about a job.', 'The map is finished. We were here all along.', 'Setting in the west, as is tradition.',
+  'I am done, and still round.', 'Wake me at the next transit.', 'Parking in a low orbit. Do not tow.', 'That is all from outer space. Back to you.', 'Going home. It is only four light years.', 'I named a star after you. It is the dim one.',
+  'Down. Up. Sideways. No gravity here, so I will just stop.', 'Drifting off now...', 'The stars are lit and so is the kettle.', 'I counted them all. There are many.', 'Closing the hatch behind me.', 'Goodnight, Moon. Goodnight, build.',
+  'THE EAGLE HAS LANDED!', 'ESCAPE VELOCITY! BYE!', 'I SEE HOME! IT IS TINY!', 'TOUCHDOWN! ON THE FIRST TRY!', 'TEN, NINE, EIGHT, I AM GONE!', 'FULL ORBIT! FULL MARKS!',
+  'TO INFINITY AND THEN A NAP!', 'NO MORE LAPS!', 'STARS MAPPED! NAPS UNLOCKED!', 'PLUTO WAS HERE! STILL A PLANET!',
+];
+
 // What comes with a gesture: the chef's hat hitting the floor, and the megaphone. Short, as they are gone soon.
 const SLAM = [
   'THAT IS IT!', 'MY HAT! MY RULES!', 'ENOUGH!', 'I HAVE HAD IT UP TO THE HAT!', 'BAM! SEASONED!', 'LOOK WHAT YOU MADE ME DROP!', 'THE HAT IS OFF!', 'NOT MY GOOD HAT!',
@@ -399,6 +455,33 @@ const BLAST = [
   'ASAP!', 'SYNERGY!', 'ANY UPDATES?', 'EOD! WHICH DAY? THIS DAY!', 'CIRCLE BACK!', 'LEVERAGE!', 'AS PER MY EMAIL!', 'YOU ARE ON MUTE!', 'TEAMWORK! ALONE!', 'QUICK WIN! QUICKER!',
   'DELIVERABLES!', 'SMILE! IT IS A KPI!', 'IS THIS THING ON?', 'BANDWIDTH!', 'TOUCH BASE!', 'MORE SLIDES!', 'ALIGN! ALIGN!', 'WHO BOOKED MY ROOM?', 'GROWTH MINDSET!', 'ACTION ITEMS!',
 ];
+// A starburst: what the star says before it, and what that planet answers once it was hit.
+const FLARE = [
+  ['Starburst coming. Hold on to your moons!', 'Moons held. Dignity lost.'],
+  ['Special delivery! Sign here, here and here.', 'I signed. It burned the pen.'],
+  ['You look a bit pale. Let me fix that.', 'I AM TOASTED ON ONE SIDE!'],
+  ['Catch!', 'With what? I am a sphere!'],
+  ['Three, two, one... sunshine!', 'You skipped the zero!'],
+  ['This one is called motivation.', 'It tickles. In a volcanic way.'],
+  ['Do not look directly at me.', 'I looked. Everything is green now.'],
+  ['Time for your daily vitamin D!', 'That was a year of vitamin D!'],
+  ['A little sparkle for the good work.', 'Thank you! My oceans are clapping.'],
+  ['Incoming! Mind the atmosphere!', 'WHAT ATMOSPHERE? YOU JUST TOOK IT!'],
+  ['Hey, planet! Think fast!', 'I think in ages, not in seconds!'],
+  ['I made you something. It is very hot.', 'Aw. Another crater. I love it.'],
+  ['Wake up! It is morning on both sides!', 'FIVE MORE CENTURIES!'],
+  ['Stand still. This is a precision shot.', 'I have not stood still since the Big Bang.'],
+  ['Who ordered the northern lights?', 'Me! Ooh. Put them over there.'],
+  ['This is going to be a bright idea.', 'I have it! No, that was the glare.'],
+  ['Shields up!', 'We have shields?!'],
+  ['One starburst, extra crispy!', 'I asked for mild!'],
+  ['I have been saving this for a million years.', 'You could have saved it for longer.'],
+  ['Make a wish!', 'I wish for sunglasses!'],
+  ['Your battery looks low. Charging!', 'ONE HUNDRED AND FORTY PERCENT!'],
+  ['Free fireworks! Front row for you!', 'My front row is on fire. Lovely show!'],
+  ['A gentle nudge from your star.', 'That was gentle? My poles swapped!'],
+  ['Say cheese! This is the flash.', 'My moon blinked. Do it again!'],
+];
 // `punish` is what an agent gets for shouting, and `spoke` is what the boss does after speaking: it returns how long until `slam` is said.
 const SCRIPTS = {
   egypt: { order: deck(OVERSEER), answer: deck(AGENT), yell: deck(YELL), comeback: deck(COMEBACK), goodbye: deck(CLOSING),
@@ -407,6 +490,7 @@ const SCRIPTS = {
   kitchen: { order: deck(CHEF), answer: deck(COOK), yell: deck(COOK_YELL), comeback: deck(CHEF_BACK), goodbye: deck(SERVED), spoke: throwHat, slam: deck(SLAM) },
   santa: { order: deck(SANTA), answer: deck(ELF), yell: deck(ELF_YELL), comeback: deck(SANTA_BACK), goodbye: deck(WRAPPED) },
   corporate: { order: deck(MANAGER), answer: deck(INTERN), yell: deck(INTERN_YELL), comeback: deck(MANAGER_BACK), goodbye: deck(LOGGED_OFF), next: nextShout, blast: deck(BLAST) },
+  orio: { order: deck(SUN), answer: deck(WORLD), yell: deck(WORLD_YELL), comeback: deck(SUN_BACK), goodbye: deck(SET), next: nextPlanet, burst: deck(FLARE) },
 };
 /** How far a box is from its place at rest: what it moves itself, plus the lists it is in. */
 function offset(box, tree) {
@@ -422,6 +506,8 @@ export function createBanter(live) {
   const working = new Set(); // agents seen at work, to notice when one finishes
   let bubbles = []; // { sid, who, text, from, script }
   let due = null;
+  let hush = 0; // until when an exchange still has words to come
+  const bursts = new Map(); // session -> { reply, until }, while its star sends a starburst
 
   const current = () => SCRIPTS[document.documentElement.dataset.theme];
   const ready = (script = current()) => !!script && script === current() && live.isConnected && !document.hidden;
@@ -468,9 +554,26 @@ export function createBanter(live) {
     const wait = script.spoke?.(sid);
     if (wait) setTimeout(() => { if (ready(script)) say(sid, 'boss yell', script.slam(), BRIEF); }, wait);
   }
-  onShout((sid) => {
+  const gesture = (sid) => {
     const script = current();
     if (script?.blast && ready(script) && !bubbles.some((b) => b.sid === sid && b.script === script)) say(sid, 'boss', script.blast(), BRIEF); // unless there are words already
+  };
+  onShout(gesture);
+  // A starburst waits until neither of the two has anything else to say, so that its words are read in order.
+  onFlare({
+    before(sid, agent) {
+      const script = current();
+      if (!script?.burst || !ready(script) || Date.now() < hush || bubbles.some((b) => b.script === script && (b.sid === sid || b.sid === agent))) return false;
+      const [warning, reply] = script.burst();
+      bursts.set(sid, { reply, until: Date.now() + 7000 });
+      say(sid, 'boss', warning, 3400);
+      return true;
+    },
+    after(sid, agent) {
+      const script = current();
+      const { reply } = bursts.get(sid) ?? {};
+      if (reply) setTimeout(() => { if (ready(script)) say(agent, reply === reply.toUpperCase() ? 'worker yell' : 'worker', reply, 4200); }, 450);
+    },
   });
   function say(sid, who, text, shown = SHOWN) {
     const b = { sid, who, text, shown, from: Date.now(), script: current() };
@@ -483,8 +586,9 @@ export function createBanter(live) {
     const scenes = [...live.querySelectorAll('.tree')].flatMap((tree) => {
       const boss = tree.querySelector(':scope > .box.session');
       return [...tree.querySelectorAll(':scope > .branch > li > .box.agent')].map((box) => ({ boss: boss.dataset.sid, agent: box.dataset.sid, working: box.classList.contains('working') }));
-    }).filter((s) => s.working);
+    }).filter((s) => s.working && !(bursts.get(s.boss)?.until > Date.now()));
     if (!scenes.length) return false;
+    hush = Date.now() + 3500;
     const s = scenes[Math.floor(Math.random() * scenes.length)];
     if (Math.random() < YELLS) {
       say(s.agent, 'worker yell', script.yell());
@@ -492,7 +596,7 @@ export function createBanter(live) {
       if (Math.random() < REPLIES) setTimeout(() => { if (ready(script)) speak(script, s.boss, script.comeback()); }, between([2200, 3200]));
       return true;
     }
-    const crack = script.next ? script.next(s.boss, LEAD) : { wait: LEAD, agent: s.agent }; // in Egypt, whoever the whip goes for next; in Corporate Inc, whoever the megaphone points at
+    const crack = script.next ? script.next(s.boss, LEAD) : { wait: LEAD, agent: s.agent }; // in Egypt, whoever the whip goes for next; in Corporate Inc, whoever the megaphone points at; in Orio, whoever the star shines on
     if (!crack) return false;
     setTimeout(() => { if (ready(script)) speak(script, s.boss, script.order()); }, crack.wait - LEAD);
     // The one spoken to answers first, then a random number of the session's other working agents.

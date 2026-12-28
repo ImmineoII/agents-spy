@@ -50,11 +50,12 @@ Session state comes from hooks that write one word to `data/state/<session>`, co
 | `kitchen.js`, `kitchen.css` | Hell's Kitchen: artwork, ticket rails, motion and look. Its class names start with `k-` |
 | `santa.js`, `santa.css` | Santa's Workshop: artwork, strings of lights, motion and look. Its class names start with `sw-` |
 | `corporate.js`, `corporate.css` | Corporate Inc: artwork, org chart, motion and look. Its class names start with `co-` |
+| `orio.js`, `orio.css` | Orio: artwork, constellations, flares, motion and look. Its class names start with `or-` |
 | `style.css`, `egypt.css`, `orchestra.css` | Base and Default look; layout shared by illustrated themes plus Egypt; Orchestra |
 
 - The page polls `/api/state` every 1.5 s and redraws the board, so nodes do not last. Anything that moves must take its position
   from the clock or from state kept outside the DOM, or it jumps at every redraw.
-- Boxes are measured at rest: clear their `translate` first (see `drawWhips`, `drawStaves`, `drawRails`, `drawLights`, `drawChart`).
+- Boxes are measured at rest: clear their `translate` first (see `drawWhips`, `drawStaves`, `drawRails`, `drawLights`, `drawChart`, `drawStars`).
 
 ## Themes
 
@@ -81,9 +82,27 @@ Every illustrated theme must have all of this, at the standard of the others. `s
    and its own words for the count.
 9. **Its place in the docs**: the tables here and in README.md.
 
+Optional, but suggested: **a "sometimes" action**. Now and then the boss does something that is not the link, which is always there, but an
+event of its own. It can be purely visual, like a conductor's baton that flies off and comes back. Aiming it at a worker, and words, are extras.
+
+- Only sometimes: in Orio about half of the boss's visits. None with reduced motion or on a phone.
+- If it is aimed at a worker, it lands on that box. If the worker finishes meanwhile, nothing is sent.
+- If it comes with words before and an answer after, write them in pairs, so that the reply fits: about 24, none used by another theme.
+  Leave about 2 s to read the first, and never start while either of the two is still talking. Orio is the one to follow: `FLARE` and
+  `onFlare` in `banter.js`, `drift()` and `burst()` in `orio.js`.
+
+| Theme | Its action |
+|---|---|
+| Egypt | The whip cracks at a worker |
+| Hell's Kitchen | The chef throws his hat on the floor, with a shout |
+| Corporate Inc | The megaphone, with a shout |
+| Orio | A starburst at a planet, with words and an answer |
+| Santa's Workshop | None yet. Idea: a snowball |
+| Orchestra | None yet. Idea: the baton flies off and comes back |
+
 - `figure(role, state, look)` draws boss 0 to 3 or worker 0 to 11. `cast()` in `app.js` hands out the numbers, so that the sessions of a
   project and the agents of a session only repeat once all have been used; a theme never picks by id itself. `person(look)` in `orchestra.js` gives the twelve shared people (hair,
-  skin, glasses, beard): dress them for the theme. **Default follows the same rule**, with 4 session and 12 agent icons in `app.js`.
+  skin, glasses, beard): dress them for the theme. Characters that are not people, like the planets of Orio, are drawn from scratch: no faces there, a companion in orbit takes the place of the tool, and light shows the state. **Default follows the same rule**, with 4 session and 12 agent icons in `app.js`.
 - Use `[data-art]` for rules every illustrated theme shares, `[data-theme=<name>]` for one theme.
 - **All stylesheets are always loaded, and class names are global.** Scope artwork rules, and check that a new class is not used
   elsewhere: `.panes` for a glass wall once faded the whole chat.

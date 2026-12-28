@@ -19,6 +19,7 @@
     "@fontsource/comic-neue": "^6.0.0",
     "@fontsource/marcellus": "^6.0.0",
     "@fontsource/mountains-of-christmas": "^6.0.0",
+    "@fontsource/orbitron": "^6.0.0",
     "@lydell/node-pty": "1.2.0-beta.19",
     "@xterm/addon-fit": "^0.11.0",
     "@xterm/addon-web-links": "^0.12.0",

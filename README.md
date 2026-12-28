@@ -46,6 +46,7 @@ Choose one at the top right.
 | Hell's Kitchen | Head chefs and line cooks, linked by ticket rails with travelling orders | Dishes |
 | Santa's Workshop | Santa, Mrs Claus, Father Christmas or a snowman, and the elves, linked by strings of lights that run towards whoever is at work | Toys |
 | Corporate Inc | Middle managers with a megaphone and the interns, linked by an org chart that carries urgent emails and video meetings | Pointless monuments |
+| Orio | Old space travel posters: four stars of Orion and the planets around them, linked by constellations with shooting stars | Discoveries, from rockets to a jar with a nebula |
 | Default | Plain boxes and lines | Nothing |
 
 Every theme has 4 different sessions and 12 different agents. The sessions of a project, and the agents of a session, only look alike once all
