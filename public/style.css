@@ -37,6 +37,7 @@ button { background: var(--panel); border: 1px solid var(--line); border-radius:
 button:hover { border-color: var(--accent); }
 button:disabled { opacity: .5; cursor: default; }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 550; }
+button.toggle[aria-pressed=true] { background: color-mix(in srgb, var(--work) 24%, var(--panel)); border-color: var(--work); color: var(--work); font-weight: 600; }
 button.plain { background: none; border-color: transparent; color: var(--dim); padding: 4px 8px; }
 button.plain:hover { color: var(--ink); background: var(--sunk); }
 button.danger { color: var(--bad); }
@@ -115,13 +116,16 @@ main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .tree, .branch li { display: flex; align-items: flex-start; min-width: 0; max-width: 100%; }
 .box { display: grid; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; text-align: left; white-space: normal; flex: none; max-width: 100%; }
 .box > * { min-width: 0; }
-.box.session { width: 310px; border-width: 1.5px; }
+/* Sessions and agents have cards of one size: the same parts, always with room for two lines of what is going on. */
+.box:is(.session, .agent) { width: 310px; border-width: 1.5px; }
+.box.session { cursor: pointer; user-select: none; } .box.session:hover { border-color: var(--accent); }
+.box .open { all: unset; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; } .box.session:has(.open:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+.box .closebox { flex: none; align-self: flex-start; display: grid; place-items: center; width: 24px; height: 24px; margin: -4px -7px -4px -3px; padding: 0; background: none; border-color: transparent; color: var(--dim); font-size: 18px; line-height: 1; } .box .closebox:hover { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
 .box.session.working { border-color: var(--work); }
 .box.session.needs { border-color: var(--needs); background: var(--needs-bg); }
 .box.session.failed { border-color: var(--bad); }
 .box.external { border-style: dashed; }
-.box .now { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.box.agent { width: 290px; padding: 8px 11px; font-size: 13px; }
+.box .now { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; min-height: 2lh; }
 .box.agent.done, .box.agent.quiet { background: none; }
 .box.agent.done strong, .box.agent.quiet strong { font-weight: 500; color: var(--dim); }
 .done > .dot { background: var(--dim); }
@@ -284,7 +288,11 @@ dialog .error { color: var(--bad); }
 }
 /* The board adapts to its own width, so it fits any window. */
 #view { container: board / inline-size; }
-@container board (max-width: 713px) { #view :is(.box.session, .box.agent) { width: 246px; } }
+@container board (max-width: 1190px) { #view :is(.box.session, .box.agent) { width: 300px; } } /* room for an agent of an agent */
+@container board (max-width: 1095px) { /* no room for that: they go below the agent that started them */
+  .branch li { flex-direction: column; } .branch li > .branch { margin-top: 8px; padding-left: 0; } .branch .branch::before { display: none; }
+}
+@container board (max-width: 770px) { #view :is(.box.session, .box.agent) { width: 240px; } }
 @container board (max-width: 599px) {
   .tree, .branch li { flex-direction: column; } .tree > .branch, .branch li > .branch { margin-top: 8px; padding-left: 0; } .branch::before { display: none; }
   #view .box, .branch, .tree { width: 100%; } .branch { grid-template-columns: minmax(0, 1fr); }
@@ -396,3 +404,7 @@ button.stop { background: #b3372f; border-color: #b3372f; color: #fff; font-weig
 #chat .composer > .primary:disabled { opacity: 1; background: #3b4241; border-color: #3b4241; color: #d5dad8; } .find input::placeholder { color: var(--dim); opacity: 1; }
 .demotag { flex: none; font: 600 11px/1.5 system-ui, "Segoe UI", sans-serif; padding: 1px 7px; border-radius: 99px; color: var(--accent); border: 1px dashed currentColor; } .card h3 .demotag { margin-left: 9px; vertical-align: 2px; display: inline-block; }
 .dropdown hr { width: 100%; border: 0; border-top: 1px solid var(--line); margin: 5px 0; }
+/* what an edit or a command changed, with line numbers */
+.numbered .line::before { content: attr(data-n); display: inline-block; width: 4ch; margin-right: 1ch; text-align: right; color: var(--dim); opacity: .8; } .numbered .gap { color: var(--dim); } #chat .numbered pre { padding-inline: 0 13px; }
+#chat .steps .numbered pre { max-height: 420px; } .withfiles, .files { display: grid; grid-template-columns: minmax(0, 1fr); gap: .35em; min-width: 0; } .files { padding-left: var(--gutter); } .files p { margin: 0; }
+.changedfile > summary { display: flex; gap: 9px; align-items: baseline; min-width: 0; font-weight: 600; } .changedfile > summary:hover .clip { text-decoration: underline; text-underline-offset: 3px; } .changedfile .stat { font-weight: 400; } .changedfile > .code { margin: 5px 0 3px; }

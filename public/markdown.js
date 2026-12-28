@@ -81,6 +81,20 @@ export function codeBlock(text, lang = '') {
   const l = (lang || '').split(/\s/)[0];
   return make('div', 'code', make('div', 'codehead', make('span', '', l), copyButton(text, 'Copy', 'copy')), make('pre', '', make('code', '', ...colour(text, l))));
 }
+/** Changes to one file, with their line numbers: hunks of { old, now, lines }. The numbers are not part of the text, so they are not copied. */
+export function diffBlock({ hunks, hidden }) {
+  const rows = [];
+  hunks.forEach(({ old, now, lines }, i) => {
+    if (i) rows.push(make('span', 'line gap', '⋯'));
+    for (const l of lines) {
+      const row = make('span', `line${l[0] === '+' ? ' add' : l[0] === '-' ? ' del' : ''}`, l || ' ');
+      row.dataset.n = l[0] === '\\' ? '' : l[0] === '-' ? old++ : l[0] === '+' ? now++ : (old++, now++);
+      rows.push(row);
+    }
+  });
+  if (hidden) rows.push(make('span', 'line gap', `${hidden} more ${hidden === 1 ? 'line' : 'lines'}`));
+  return make('div', 'code numbered', make('pre', '', make('code', '', ...rows)));
+}
 function block(t) {
   switch (t.type) {
     case 'space': case 'def': return null;

@@ -44,17 +44,18 @@
 .eye { width: 20px; height: 17px; } .eye path { stroke-width: 2; }
 .badge.figure { position: relative; width: 40px; height: 40px; border: 1px solid var(--line); color: var(--accent); background: var(--sunk); }
 .badge.figure svg { width: 28px; height: 28px; }
-[data-art] .agent .badge.figure { width: 34px; height: 34px; color: var(--ink); }
+[data-art] .agent .badge.figure { color: var(--ink); }
 [data-art] .agent.done .badge.figure, [data-art] .agent.quiet .badge.figure { color: var(--dim); }
 
 /* boxes */
 [data-art] .canvas { gap: 22px 32px; }
 [data-art] .box { border-radius: 14px; border-width: 1px; border-style: solid; }
-[data-art] .box.session { width: 330px; padding: 14px 16px; gap: 6px; box-shadow: 0 1px 2px light-dark(#5a40101a, #0006), 0 10px 26px -14px light-dark(#5a401040, #000c); }
+[data-art] .box:is(.session, .agent) { width: 330px; padding: 14px 16px; gap: 6px; }
+[data-art] .box.session { box-shadow: 0 1px 2px light-dark(#5a40101a, #0006), 0 10px 26px -14px light-dark(#5a401040, #000c); }
 [data-art] .box.session.working { border-color: color-mix(in srgb, var(--work) 45%, var(--line)); }
 [data-art] .box.session.needs { border-color: color-mix(in srgb, var(--needs) 70%, var(--line)); }
 [data-art] .box.session:hover { border-color: var(--accent); }
-[data-art] .box.agent { width: 300px; padding: 17px 14px 12px; padding-top: 17px; position: relative; }
+[data-art] .box.agent { position: relative; }
 [data-art] .box strong { font-weight: 600; }
 [data-art] .card { border-radius: 14px; padding: 18px; }
 [data-art] .card h3 { font: 400 19px/1.3 var(--display); }
@@ -92,8 +93,11 @@
 @keyframes yell { 0% { opacity: 0; transform: scale(.7); } 4% { opacity: 1; transform: scale(1.12) rotate(-2deg); } 6% { transform: scale(1.06) rotate(2deg); } 8% { transform: scale(1.06) rotate(-1.5deg); } 10% { transform: scale(1.03) rotate(1deg); } 13%, 72% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-7px); } }
 @keyframes speak { 0% { opacity: 0; transform: translateY(6px) scale(.94); } 7% { opacity: 1; transform: none; } 72% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-7px); } }
 @container board (min-width: 600px) {
-  [data-art] .branch .branch, [data-art] .tree > .branch { padding-left: 0; } [data-art] .tree > .branch > li { padding-left: 104px; } [data-art] .branch .branch > li { padding-left: 88px; }
+  [data-art] .branch .branch, [data-art] .tree > .branch { padding-left: 0; } [data-art] .tree > .branch > li { padding-left: 104px; }
 }
+@container board (min-width: 1096px) { [data-art] .branch .branch > li { padding-left: 88px; } }
+@container board (max-width: 1095px) { [data-art] .branch li > .branch { margin-top: 12px; } }
+@container board (min-width: 600px) and (max-width: 770px) { [data-art] .branch .branch > li { padding-left: 14px; } }
 
 /* notes: plain papyrus paper, always light so its text is always dark */
 [data-art] .box.note { color-scheme: light; --ink: #33291a; --dim: #6b5a3b; --panel: #fbf4e2; --line: #cbb88f; --accent: #79561f; --on-accent: #fffdf8; color: var(--ink);
@@ -171,7 +175,7 @@
 @keyframes lay-4 { 0%, 37% { opacity: .18; transform: none; } 37.01% { opacity: .18; transform: translateY(-3px); } 44%, 90% { opacity: 1; transform: none; } 100% { opacity: .18; transform: none; } }
 @keyframes lay-5 { 0%, 48% { opacity: .18; transform: none; } 48.01% { opacity: .18; transform: translateY(-3px); } 55%, 90% { opacity: 1; transform: none; } 100% { opacity: .18; transform: none; } }
 @keyframes lay-6 { 0%, 59% { opacity: .18; transform: none; } 59.01% { opacity: .18; transform: translateY(-3px); } 66%, 90% { opacity: 1; transform: none; } 100% { opacity: .18; transform: none; } }
-[data-art] .badge.figure { width: 44px; height: 44px; } [data-art] .agent .badge.figure { width: 40px; height: 40px; }
+[data-art] .badge.figure { width: 44px; height: 44px; }
 [data-art] .badge.figure .glyph { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; fill: none; stroke-linecap: round; stroke-linejoin: round; --figure: light-dark(#6b3f22, #f0e0c2); --stone: light-dark(#c8932f, #d8b673); }
 [data-art] .agent.quiet .glyph { opacity: .65; }
 .glyph .gold { fill: var(--stone); } .glyph .body { fill: var(--figure); } .glyph .teal { fill: light-dark(#2f7f6f, #5fb3a2); } .glyph .cutfill { fill: var(--sunk); }

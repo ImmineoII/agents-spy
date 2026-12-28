@@ -163,6 +163,39 @@ function toolResult(m, content) {
   m.lines = lines.length;
   m.result = (lines.length > 40 ? [...lines.slice(0, 25), `… ${lines.length - 37} more lines …`, ...lines.slice(-12)] : lines).join('\n').slice(0, 4000);
 }
+// What a tool call changed in files, from Claude's own record of it. Commands have one too: Claude compares the files
+// before and after. As [{ path, stat, note, hunks: [{ old, now, lines }] }], cut short when it is long.
+const MOST = 12000; // characters of changes per tool call
+const MOST_FILES = 12;
+function changedFiles(done, cwd) {
+  if (!done || typeof done !== 'object') return null;
+  let files = [];
+  let others = 0;
+  if (Array.isArray(done.bashEditDiff?.files)) { files = done.bashEditDiff.files; others = done.bashEditDiff.moreFiles || 0; }
+  else if (typeof done.filePath === 'string' && Array.isArray(done.structuredPatch)) {
+    const text = done.type === 'create' && typeof done.content === 'string' ? done.content.replace(/\n$/, '') : '';
+    files = [{ filePath: done.filePath, created: done.type === 'create', hunks: text ? [{ oldStart: 0, newStart: 1, lines: text.split('\n').map((l) => `+${l}`) }] : done.structuredPatch }];
+  }
+  files = files.filter((f) => typeof f?.filePath === 'string' && Array.isArray(f.hunks));
+  if (!files.length) return null;
+  others += Math.max(0, files.length - MOST_FILES);
+  let left = MOST;
+  const shown = files.slice(0, MOST_FILES).map((f) => {
+    let [added, removed, hidden] = [0, 0, 0];
+    const hunks = [];
+    for (const h of f.hunks) {
+      const lines = [];
+      for (const l of h.lines || []) {
+        if (l[0] === '+') added++; else if (l[0] === '-') removed++;
+        if (left > 0) { const cut = l.slice(0, 400); lines.push(cut); left -= cut.length + 1; } else hidden++;
+      }
+      if (lines.length) hunks.push({ old: h.oldStart, now: h.newStart, lines });
+    }
+    const near = cwd && f.filePath.startsWith(`${cwd}/`) ? f.filePath.slice(cwd.length + 1) : nearPath(f.filePath);
+    return { path: near, stat: `+${added} −${removed}`, note: f.created ? 'new file' : f.deleted ? 'deleted' : '', hunks, hidden };
+  });
+  return { files: shown, others };
+}
 // What a user record says: typed text, a slash command, or a command's output.
 // `origin` is Claude's own note of who wrote it: 'human', or a peer, a notification and so on.
 function userText(t, origin) {
@@ -226,6 +259,7 @@ function addLine(c, line, agent) {
   if (j.type !== 'assistant' && j.type !== 'user') return;
   const content = j.message?.content;
   const parts = typeof content === 'string' ? [{ type: 'text', text: content }] : Array.isArray(content) ? content : [];
+  const only = parts.filter((p) => p.type === 'tool_result').length === 1; // then the record's details are about that one
   parts.forEach((part, i) => {
     const id = `${j.uuid}-${i}`;
     if (agent && part.type === 'tool_use' && part.name === 'SubagentHandback' && typeof part.input?.message === 'string') {
@@ -241,6 +275,8 @@ function addLine(c, line, agent) {
         m.done = true;
         if (part.is_error) m.failed = true;
         toolResult(m, part.content);
+        const changed = only && !m.failed && changedFiles(j.toolUseResult, j.cwd);
+        if (changed) { m.changed = changed; if (m.tool === 'Edit') m.stat = changed.files[0].stat; }
         tools.delete(part.tool_use_id);
       }
     } else if (part.type === 'image') add(id, { role: 'you', text: '[image]' });

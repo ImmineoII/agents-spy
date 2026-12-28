@@ -157,9 +157,24 @@ const stop = act(async (s) => {
   if (['working', 'needs'].includes(s.state) && !await ask({
     title: 'Stop this session?', text: `Claude is in the middle of something in "${s.title}".`, action: 'Stop session',
   })) return;
-  await api('DELETE', `/sessions/${s.id}`);
-  go(s.projectId);
+  await end(s);
 });
+/** The × on a card: always asks, as it is easily hit by accident. */
+const close = act(async (s) => {
+  const agents = s.agents.filter((a) => a.state === 'working').length;
+  if (await ask({
+    title: 'Close this session?',
+    text: s.state === 'working' || s.state === 'needs' || agents
+      ? `Claude is in the middle of something in "${s.title}"${agents ? `, with ${plural(agents, 'agent')} at work` : ''}. Closing stops it.`
+      : `This stops Claude in "${s.title}" and takes it off the board.`,
+    action: 'Close session',
+  })) await end(s);
+});
+async function end(s) {
+  await api('DELETE', `/sessions/${s.id}`);
+  if (route().session?.id === s.id) go(s.projectId); // a panel that shows another session stays open
+  await refresh(true);
+}
 
 // ---------- dialogs ----------
 function openDialog(title, fields, { submit, onsubmit, extra }) {
@@ -468,7 +483,7 @@ function agentNode(a, all, s) {
   const box = h('button', { class: `box agent ${a.state}`, 'data-sid': `${s.id}/${a.id}`, onclick: () => go(s.projectId, s.id, a.id) },
     h('span', { class: 'row' }, badge('user', 'Agent', a.state, a.id), h('strong', { class: 'clip grow', title: a.title }, a.title),
       h('span', { class: `state ${a.state}` }, stateMark(a.state), AGENT_STATE[a.state])),
-    a.activity && h('span', { class: 'clip', title: a.activity }, a.activity),
+    h('span', { class: 'now', title: a.activity || null }, a.activity || ''),
     foot((a.endedAt || Date.now()) - a.startedAt, `${a.endedAt ? 'Time it took' : 'Time since it started'}. ${a.type}, ${plural(a.tools, 'tool call')}`,
       a.tokens && fresh(a.tokens), a.tokens && tokenDetail(a.tokens)));
   return h('li', { class: a.state }, box, branch(all.filter((x) => x.parent === a.id), all, s));
@@ -481,24 +496,29 @@ function sessionNode(s) {
     : s.state === 'working' ? s.activity || (s.agents.some((a) => a.state === 'working') ? 'Waiting for its agents' : 'Thinking')
     : s.state === 'failed' ? 'Claude exited with an error' : s.message || 'Ready for a prompt';
   const kids = [
-    h('span', { class: 'row' }, badge('boss', 'Claude session', s.state), h('strong', { class: 'clip grow', title: s.title }, s.title), stateTag(s)),
+    h('span', { class: 'row' }, badge('boss', 'Claude session', s.state), h('button', { class: 'open clip grow', title: s.title }, h('strong', {}, s.title)), stateTag(s),
+      !s.external && h('button', { class: 'closebox', title: 'Close session', 'aria-label': `Close session ${s.title}`, 'data-keep': true, onclick: (e) => { e.stopPropagation(); close(s); } }, '×')),
     h('span', { class: 'now', title: now }, now),
     foot(Date.now() - s.createdAt, `Time since it was opened${s.external ? (s.background ? ', as a background session' : ', in another terminal') : ''}`,
       s.tokens && fresh(s.tokens) + (s.agentTokens?.count ? fresh(s.agentTokens) : 0),
       s.tokens && `Session: ${tokenDetail(s.tokens)}${s.agentTokens?.count ? `\n${plural(s.agentTokens.count, 'agent')}: ${tokenDetail(s.agentTokens)}` : ''}`),
   ];
-  return h('div', { class: 'tree' },
-    h('button', { class: `box session ${s.state}${s.external ? ' external' : ''}`, 'data-sid': s.id, onclick: () => open(s) }, kids),
+  return h('div', { class: 'tree' }, // the whole box can be clicked; for the keyboard its title is the button
+    h('div', { class: `box session ${s.state}${s.external ? ' external' : ''}`, 'data-sid': s.id, onclick: () => open(s) }, kids),
     branch(s.agents.filter((a) => !a.parent), s.agents, s));
 }
 const live = h('section', { class: 'live', 'aria-label': 'Running sessions' });
 function renderLive(p) {
-  const focused = live.contains(document.activeElement) && document.activeElement.dataset.sid;
+  const active = live.contains(document.activeElement) && document.activeElement;
+  const focused = active && active.closest('.box')?.dataset.sid;
   const sessions = data.sessions.filter((s) => s.projectId === p.id);
   live.style.setProperty('--sync', `-${Date.now() % 60000}ms`); // keeps animations in step across redraws
   live.replaceChildren(
     ...(sessions.length ? sessions.map(sessionNode) : [h('p', { class: 'dim' }, 'No Claude sessions are running in this folder. Start one and it shows up here with every agent it spawns.')]));
-  if (focused) live.querySelector(`[data-sid="${focused}"]`)?.focus();
+  if (focused) {
+    const box = live.querySelector(`.box[data-sid="${CSS.escape(focused)}"]`);
+    ((active.matches('.closebox') && box?.querySelector('.closebox')) || box?.querySelector('.open') || box)?.focus();
+  }
   const { session, agent } = route(); // the box whose panel is open
   if (session) live.querySelector(`.box[data-sid="${CSS.escape(agent ? `${session.id}/${agent}` : session.id)}"]`)?.setAttribute('aria-current', 'true');
   queueMicrotask(decorate); // once the board is on the page, before it is painted
@@ -658,7 +678,8 @@ function renderTerm(s) {
 }
 
 // ---------- session panel, over the right half of the board: chat, or the terminal in its place ----------
-const chat = createChat({ h, api, toast, act, ask, refresh: (f) => refresh(f), go, showTerminal: (on) => showTerminal(on), onAgent: (a) => drawAgentBar(a) });
+let diffs = localStorage.getItem('diffs') !== 'off'; // whether edits in the chat show what they changed
+const chat = createChat({ h, api, toast, act, ask, refresh: (f) => refresh(f), go, showTerminal: (on) => showTerminal(on), diffs: () => diffs, onAgent: (a) => drawAgentBar(a) });
 const page = h('section', { id: 'session', 'aria-label': 'Session', inert: true });
 const narrow = matchMedia('(max-width: 1000px)'); // too narrow for two halves: the panel covers the board
 narrow.addEventListener('change', () => render());
@@ -691,6 +712,13 @@ function renderGit(p) {
 panes.append($('#terms'));
 let terminalOpen = false;
 function showTerminal(on) { if (on && route().session?.demo) return toast('The demo has no real terminal'); terminalOpen = on; render(); }
+function showDiffs(on) {
+  diffs = on;
+  localStorage.setItem('diffs', on ? 'on' : 'off');
+  render();
+  chat.redraw();
+}
+const diffsButton = () => h('button', { class: 'toggle', 'aria-pressed': String(diffs), title: diffs ? 'On: changed lines are shown in the chat. Click to hide them' : 'Off: click to show changed lines in the chat', onclick: () => showDiffs(!diffs) }, 'Diffs');
 const tokenBar = h('span', { class: 'small row' });
 const drawTokens = (s) => tokenBar.replaceChildren(...[tokenTag(s.tokens), agentTokenTag(s.agentTokens)].filter(Boolean));
 // An agent's conversation, read only. The chat loads its details, so finished agents open too.
@@ -698,11 +726,11 @@ let viewed = null;
 function drawAgentBar(a) {
   if (a !== viewed || !route().agent) return;
   drawTokens(a);
-  const sig = JSON.stringify([a.id, a.state, a.title, a.parentTitle]);
+  const sig = JSON.stringify([a.id, a.state, a.title, a.parentTitle, diffs]);
   if (termBar.dataset.sig === sig) return;
   termBar.dataset.sig = sig;
   barStart.replaceChildren(barTitle(a.title, `${a.title}, agent of ${a.parentTitle}`, a.state && h('span', { class: `state ${a.state}` }, stateMark(a.state), AGENT_STATE[a.state])));
-  barEnd.replaceChildren(closePanel(a));
+  barEnd.replaceChildren(diffsButton(), closePanel(a));
 }
 function renderAgent(s, aid) {
   const id = `${s.id}/agents/${aid}`;
@@ -722,6 +750,7 @@ function renderSession(s) {
   const terminal = terminalOpen && !s.external && !s.demo;
   barStart.replaceChildren(barTitle(s.title, s.title, stateTag(s)));
   barEnd.replaceChildren(
+    ...(terminal ? [] : [diffsButton()]), // the terminal shows them its own way
     ...(s.external ? [] : [
       h('button', { onclick: () => showTerminal(!terminalOpen) }, terminal ? 'Show chat' : 'Show terminal'),
       h('button', { class: 'stop', onclick: () => stop(s) }, 'Stop session')]),

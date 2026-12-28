@@ -45,6 +45,7 @@ function agentsOf(id) {
 const you = (text) => ({ role: 'you', text });
 const claude = (text) => ({ role: 'claude', text });
 const did = (label, what, result = '', more = {}) => ({ role: 'tool', label, what, result, lines: result ? result.split('\n').length : 0, done: true, ...more });
+const change = (path, at, lines, stat) => ({ files: [{ path, stat, note: '', hunks: [{ old: at, now: at, lines }], hidden: 0 }], others: 0 });
 const DIFF = ' export function total(cart) {\n-  return cart.items.reduce((sum, i) => sum + i.price, 0);\n+  return cart.items.reduce((sum, i) => sum + i.price * i.quantity, 0);\n }';
 const QUESTION = { mode: 'menu', permissionMode: 'manual', sig: 'demo-question', multi: false, selected: 0,
   about: ['Bash command', 'npm install stripe', 'Install the payment library', 'Do you want to proceed?'],
@@ -56,7 +57,7 @@ const first = () => [
     did('Read', 'src/pages/Cart.jsx', '1  import { total } from "../cart.js";\n2  export function Cart() {'), did('Search', 'checkout', 'src/routes.js:14\nsrc/pages/Cart.jsx:52'),
     did('Bash', 'Run the tests', 'Exit code 1\nFAIL cart.test.js\n  total() ignores the quantity', { failed: true, detail: 'npm test', lang: 'bash' }),
     claude('One thing to fix before anything else: `total()` ignores the quantity, so two of the same item cost as much as one.'),
-    did('Edit', 'src/cart.js', '', { detail: DIFF, lang: 'diff', stat: '+1 −1' }), did('Bash', 'Run the tests', '18 passed', { detail: 'npm test', lang: 'bash' }),
+    did('Edit', 'src/cart.js', '', { detail: DIFF, lang: 'diff', stat: '+1 −1', changed: change('src/cart.js', 12, DIFF.split('\n'), '+1 −1') }), did('Bash', 'Run the tests', '18 passed', { detail: 'npm test', lang: 'bash' }),
     claude('Fixed. The plan:\n\n| Part | Who | State |\n|---|---|---|\n| Payment provider | agent | running |\n| Cart tests | agent | running |\n| Address form | me | next |\n\n- The card number never touches our server\n- Prices are always computed again on the server'),
     did('Agent', 'Connect the payment provider', '', { done: false }), did('Agent', 'Write tests for the cart', '', { done: false })] },
   { id: 'demo-ask', title: 'Add card payments', state: 'needs', createdAt: T0 - 12 * MIN, rate: 0, base: 74000, activity: 'npm install stripe', chat: [

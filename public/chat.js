@@ -1,6 +1,6 @@
 // The chat view of a session. For Maestro's sessions it drives the real Claude terminal underneath;
 // for sessions in other terminals it is read-only until they are moved or copied here.
-import { codeBlock, markdown } from '/markdown.js';
+import { codeBlock, diffBlock, markdown } from '/markdown.js';
 import { createFind } from '/find.js';
 import { createControls } from '/controls.js';
 
@@ -13,7 +13,7 @@ function glyph(...shapes) {
   return svg;
 }
 
-/** deps: { h, api, toast, act, ask, back, refresh, go, showTerminal } */
+/** deps: { h, api, toast, act, ask, back, refresh, go, showTerminal, diffs: () => whether edits show their changes } */
 export function createChat(deps) {
   const { h, api, toast } = deps;
   const list = h('div', { class: 'messages' });
@@ -59,25 +59,39 @@ export function createChat(deps) {
   let drawnFirst = null;
   const drafts = new Map();
   const pending = new Map(); // session id -> messages sent but not yet in the transcript
-  const opened = new Set(); // step groups the user has unfolded
+  const turned = new Set(); // folds the user has opened, or closed when they start open
+  let drawnDiffs = null;
 
   // ---------- messages ----------
-  const fold = (id, cls, ...kids) => {
-    const box = h('details', { class: cls, open: opened.has(id) }, ...kids);
-    box.addEventListener('toggle', () => { if (box.open) opened.add(id); else opened.delete(id); });
+  const fold = (id, cls, starts, ...kids) => {
+    const key = `${id}${starts ? ' closed' : ''}`;
+    const box = h('details', { class: cls, open: turned.has(key) !== starts }, ...kids);
+    box.addEventListener('toggle', () => { if (box.open !== starts) turned.add(key); else turned.delete(key); });
     return box;
   };
+  // Edits whose changes are shown right in the chat, as the terminal does.
+  const edits = (m) => /^(Edit|Write)$/.test(m.label);
+  const showsDiff = (m) => deps.diffs() && !m.failed && (!!m.changed || (edits(m) && !!m.detail));
+  // The files a command changed: each with its own name, to fold away.
+  const filesOf = (m, starts) => [...m.changed.files.map((f, i) => fold(`${m.id} file ${i}`, 'changedfile', starts && f.note !== 'deleted',
+    h('summary', {}, h('span', { class: 'clip' }, f.path), h('span', { class: 'stat' }, f.stat), f.note ? h('span', { class: 'stat' }, f.note) : null),
+    f.hunks.length ? diffBlock(f) : null)),
+  ...(m.changed.others ? [h('p', { class: 'dim' }, `and ${times(m.changed.others, 'more file')}`)] : [])];
   // One tool call, as in the terminal: what was done, and the first line of what came back. Unfolds to all of it.
   function step(m) {
     if (/^Async agent launched/.test(m.result || '')) m = { ...m, result: '', lines: 0 }; // a note meant for Claude
     const first = (m.result || '').split('\n').filter((l) => l.trim()).find((l, i, all) => all.length === 1 || !/^Exit code \d+$/.test(l)) || '';
     const more = m.lines > 1 ? `+${m.lines - 1} ${m.lines === 2 ? 'line' : 'lines'}` : '';
-    return fold(m.id, `step${m.failed ? ' failed' : m.done ? '' : ' pending'}`,
+    const own = edits(m) && m.changed; // an edit's changes take the place of what was asked for
+    const beside = !own && m.changed; // a command's changes come with it
+    const box = fold(m.id, `step${m.failed ? ' failed' : m.done ? '' : ' pending'}`, showsDiff(m) && !beside,
       h('summary', {}, h('span', { class: 'does' }, h('b', {}, m.label), h('span', { class: 'clip what' }, m.what), m.stat ? h('span', { class: 'stat' }, m.stat) : null),
         first ? h('span', { class: 'came' }, h('span', { class: 'clip' }, first), more ? h('span', { class: 'stat' }, more) : null) : null),
-      m.detail ? codeBlock(m.detail, m.lang || '') : null,
+      own ? diffBlock(m.changed.files[0]) : m.detail ? codeBlock(m.detail, m.lang || '') : null,
       m.result ? codeBlock(m.result, 'output') : null,
+      beside && !deps.diffs() ? filesOf(m, false) : null,
       !m.detail && !m.result ? h('p', { class: 'dim' }, m.done ? 'No output' : 'Still running') : null);
+    return beside && deps.diffs() ? h('div', { class: 'withfiles' }, box, h('div', { class: 'files' }, filesOf(m, true))) : box;
   }
   const RECENT = 3;
   // What a run of steps came to, as the terminal puts it: "Ran 3 commands, edited 2 files".
@@ -92,21 +106,38 @@ export function createChat(deps) {
     const failed = group.filter((m) => m.failed).length;
     return h('summary', {}, text[0].toUpperCase() + text.slice(1), failed ? h('span', { class: 'failed' }, `, ${failed} failed`) : null);
   }
-  /** `past`: Claude has moved on since, so the whole run becomes one line. */
+  /** `past`: Claude has moved on since, so the whole run becomes one line, or one between every two edits that show their changes. */
   function steps(group, past) {
-    if (past && group.length > 1) return h('div', { class: 'steps' }, fold(`${group[0].id} all`, 'early', summed(group), group.map(step)));
+    const parts = [];
+    let run = [];
+    for (const m of group) {
+      if (!showsDiff(m)) { run.push(m); continue; }
+      if (run.length) parts.push(...folded(run, true));
+      run = [];
+      parts.push(step(m));
+    }
+    if (run.length) parts.push(...folded(run, past));
+    return h('div', { class: 'steps' }, parts);
+  }
+  function folded(group, past) {
+    if (past && group.length > 1) return [fold(`${group[0].id} all`, 'early', false, summed(group), group.map(step))];
     const early = group.length > RECENT + 1 ? group.slice(0, -RECENT) : [];
     const failed = early.filter((m) => m.failed).length;
-    return h('div', { class: 'steps' },
-      early.length ? fold(`${group[0].id} early`, 'early', h('summary', {}, `${early.length} earlier steps`, failed ? h('span', { class: 'failed' }, `, ${failed} failed`) : null), early.map(step)) : null,
-      group.slice(early.length).map(step));
+    return [
+      early.length ? fold(`${group[0].id} early`, 'early', false, h('summary', {}, `${early.length} earlier steps`, failed ? h('span', { class: 'failed' }, `, ${failed} failed`) : null), early.map(step)) : null,
+      ...group.slice(early.length).map(step)].filter(Boolean);
   }
   function drawMessages() {
     const waiting = pending.get(session.id) || [];
-    const next = session.id + JSON.stringify([loading, rev, waiting.map((p) => p.text)]);
+    const next = session.id + JSON.stringify([deps.diffs(), loading, rev, waiting.map((p) => p.text)]);
     if (next === sig.list) return;
     const follow = !sig.list.startsWith(session.id) || scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 80;
     const height = scroller.scrollHeight;
+    // Showing or hiding the changes moves everything, so what is at the top of the view is put back there.
+    const edge = scroller.getBoundingClientRect().top;
+    const held = drawnDiffs !== null && drawnDiffs !== deps.diffs() ? [...list.children].find((n) => n.dataset.mid && n.getBoundingClientRect().bottom > edge) : null;
+    const heldAt = held?.getBoundingClientRect().top;
+    drawnDiffs = deps.diffs();
     const top = scroller.scrollTop;
     const looking = find.query && find.inView();
     const older = drawnFirst && messages[0]?.id !== drawnFirst && messages.some((m) => m.id === drawnFirst);
@@ -133,6 +164,10 @@ export function createChat(deps) {
     list.replaceChildren(...out);
     if (follow && !find.query) scroller.scrollTop = scroller.scrollHeight;
     else if (older) scroller.scrollTop = top + scroller.scrollHeight - height;
+    else if (held) {
+      const again = [...list.children].find((n) => n.dataset.mid === held.dataset.mid);
+      if (again) scroller.scrollTop += again.getBoundingClientRect().top - heldAt;
+    }
     if (find.query) find.update(looking);
   }
 
@@ -338,6 +373,7 @@ export function createChat(deps) {
 
   return {
     el,
+    redraw: () => { if (session) drawMessages(); },
     search: find.el, // shown in the bar above the chat
     /** Show a session, or null to rest. Called on every redraw of the page. */
     show(s) {

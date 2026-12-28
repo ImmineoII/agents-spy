@@ -25,7 +25,7 @@
 .flourish path { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; } .flourish circle { fill: currentColor; }
 
 /* portraits */
-[data-theme=orchestra] .badge.figure { width: 44px; height: 44px; background: #7a2134; border-color: light-dark(#7a2134, #9a3b4d); } [data-theme=orchestra] .agent .badge.figure { width: 42px; height: 42px; background: #33435a; border-color: light-dark(#33435a, #4c617e); }
+[data-theme=orchestra] .badge.figure { width: 44px; height: 44px; background: #7a2134; border-color: light-dark(#7a2134, #9a3b4d); } [data-theme=orchestra] .agent .badge.figure { background: #33435a; border-color: light-dark(#33435a, #4c617e); }
 .badge.figure .bust { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .bust .coat { fill: #17101a; } .bust .shirt { fill: #fffaf2; } .bust .skin { fill: #f0cda9; } .bust .silver { fill: #ece6e0; } .bust .lines { stroke: #b6aca8; stroke-width: 1.1; }
 .bust .hair-0 { fill: #4a2a1d; } .bust .hair-1 { fill: #1c1418; } .bust .hair-2 { fill: #b8602c; }

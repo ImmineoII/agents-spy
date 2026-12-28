@@ -200,7 +200,7 @@ function walk(scene, now, passed) {
   let w = walkers.get(session);
   if (!w) walkers.set(session, w = { y: 0, way: 1, start: 0, end: 0, rest: now + 1500 });
   const max = stops.at(-1);
-  if (still() || (!busy && w.end <= now) || box.matches(':hover, :focus-visible')) { // waits, and carries on later from the same spot
+  if (still() || (!busy && w.end <= now) || box.matches(':hover, :has(:focus-visible)')) { // waits, and carries on later from the same spot
     if (still()) w.y = 0;
     w.start += passed; w.end += passed; w.rest += passed;
     return { y: w.y, x: 0 };
