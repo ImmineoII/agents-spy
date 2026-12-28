@@ -183,9 +183,34 @@ function gated(cx, w, y, tone) {
   return { outline: `${line([[-1, 0], [0, 1], [1, 0]])}Z`, cap, body: [...body, ...[-0.44, 0.44].map((x) => shape('tread', line([[x, 0.37], [x, 0.52]]))), ...[-0.44, 0.44].map((x) => poly('cap lit', [x, 0.52], [x + 0.13, 0.49], [x, 0.455])),
     ...tower(-0.34), ...tower(0.34), poly('stair', [-0.12, 0], [-0.12, 0.27], [0.12, 0.27], [0.12, 0]), poly('door', [-0.07, 0], [-0.07, 0.2], [0.07, 0.2], [0.07, 0])] };
 }
-// Which design a pyramid gets. The ones that stay in the banner (see `standing`) are ten apart, so simply taking 15 designs
-// in turn would keep the same three there; moving on three more every ten brings in all of them, with few alike side by side.
-export const turn = (number, designs) => (number + 3 * Math.floor((number + 2) / 10)) % designs;
+// Which design a building gets, in the order they are built: never one that is still standing in the banner (see `standing`),
+// and of the others the one not built for longest. `looks` names designs that differ only in detail: a building that will stay
+// is unlike all the others there, and one that makes way again resembles at most one of them. From 130
+// buildings on every design is standing, and they take turns.
+const chosen = new Map(); // looks, or the number of designs -> { picks, stack, latest }
+export function turn(number, designs, looks) {
+  const key = looks?.join() ?? designs;
+  if (!chosen.has(key)) chosen.set(key, { picks: [], stack: [], latest: Array(designs).fill(-1) });
+  const { picks, stack, latest } = chosen.get(key);
+  for (let n = picks.length; n <= number; n++) {
+    const makesWay = stack.length === 2 + Math.floor((n + 1) / 10); // the newest one goes when this one is finished
+    const stays = stack.length + (makesWay ? 0 : 1) < 2 + Math.floor((n + 2) / 10);
+    const full = stack.length >= designs; // nothing left to choose from: simply take turns
+    const cost = (d) => {
+      if (full) return latest[d];
+      const same = stack.filter((x) => x === d).length;
+      const alike = looks ? stack.filter((x) => looks[x] === looks[d]).length : 0;
+      return same * 1e6 + (stays ? alike : Math.max(0, alike - 1)) * 1e4 + latest[d];
+    };
+    let best = 0;
+    for (let d = 1; d < designs; d++) if (cost(d) < cost(best)) best = d;
+    picks.push(best);
+    latest[best] = n;
+    if (makesWay) stack.pop();
+    stack.push(best);
+  }
+  return picks[number];
+}
 // `draw` makes its own shape. For the others `side` lists [half width, height] from the ground up, both as shares of the whole.
 const smooth = [[1, 0], [0, 1]];
 const stepped = [...Array.from({ length: 5 }, (_, i) => [[1 - i * 0.18, i * 0.164], [1 - i * 0.18, (i + 1) * 0.164]]).flat(), [CAP, 1 - CAP], [CAP, 1]]; // flat on top
@@ -206,7 +231,8 @@ const DESIGNS = [
   { draw: sphinx, tone: 'rose', signAt: [-0.12, 0.52, 0.12], sign: ['M17 9a5 5 0 1 0-10 0 5 5 0 1 0 10 0ZM2 9c2 4 5 6 10 6s8-2 10-6'] }, // sun in its boat
   { draw: gated, tone: 'sand', signAt: [-0.09, 0.55, 0.12], sign: ['M3 9c4-4 7-1 9 1 2-2 5-5 9-1M12 10v10M9 20h6'] }, // vulture
 ];
-const design = (number) => DESIGNS[turn(number, DESIGNS.length)];
+const LOOKS = DESIGNS.map(({ side }, i) => (side === smooth ? 'smooth' : i));
+const design = (number) => DESIGNS[turn(number, DESIGNS.length, LOOKS)];
 const RIDGE = 0.32; // where the lit side meets the shaded one, as a share of the half width
 const SIGN_AT = 0.33;
 function widthAt(side, t) {

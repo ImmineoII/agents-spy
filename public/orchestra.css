@@ -72,7 +72,11 @@
 .score .pin { fill: light-dark(#8f2438, #e0b15e); stroke: var(--bg); stroke-width: 2; }
 .score .crotchet { fill: light-dark(#6d1528, #ffe3a8); } .score .stem { fill: none; stroke: light-dark(#6d1528, #ffe3a8); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .score { left: 0; }
-.wand .shaft { fill: light-dark(#fffaf0, #fff3dc); stroke: light-dark(#6d1528, #7a5a34); stroke-width: .8; stroke-linejoin: round; } .wand .grip { fill: light-dark(#b5702c, #d99b4a); stroke: light-dark(#6e3d12, #7d4d1c); stroke-width: 1; }
+.wand .edge { fill: none; stroke: var(--bg); stroke-width: 2.6; stroke-linejoin: round; }
+.wand .shaft { fill: url(#wand-ivory); stroke: light-dark(#7a4a3a, transparent); stroke-width: .5; } .ivory-a { stop-color: light-dark(#fffaf0, #fffdf6); } .ivory-b { stop-color: light-dark(#c9a27c, #dcc199); }
+.wand .grip { fill: url(#wand-wood); } .wood-a { stop-color: light-dark(#b4553c, #c9694a); } .wood-b { stop-color: light-dark(#7c2a22, #8f3529); } .wood-c { stop-color: light-dark(#451214, #541a19); }
+.wand .gold { fill: url(#wand-gold); } .gold-a { stop-color: #fff0b8; } .gold-b { stop-color: #e3aa3c; } .gold-c { stop-color: #99651b; }
+.wand .shine { fill: none; stroke: #ffe3cc; stroke-width: 1; stroke-linecap: round; opacity: .65; } .wand .glint { fill: light-dark(#d79a2b, #ffe9b0); filter: drop-shadow(0 0 3px light-dark(#e3aa3c, #ffd98a)); }
 .ebony { fill: light-dark(#2f2128, #0d080b); } .keys-white { fill: #fffaf2; } .velvet { fill: light-dark(#a32940, #a12a41); } .folds { fill: none; stroke: light-dark(#7a1b2f, #6d1729); stroke-width: 1.2; stroke-linecap: round; } .pipe { fill: light-dark(#d5dbe2, #b9c2cf); stroke: light-dark(#a3adba, #6f7a8b); stroke-width: .7; } :is(.concert, .hall) .bulb { fill: #ffe9b8; }
 /* the conductor stands in the middle of the players, and beats time while there is work */
 @container board (min-width: 600px) { [data-theme=orchestra] .tree > .box.session { align-self: center; } }

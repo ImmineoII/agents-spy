@@ -6,7 +6,6 @@ no test suite. See README.md for what it does.
 ## Commands
 
     npm start                    # http://localhost:4747
-    npm run dev                  # restarts when a server file changes
     node --check <file>          # syntax check, also for public/*.js
 
 A second copy that leaves the user's projects and sessions alone:
@@ -56,8 +55,8 @@ colours under `:root[data-theme=<name>]`, draw its links in `decorate()`, and cl
 - **All stylesheets are always loaded, and class names are global.** Scope artwork rules, and check that a new class is not used
   elsewhere: `.panes` for a glass wall once faded the whole chat.
 - `light-dark()` only takes colours. For opacity put the alpha in the colour (`#ffd98a4d`).
-- `turn()` in `egypt.js` picks the design of a building. When the number of designs changes, check that the ones that stay in the
-  banner (`standing()`) are still varied.
+- `turn()` in `egypt.js` picks the design of a building, so that none is built while the same one still stands in the banner. It must
+  follow the same last in, first out rule as `standing()`.
 - Keep the demo showing every state, so that a theme can be judged there.
 
 ## Rules

@@ -249,28 +249,41 @@ const NOTES = [
 // ---------- the baton ----------
 // A conductor with players holds a baton at the edge of its box. While they work it beats four to the bar, pointing at the next
 // working player with every bar; otherwise it is held still.
-const BEAT = 720; // ms
-const LIFT = [24, 18, 22, 40]; // degrees it rises after each beat; the most before the first beat of a bar
+const BEAT = 1150; // ms
+const LIFT = [17, 12, 16, 28]; // degrees it rises after each beat; the most before the first beat of a bar
+const TRAIL = 0.13; // beats the tip follows behind the hand, as from a loose wrist
 const HELD = -52; // degrees, when nobody plays
 const ABOVE = 26; // px from the pin of the staves up to the hand
-const aims = new Map(); // sid -> the direction it points in, so that it turns gently and a redraw changes nothing
-const baton = () => group({ class: 'wand' }, part('shaft', 'M9 -1.500L68 -.4V.4L9 1.500Z'), part('grip', 'M-5 0C-5 -4.500 1 -5 5 -3.200C8 -2 10 -1.600 13 -1.300V1.300C10 1.600 8 2 5 3.200C1 5 -5 4.500 -5 0Z'));
+const aims = new Map(); // sid -> [the direction it points in, the one it is turning to], each following the next so that a turn starts and ends softly; kept, so that a redraw changes nothing
+// Along the x axis, the hand at 0: a slender ivory shaft with a gilded tip, and a turned rosewood handle with gold rings.
+const GRIP = 'M-11 0C-11 -3.800 -7.500 -5.600 -3.500 -5.400C1.500 -5.100 3.500 -2.500 8 -2.300C10.500 -2.200 12 -2.700 14 -2.500V2.500C12 2.700 10.500 2.200 8 2.300C3.500 2.500 1.500 5.100 -3.500 5.400C-7.500 5.600 -11 3.800 -11 0Z';
+const baton = () => group({ class: 'wand' },
+  el('defs', {}, gradient('wand-wood', {}, [0, 'wood-a'], [0.5, 'wood-b'], [1, 'wood-c']), gradient('wand-gold', {}, [0, 'gold-a'], [0.5, 'gold-b'], [1, 'gold-c']), gradient('wand-ivory', {}, [0, 'ivory-a'], [1, 'ivory-b'])),
+  part('edge', `M16 -1.700L84 -.6A.6 .6 0 0 1 84 .6L16 1.700Z${GRIP}`),
+  part('shaft', 'M16 -1.700L84 -.6A.6 .6 0 0 1 84 .6L16 1.700Z'), part('gold', 'M77 -.75L84 -.6A.6 .6 0 0 1 84 .6L77 .75Z'),
+  part('grip', GRIP), part('shine', 'M-7.500 -2.900C-5 -4.200 -1.500 -4 1.500 -2.500'),
+  part('gold', 'M13.500 -2.900H15.200V2.900H13.500ZM16 -2.300H18.500L19.500 -1.600V1.600L18.500 2.300H16Z'), el('ellipse', { class: 'gold', cx: -11, cy: 0, rx: 1.500, ry: 2.100 }),
+  el('circle', { class: 'glint', cx: 84, cy: 0, r: 1.700 }));
+// How many degrees it is up: it slows into every turn, so there is no jolt on the beat or between beats.
+const rise = (beats) => LIFT[Math.floor(beats) % 4] * (1 - Math.cos(beats * 2 * Math.PI)) / 2;
 function conduct(wand, now, passed) {
   const { node, lead, hand, players } = wand;
   const part = swing.get(lead.sid) ?? 0;
   const x = hand.x + lead.at[0];
   const y = hand.y + lead.at[1];
   const beats = now / BEAT;
-  let aim = aims.get(lead.sid) ?? 0;
+  let [aim, ahead] = aims.get(lead.sid) ?? [0, 0];
   if (players.length) {
     const { b, to } = players[Math.floor(beats / 4) % players.length];
     const goal = Math.max(-50, Math.min(50, (Math.atan2(b.y + to.at[1] - y, b.x + to.at[0] - x) * 180) / Math.PI));
-    aim = aims.has(lead.sid) ? aim + (goal - aim) * (1 - Math.exp(-passed / 220)) : goal;
-    aims.set(lead.sid, aim);
+    if (!aims.has(lead.sid)) aim = ahead = goal;
+    const share = 1 - Math.exp(-passed / 480);
+    ahead += (goal - ahead) * share;
+    aim += (ahead - aim) * share;
+    aims.set(lead.sid, [aim, ahead]);
   }
-  const up = Math.abs(Math.sin(beats * Math.PI)); // down on the beat, and straight back up
-  const angle = HELD + (aim + 8 - LIFT[Math.floor(beats) % 4] * up - HELD) * part;
-  node.setAttribute('transform', `translate(${f1(x + 2 * wave(now, (BEAT * 4) / 1000) * part)} ${f1(y - 7 * up * part)}) rotate(${f1(angle)})`);
+  const angle = HELD + (aim + 6 - rise(beats - TRAIL) - HELD) * part;
+  node.setAttribute('transform', `translate(${(x + 3.5 * wave(now, (BEAT * 4) / 1000) * part).toFixed(2)} ${(y - 0.32 * rise(beats) * part).toFixed(2)}) rotate(${angle.toFixed(2)})`);
 }
 
 let stage = []; // what moves: { node, sid, boss, moves, parent, at: [x, y] }
