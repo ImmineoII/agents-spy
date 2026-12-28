@@ -664,6 +664,7 @@ let sliding = 0; // when the banner started to open or close, as a redraw replac
 /** Opens or closes the banner, from as far as it has got. */
 function slide(el) {
   if (!sliding) return;
+  el.classList.toggle('closing', !banner); // the strip below it moves up at the same time
   el.getAnimations().forEach((a) => a.cancel());
   const scene = el.querySelector('.scene');
   Object.assign(scene.style, { height: `${scene.getBoundingClientRect().height}px`, top: 'auto' }); // slides up behind the header instead of shrinking

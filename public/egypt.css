@@ -34,7 +34,7 @@
 [data-art] .dropdown { border-radius: 14px; } [data-art] #projects { left: 18px; top: 54px; }
 [data-art] .meter { box-shadow: none; background: light-dark(#e0d3b8, #243235); }
 [data-art] .usage strong { font-weight: 600; }
-[data-art] #view { padding: 0 28px 36px; }
+[data-art] #view { padding: 0 28px 36px; --side: 28px; --above: 0px; --tall: max(214px, 13.4cqw); }
 [data-art] .cards, [data-art] .waiting { margin-top: 28px; }
 
 /* line icons */
@@ -125,9 +125,9 @@
 
 /* the landscape, fading into the page */
 /* The height follows the width, so wide windows don't crop the tops of the pyramids. */
-.site { position: relative; height: max(214px, 13.4cqw); margin: 0 calc(-1 * var(--edge, 28px)) 6px; overflow: hidden; }
+.site { position: relative; height: var(--tall); margin: 0 calc(-1 * var(--edge, 28px)) 6px; overflow: hidden; }
 /* It stays while the board scrolls under it, unless the window is so low that little of the board would be left. */
-@media (min-height: 620px) { [data-art] .site { position: sticky; top: 0; z-index: 4; background: var(--bg); } #view:has(> .site) { scroll-padding-top: calc(max(214px, 13.4cqw) + 20px); } }
+@media (min-height: 620px) { [data-art] .site { position: sticky; top: 0; z-index: 4; background: var(--bg); } #view:has(> .site:not(.closing)) { --stuck: var(--tall); } }
 .scene { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask: linear-gradient(transparent, #000 9%, #000 72%, transparent); mask: linear-gradient(transparent, #000 9%, #000 72%, transparent); }
 .site p { position: absolute; left: 28px; top: 27%; max-width: 32ch; color: light-dark(#5d4a2c, #c3c9bf); }
 .site strong { display: block; font: 400 31px/1.15 var(--display); color: light-dark(#3b2c14, #f3e6c9); margin-bottom: 6px; }
@@ -156,11 +156,11 @@
 .mini { width: 58px; height: 36px; fill: none; }
 
 @media (max-width: 820px) {
-  [data-art] nav { padding: 10px 14px 18px; } [data-art] #projects { left: 14px; top: 50px; } [data-art] #view { padding: 0 14px 24px; --edge: 14px; }
+  [data-art] nav { padding: 10px 14px 18px; } [data-art] #projects { left: 14px; top: 50px; } [data-art] #view { padding: 0 14px 24px; --edge: 14px; --side: 14px; --above: 0px; --tall: 222px; }
   [data-art] .termbar { padding: 16px 14px 8px; }
 }
 @container board (max-width: 764px) {
-  .site { height: 222px; } .scene { inset: auto -272px 0 auto; width: calc(100% + 272px); height: 165px; -webkit-mask: linear-gradient(transparent, #000 34%, #000 72%, transparent); mask: linear-gradient(transparent, #000 34%, #000 72%, transparent); } .site p { left: var(--edge, 28px); right: 14px; top: 14px; max-width: none; } .site strong { font-size: 28px; }
+  .scene { inset: auto -272px 0 auto; width: calc(100% + 272px); height: 165px; -webkit-mask: linear-gradient(transparent, #000 34%, #000 72%, transparent); mask: linear-gradient(transparent, #000 34%, #000 72%, transparent); } .site p { left: var(--edge, 28px); right: 14px; top: 14px; max-width: none; } .site strong { font-size: 28px; }
   [data-art] .site { background: var(--bg); }
 }
 @container board (max-width: 599px) {

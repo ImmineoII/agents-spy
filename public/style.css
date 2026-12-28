@@ -71,6 +71,7 @@ nav { display: flex; gap: 8px; padding: 10px 22px; border-bottom: 1px solid var(
 body:has(#projects:popover-open) .picker .chevron, body:has(#themes:popover-open) .themepick .chevron { transform: rotate(-135deg); margin-top: 4px; }
 .chevron.up { transform: rotate(-135deg); margin: 4px 0 0; } .bannerpick { flex: none; display: inline-grid; place-items: center; width: 34px; min-height: 32px; align-self: stretch; padding: 0; }
 [data-art] #view > :is(.toolbar, #strip:not([hidden])):first-child, [data-art] #view > #strip[hidden]:first-child + .toolbar { margin-top: 26px; } /* the banner is hidden */
+[data-art] #view > #strip:not([hidden]):first-child { margin-top: 12px; --above: 14px; top: 0; } /* clear of the ornament, also while it stays */
 .bannerpick .chevron { transition: transform .45s ease-in-out, margin .45s ease-in-out; } .bannerpick .chevron:not(.up) { margin: -4px 0 0; } @media (prefers-reduced-motion: reduce) { .bannerpick .chevron { transition: none; } }
 .chevron.left { transform: rotate(135deg); margin: 0 -2px 0 2px; }
 .dropdown { position: fixed; inset: 50px auto auto 22px; margin: 0; width: 320px; max-width: calc(100vw - 28px); max-height: calc(100dvh - 70px);
@@ -94,7 +95,7 @@ body:has(#projects:popover-open) .picker .chevron, body:has(#themes:popover-open
 /* main */
 main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 #head { position: relative; }
-#view { flex: 1; overflow: auto; padding: 16px 22px 28px; }
+#view { flex: 1; overflow: auto; padding: 16px 22px 28px; --side: 22px; --above: 16px; scroll-padding-top: calc(var(--stuck, 0px) + 64px); }
 .row { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .row.wrap { flex-wrap: wrap; }
 .grow { flex: 1; min-width: 0; }
@@ -311,7 +312,7 @@ dialog .error { color: var(--bad); }
 
 @media (max-width: 820px) {
   nav { padding: 8px 14px; flex-wrap: wrap; } .picker { flex: 1; } .usages { width: 100%; flex-wrap: wrap; gap: 10px 18px; } .gauges { width: 100%; } #projects { left: 14px; top: 46px; }
-  #view { padding: 14px; }
+  #view { padding: 14px; --side: 14px; --above: 14px; }
 }
 /* The board adapts to its own width, so it fits any window. */
 #view { container: board / inline-size; }
@@ -370,7 +371,9 @@ button.stop { background: #b3372f; border-color: #b3372f; color: #fff; font-weig
 .tab button { display: flex; align-items: center; gap: 9px; min-width: 0; border: 0; border-radius: 0 !important; background: none; padding: 6px 12px; font-size: 13px; }
 .tab button:hover { background: var(--sunk); } .tab button:focus-visible { outline-offset: -2px; }
 .tab .close { flex: none; color: var(--dim); padding: 6px 10px 6px 6px; font-size: 16px; line-height: 1.2; } .tab .close:hover { color: var(--ink); }
-#view > #strip:not([hidden]) { padding: 0; margin: 4px 0 14px; }
+/* It stays while the board scrolls under it: below the banner if that stays too (--stuck, in egypt.css), and moves along when the banner opens or closes. */
+#view > #strip:not([hidden]) { position: sticky; top: calc(var(--stuck, 0px) - var(--above)); z-index: 4; background: var(--bg); padding: calc(var(--above) + 3px) var(--side) 10px; margin: calc(-1 * var(--above)) calc(-1 * var(--side)) 4px; max-height: calc(var(--above) + 101px); transition: top .45s ease-in-out; }
+@media (prefers-reduced-motion: reduce) { #view > #strip:not([hidden]) { transition: none; } }
 .tab .name { flex: none; max-width: 260px; font-weight: 600; } .tab .name .state { font-weight: 400; }
 .tab .want { border-left: 1px solid var(--line); } .tab .want:not(:has(.clip)) { flex: none; }
 .tab[data-current] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, var(--panel)); }
