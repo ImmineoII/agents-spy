@@ -269,6 +269,16 @@ async function addProject() {
     },
   });
 }
+/** Asks first. Resolves to true when the project is gone. */
+async function removeProject(p) {
+  if (!await ask({
+    title: `Remove ${p.name}?`, text: 'Its notes are deleted, and its sessions and terminal stopped. The folder itself is not touched.', action: 'Remove project',
+  })) return false;
+  await api('DELETE', `/projects/${p.id}`);
+  restore(p.id); // forgets that it was dismissed
+  if (route().project?.id === p.id) go();
+  return true;
+}
 function editProject(p) {
   openDialog('Project settings', [
     h('label', {}, 'Name', h('input', { name: 'name', required: true, value: p.name })),
@@ -279,12 +289,7 @@ function editProject(p) {
     extra: h('button', {
       type: 'button', class: 'plain danger',
       onclick: act(async () => {
-        if (!await ask({
-          title: `Remove ${p.name}?`, text: 'Its notes are deleted, and its sessions and terminal stopped. The folder itself is not touched.', action: 'Remove project',
-        })) return;
-        await api('DELETE', `/projects/${p.id}`);
-        $('#dialog').close();
-        go();
+        if (await removeProject(p)) $('#dialog').close();
       }),
     }, 'Remove from Agents Spy'),
   });
@@ -378,8 +383,10 @@ function renderBar(current) {
   const item = (p) => {
     const states = data.sessions.filter((s) => s.projectId === p.id).map((s) => s.state);
     const top = ['needs', 'failed', 'working', 'idle', 'starting'].find((x) => states.includes(x));
-    return h('button', { 'aria-current': p === current && 'page', onclick: () => pick(p.id) },
+    const choose = h('button', { 'aria-current': p === current && 'page', onclick: () => pick(p.id) },
       h('span', { class: 'clip grow' }, p.name), p.demo ? demoTag() : top && stateTag({ state: top }));
+    return p.demo ? choose : h('div', { class: 'item' }, choose,
+      h('button', { class: 'remove', title: 'Remove project', 'aria-label': `Remove ${p.name}`, onclick: act(async () => { menu.hidePopover(); await removeProject(p); }) }, '×'));
   };
   menu.replaceChildren(
     h('button', { 'aria-current': !current && 'page', onclick: () => pick() }, 'Overview'),
