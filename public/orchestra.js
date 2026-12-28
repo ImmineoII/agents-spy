@@ -3,13 +3,13 @@
 import { LAYOUTS, el, gradient, placeOf, standing, turn, widthOf } from '/egypt.js';
 
 const UNIT = 42; // notes for one hall
-const part = (cls, d, more) => el('path', { class: cls, d, ...more });
-const group = (attrs, ...kids) => el('g', attrs, ...kids);
+export const part = (cls, d, more) => el('path', { class: cls, d, ...more });
+export const group = (attrs, ...kids) => el('g', attrs, ...kids);
 
 // ---------- portraits, in profile ----------
-const HEAD = 'M12 17C11.500 10 16 6.800 21 6.800C26 6.800 28 10.500 28.200 14.600L31.400 19.300C31.600 20 30.300 20.200 29.400 20.300L29.900 21.800 29 22.700 29.500 23.900C29.400 25.600 28.600 26.600 27 26.800L23.500 27.200V33.500H15V26C13 23.500 12.200 20.500 12 17Z';
+export const HEAD = 'M12 17C11.500 10 16 6.800 21 6.800C26 6.800 28 10.500 28.200 14.600L31.400 19.300C31.600 20 30.300 20.200 29.400 20.300L29.900 21.800 29 22.700 29.500 23.900C29.400 25.600 28.600 26.600 27 26.800L23.500 27.200V33.500H15V26C13 23.500 12.200 20.500 12 17Z';
 const coat = () => [part('coat', 'M1 40C3 34.500 9.500 32 16 31L23.500 31C29.500 32 34.500 35 36 40Z'), part('shirt', 'M17.500 31.500L24 31.300 27.500 40H21Z')];
-const EYE = 'M23.700 17.800C24.700 16.700 26.500 16.700 27.500 17.900C26.500 18.700 24.700 18.700 23.700 17.800Z';
+export const EYE = 'M23.700 17.800C24.700 16.700 26.500 16.700 27.500 17.900C26.500 18.700 24.700 18.700 23.700 17.800Z';
 // The conductor: silver hair swept back, tailcoat and white tie, the baton raised.
 const conductor = () => [
   ...coat(), part('skin', HEAD),
@@ -32,7 +32,7 @@ const PLAYS = [
   () => [part('black-line', 'M29.800 23.300L37.500 38'), part('keys', 'M32 27.300V27.300M33.600 30.400V30.400M35.200 33.500V33.500'), part('silver-line thin', 'M36.500 39.500L39.500 38')], // clarinet
   () => [part('brass-line', 'M35.500 16.500L41 27H30.500Z'), part('string', 'M35.500 16V10'), part('silver-line thin', 'M30 32.500L33.800 28.500')], // triangle
 ];
-const pick = (id, n, salt) => { let x = salt; for (const c of String(id ?? '')) x = (x * 31 + c.charCodeAt(0)) >>> 0; return ((x ^ (x >>> 7)) >>> 0) % n; };
+export const pick = (id, n, salt) => { let x = salt; for (const c of String(id ?? '')) x = (x * 31 + c.charCodeAt(0)) >>> 0; return ((x ^ (x >>> 7)) >>> 0) % n; };
 const player = (state, id) => [
   ...coat(), part('skin', HEAD), ...HAIR[pick(id, HAIR.length, 7)].map((d) => part(`hair-${pick(id, 3, 3)}`, d)),
   ...(state === 'done' ? [part('ink', 'M23.500 18.300C24.600 16.800 26.500 16.800 27.500 18.200M25.500 23C26.500 24.600 28 24.500 29.200 23.500'), part('stem', 'M33.500 40L34.500 30'), part('rose', 'M38.800 27.500a4.300 4.300 0 1 0-8.600 0 4.300 4.300 0 1 0 8.600 0Z'), part('petal', 'M33 28.500C33 26 36.500 26 36.500 28C36.500 29.500 34.500 29.700 34.500 28.300')]
@@ -195,15 +195,15 @@ function scene(total, fresh) {
 // ---------- the players on the board: a stave from the conductor to each of them, and everybody moving to the music ----------
 const STEPS = 28;
 const SPEED = 42; // px a second, for the notes
-const f1 = (x) => x.toFixed(1);
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const f1 = (x) => x.toFixed(1);
+export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wave = (now, seconds, phase = 0) => Math.sin((now / (seconds * 1000) + phase) * 2 * Math.PI);
 // The conductor draws a slow lying eight; every player sways a little in a rhythm of its own.
 const conducting = (now) => [7 * wave(now, 4.5), 11 * wave(now, 9)];
 const swaying = (now, sid) => { const k = pick(sid, 1000, 11) / 1000; return [3.5 * wave(now, 7 + k * 3, k), 4.5 * wave(now, 5.5 + k * 2.5, k * 7)]; };
 
 // Where a cord runs: in one curve, or, where boxes are stacked (phones), down beside them with a turn at each player.
-function course(a, b, bend, stacked) {
+export function course(a, b, bend, stacked) {
   const pts = [];
   if (stacked) {
     const r = Math.min(b.x - a.x, 16);
@@ -230,8 +230,8 @@ function strings(pts, wide) {
   });
   return [-2, -1, 0, 1, 2].map((k) => pts.map(([x, y], i) => [x + across[i][0] * k, y + across[i][1] * k]));
 }
-const lengthOf = (pts) => pts.reduce((n, p, i) => (i ? n + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0);
-function pointAt(pts, share) { // the point at a share of the length
+export const lengthOf = (pts) => pts.reduce((n, p, i) => (i ? n + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0);
+export function pointAt(pts, share) { // the point at a share of the length
   let left = lengthOf(pts) * share;
   for (let i = 1; i < pts.length; i++) {
     const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);

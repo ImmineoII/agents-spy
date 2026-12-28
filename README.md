@@ -34,9 +34,10 @@ Choose one at the top right.
 |---|---|---|
 | Egypt (first choice in a new browser) | Overseer and slaves, with chains, a whip and small talk | Pyramids |
 | Orchestra | Conductor and musicians, linked by staves with travelling notes | Concert halls |
+| Hell's Kitchen | Head chef and line cooks, linked by ticket rails with travelling orders | Dishes |
 | Default | Plain boxes and lines | Nothing |
 
-Every 75,000 tokens used in a project add one stone or note, and 42 finish a building. The banner shows two finished ones,
+Every 75,000 tokens used in a project add one stone, note or ingredient, and 42 finish a building or dish. The banner shows two finished ones,
 plus one more for every 10 finished.
 
 ## Good to know

@@ -142,23 +142,26 @@ function deck(lines) {
   };
 }
 
+// What is said in each theme that has small talk, and what goes with it: `next` tells who the boss turns to next, and when;
+// `punish` is what an agent gets for shouting.
+const SCRIPTS = {
+  egypt: { order: deck(OVERSEER), answer: deck(AGENT), yell: deck(YELL), comeback: deck(COMEBACK), goodbye: deck(CLOSING),
+    next: nextCrack, punish: (live, boss, agent) => { punish(boss, agent); drawWhips(live); } },
+};
+
 export function createBanter(live) {
-  const order = deck(OVERSEER);
-  const answer = deck(AGENT);
-  const yell = deck(YELL);
-  const comeback = deck(COMEBACK);
-  const goodbye = deck(CLOSING);
   const working = new Set(); // agents seen at work, to notice when one finishes
-  let bubbles = []; // { sid, who, text, from }
+  let bubbles = []; // { sid, who, text, from, script }
   let due = null;
 
-  const ready = () => live.isConnected && !document.hidden && document.documentElement.dataset.theme === 'egypt';
+  const current = () => SCRIPTS[document.documentElement.dataset.theme];
+  const ready = (script = current()) => !!script && script === current() && live.isConnected && !document.hidden;
   /** Puts the current bubbles back after the board was redrawn, at the point of the fade they had reached. */
   function place() {
     live.querySelectorAll('.bubble').forEach((b) => b.remove());
     if (!ready()) return;
     farewells();
-    for (const b of bubbles) {
+    for (const b of bubbles.filter((x) => x.script === current())) {
       const box = live.querySelector(`.box[data-sid="${CSS.escape(b.sid)}"]`);
       const tree = box?.closest('.tree');
       if (!tree) continue;
@@ -179,23 +182,25 @@ export function createBanter(live) {
     }
   }
   function farewells() {
+    const script = current();
     for (const box of live.querySelectorAll('.box.agent')) {
       const { sid } = box.dataset;
       if (box.classList.contains('working')) working.add(sid);
       else if (box.classList.contains('done') && working.delete(sid)) {
-        const line = goodbye();
+        const line = script.goodbye();
         // A moment later, so that agents finishing together do not speak as one.
-        setTimeout(() => { if (ready()) say(sid, line === line.toUpperCase() ? 'worker yell' : 'worker', line); }, between([200, 1200]));
+        setTimeout(() => { if (ready(script)) say(sid, line === line.toUpperCase() ? 'worker yell' : 'worker', line); }, between([200, 1200]));
       }
     }
   }
   function say(sid, who, text) {
-    const b = { sid, who, text, from: Date.now() };
+    const b = { sid, who, text, from: Date.now(), script: current() };
     bubbles.push(b);
     place();
     setTimeout(() => { bubbles = bubbles.filter((x) => x !== b); place(); }, SHOWN);
   }
   function exchange() {
+    const script = current();
     const scenes = [...live.querySelectorAll('.tree')].flatMap((tree) => {
       const boss = tree.querySelector(':scope > .box.session');
       return [...tree.querySelectorAll(':scope > .branch > li > .box.agent')].map((box) => ({ boss: boss.dataset.sid, agent: box.dataset.sid, working: box.classList.contains('working') }));
@@ -203,22 +208,21 @@ export function createBanter(live) {
     if (!scenes.length) return false;
     const s = scenes[Math.floor(Math.random() * scenes.length)];
     if (Math.random() < YELLS) {
-      say(s.agent, 'worker yell', yell());
-      punish(s.boss, s.agent); // shouting has a price
-      drawWhips(live);
-      if (Math.random() < REPLIES) setTimeout(() => { if (ready()) say(s.boss, 'boss', comeback()); }, between([2200, 3200]));
+      say(s.agent, 'worker yell', script.yell());
+      script.punish(live, s.boss, s.agent); // shouting has a price
+      if (Math.random() < REPLIES) setTimeout(() => { if (ready(script)) say(s.boss, 'boss', script.comeback()); }, between([2200, 3200]));
       return true;
     }
-    const crack = nextCrack(s.boss, LEAD); // whoever the whip goes for next
+    const crack = script.next(s.boss, LEAD); // whoever the whip goes for next
     if (!crack) return false;
-    setTimeout(() => { if (ready()) say(s.boss, 'boss', order()); }, crack.wait - LEAD);
+    setTimeout(() => { if (ready(script)) say(s.boss, 'boss', script.order()); }, crack.wait - LEAD);
     // The one who was hit answers first, then a random number of the session's other working agents.
     const hit = scenes.find((x) => x.agent === crack.agent) ?? s;
     const others = scenes.filter((x) => x.boss === s.boss && x !== hit).sort(() => Math.random() - 0.5);
     const voices = [hit, ...others.slice(0, Math.floor(Math.random() * (others.length + 1)))];
     let at = crack.wait + 350;
     for (const v of voices) {
-      setTimeout(() => { if (ready()) say(v.agent, 'worker', answer()); }, at);
+      setTimeout(() => { if (ready(script)) say(v.agent, 'worker', script.answer()); }, at);
       at += between([700, 1500]);
     }
     return true;

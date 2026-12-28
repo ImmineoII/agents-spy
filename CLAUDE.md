@@ -39,6 +39,7 @@ Session state comes from hooks that write one word to `data/state/<session>`, co
 | `demo.js` | The Demo project. It answers `/api` requests in the page, so nothing reaches the server |
 | `egypt.js`, `whip.js`, `banter.js` | Egypt: artwork, chains, whip and motion, phrases |
 | `orchestra.js` | Orchestra: artwork, staves and motion |
+| `kitchen.js`, `kitchen.css` | Hell's Kitchen: artwork, ticket rails and look. Its class names start with `k-` |
 | `style.css`, `egypt.css`, `orchestra.css` | Base and Default look; layout shared by illustrated themes plus Egypt; Orchestra |
 
 - The page polls `/api/state` every 1.5 s and redraws the board, so nodes do not last. Anything that moves must take its position
