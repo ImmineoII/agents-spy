@@ -585,6 +585,43 @@ function renderOverview() {
     h('div', { class: 'cards' }, data.projects.map(card)));
 }
 
+let banner = localStorage.getItem('banner') !== 'off'; // whether illustrated themes show theirs
+const SLIDE = 450; // ms
+let sliding = 0; // when the banner started to open or close, as a redraw replaces it halfway
+/** Opens or closes the banner, from as far as it has got. */
+function slide(el) {
+  if (!sliding) return;
+  el.getAnimations().forEach((a) => a.cancel());
+  const scene = el.querySelector('.scene');
+  Object.assign(scene.style, { height: `${scene.getBoundingClientRect().height}px`, top: 'auto' }); // slides up behind the header instead of shrinking
+  // Ends at the space the board keeps to the header without a banner, so that nothing jumps.
+  const run = el.animate([{ height: '20px', opacity: 0 }, { height: `${el.offsetHeight}px`, opacity: 1 }],
+    { duration: SLIDE, easing: 'ease-in-out', direction: banner ? 'normal' : 'reverse', fill: 'both' });
+  run.currentTime = Date.now() - sliding;
+  run.onfinish = () => {
+    if (!el.isConnected) return;
+    sliding = 0;
+    if (!banner) return el.remove();
+    run.cancel();
+    Object.assign(scene.style, { height: '', top: '' });
+  };
+}
+function bannerButton(p) {
+  const label = () => (banner ? 'Hide banner' : 'Show banner');
+  const button = h('button', { class: 'bannerpick', title: label(), 'aria-label': label(), onclick: () => {
+    banner = !banner;
+    localStorage.setItem('banner', banner ? 'on' : 'off');
+    button.title = label();
+    button.setAttribute('aria-label', label());
+    button.firstChild.classList.toggle('up', banner);
+    const gone = Date.now() - sliding;
+    sliding = Date.now() - (gone < SLIDE ? SLIDE - gone : 0); // pressed again halfway: back the same way
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) sliding = 1; // long over
+    if (!$('#view > .site')) $('#view').prepend(site(p));
+    slide($('#view > .site'));
+  } }, h('span', { class: `chevron ${banner ? 'up' : ''}`, 'aria-hidden': 'true' }));
+  return button;
+}
 function toolbar(p) {
   return h('div', { class: 'toolbar row wrap' },
     h('button', { class: 'primary', disabled: p.missing, 'data-keep': true, onclick: () => start(p) }, 'New Claude session'),
@@ -594,7 +631,8 @@ function toolbar(p) {
     h('button', { class: 'withicon', disabled: p.missing, title: 'Skills, MCP servers, plugins and agents Claude can use here', onclick: () => go(p.id, 'skills') }, icon('spark'), 'Skills'),
     h('button', { class: 'withicon', onclick: () => editNote(p) }, icon('pencil'), 'Add note'),
     p.missing && h('span', { style: 'color:var(--bad)' }, `Folder is missing: ${p.path}`),
-    p.demo ? h('span', { class: 'dim right' }, 'An example: nothing here is real') : h('button', { class: 'withicon right', onclick: () => editProject(p) }, icon('cog'), 'Settings'));
+    p.demo ? h('span', { class: 'dim right' }, 'An example: nothing here is real') : h('button', { class: 'withicon right', onclick: () => editProject(p) }, icon('cog'), 'Settings'),
+    art() && bannerButton(p));
 }
 const closePanel = (s, title = 'Close. The session keeps running') => h('button', { class: 'closepanel', title, 'aria-label': 'Close this panel', onclick: () => go(s.projectId) }, '×');
 
@@ -736,9 +774,10 @@ function renderBoard(p) {
   renderLive(p);
   notes.replaceChildren(...[...p.notes].reverse().map((n) => noteBox(p, n)));
   $('#view').replaceChildren(
-    ...(art() ? [site(p)] : []),
+    ...(art() && (banner || sliding) ? [site(p)] : []),
     toolbar(p),
     h('div', { class: 'canvas' }, live, notes));
+  if ($('#view > .site')) slide($('#view > .site'));
 }
 
 // ---------- terminals: one kept open per session or project terminal visited ----------

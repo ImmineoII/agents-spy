@@ -48,6 +48,8 @@ Choose one at the top right.
 | Corporate Inc | A middle manager and the interns, linked by red tape that carries urgent emails | Pointless monuments |
 | Default | Plain boxes and lines | Nothing |
 
+The arrow at the right above the board hides the banner, and brings it back.
+
 In every theme but Default, the boss and the working agents make small talk in speech bubbles.
 
 Every 50,000 tokens used in a project add one stone, note, ingredient or part, and 42 finish a building, dish or toy. The banner shows one for
