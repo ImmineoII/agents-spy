@@ -1,5 +1,7 @@
 // Silly small talk on the board of every illustrated theme: now and then the boss encourages a working agent (in Egypt the whip cracks),
 // and the agent answers, sometimes with others joining in. One exchange at a time, in bubbles that fade away.
+import { nextShout } from '/corporate.js';
+import { throwHat } from '/kitchen.js';
 import { drawWhips, nextCrack, punish } from '/whip.js';
 
 const FIRST = [6000, 14000]; // ms until the first exchange once an agent is at work
@@ -387,14 +389,14 @@ function deck(lines) {
 }
 
 // What is said in each theme, and what goes with it, if anything: `next` tells who the boss turns to next, and when (without it, anyone);
-// `punish` is what an agent gets for shouting.
+// `punish` is what an agent gets for shouting, and `spoke` is what the boss does after speaking.
 const SCRIPTS = {
   egypt: { order: deck(OVERSEER), answer: deck(AGENT), yell: deck(YELL), comeback: deck(COMEBACK), goodbye: deck(CLOSING),
     next: nextCrack, punish: (live, boss, agent) => { punish(boss, agent); drawWhips(live); } },
   orchestra: { order: deck(CONDUCTOR), answer: deck(PLAYER), yell: deck(PLAYER_YELL), comeback: deck(CONDUCTOR_BACK), goodbye: deck(CURTAIN) },
-  kitchen: { order: deck(CHEF), answer: deck(COOK), yell: deck(COOK_YELL), comeback: deck(CHEF_BACK), goodbye: deck(SERVED) },
+  kitchen: { order: deck(CHEF), answer: deck(COOK), yell: deck(COOK_YELL), comeback: deck(CHEF_BACK), goodbye: deck(SERVED), spoke: throwHat },
   santa: { order: deck(SANTA), answer: deck(ELF), yell: deck(ELF_YELL), comeback: deck(SANTA_BACK), goodbye: deck(WRAPPED) },
-  corporate: { order: deck(MANAGER), answer: deck(INTERN), yell: deck(INTERN_YELL), comeback: deck(MANAGER_BACK), goodbye: deck(LOGGED_OFF) },
+  corporate: { order: deck(MANAGER), answer: deck(INTERN), yell: deck(INTERN_YELL), comeback: deck(MANAGER_BACK), goodbye: deck(LOGGED_OFF), next: nextShout },
 };
 /** How far a box is from its place at rest: what it moves itself, plus the lists it is in. */
 function offset(box, tree) {
@@ -467,12 +469,12 @@ export function createBanter(live) {
     if (Math.random() < YELLS) {
       say(s.agent, 'worker yell', script.yell());
       script.punish?.(live, s.boss, s.agent); // shouting has a price
-      if (Math.random() < REPLIES) setTimeout(() => { if (ready(script)) say(s.boss, 'boss', script.comeback()); }, between([2200, 3200]));
+      if (Math.random() < REPLIES) setTimeout(() => { if (ready(script)) { say(s.boss, 'boss', script.comeback()); script.spoke?.(s.boss); } }, between([2200, 3200]));
       return true;
     }
-    const crack = script.next ? script.next(s.boss, LEAD) : { wait: LEAD, agent: s.agent }; // in Egypt, whoever the whip goes for next
+    const crack = script.next ? script.next(s.boss, LEAD) : { wait: LEAD, agent: s.agent }; // in Egypt, whoever the whip goes for next; in Corporate Inc, whoever the megaphone points at
     if (!crack) return false;
-    setTimeout(() => { if (ready(script)) say(s.boss, 'boss', script.order()); }, crack.wait - LEAD);
+    setTimeout(() => { if (ready(script)) { say(s.boss, 'boss', script.order()); script.spoke?.(s.boss); } }, crack.wait - LEAD);
     // The one spoken to answers first, then a random number of the session's other working agents.
     const hit = scenes.find((x) => x.agent === crack.agent) ?? s;
     const others = scenes.filter((x) => x.boss === s.boss && x !== hit).sort(() => Math.random() - 0.5);

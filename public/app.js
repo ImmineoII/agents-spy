@@ -2,7 +2,7 @@ import { Terminal } from '/vendor/xterm.mjs';
 import { FitAddon } from '/vendor/fit.mjs';
 import { WebLinksAddon } from '/vendor/links.mjs';
 import { egypt } from '/egypt.js';
-import { drawStaves, orchestra } from '/orchestra.js';
+import { drawStaves, orchestra, pick } from '/orchestra.js';
 import { drawRails, kitchen } from '/kitchen.js';
 import { drawLights, santa } from '/santa.js';
 import { corporate, drawTape } from '/corporate.js';
@@ -125,9 +125,65 @@ function icon(name) {
   svg.append(path);
   return svg;
 }
+// Default's 4 sessions and 12 agents, drawn over each other in order. 'hole' shows the badge through.
+const dot = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0 ${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+const SUIT = 'M2.500 22c0-5 2.300-8.600 6-9.700L12 21l3.500-8.700c3.700 1.100 6 4.700 6 9.700Z M10.500 12h3l-.7 2 1 3.600L12 20l-1.800-2.400 1-3.600Z';
+const SHADES = 'M7 6H17V7L16.300 8.800H13.300L12.500 7.200H11.500L10.700 8.800H7.700L7 7Z';
+const SESSIONS = [
+  [ICONS.boss],
+  [ICONS.boss, ['hole', 'M5 6.300H19V7.400H5Z'], 'M8 .500H16V4.500H18.800V6.300H5.200V4.500H8Z'], // a top hat
+  [SUIT, 'M6 12.300V7a6 6 0 0 1 12 0V12.300H14.500V10H9.500V12.300Z', ['hole', dot(12, 7.8, 3.2)], dot(12, 8, 2.3)], // a bob
+  [dot(12, 6.2, 4.2), 'M2.500 22c0-5 2.300-8.600 6-9.700h7c3.700 1.100 6 4.700 6 9.700Z', ['hole', 'M12 15L8 12.800V18.200L12 16L16 18.200V12.800Z'], ['hole', SHADES]], // sunglasses and a bow tie
+];
+const AGENTS = [
+  [],
+  [dot(12, 2, 2.4)], // a bun
+  ['M5.800 15V7.500a6.200 6.200 0 0 1 12.400 0V15Z', ['hole', dot(12, 8.3, 3.2)]], // long hair
+  [['hole', 'M6 6H22V8H6Z'], 'M7 6.300A5 5 0 0 1 16.500 4.500H21.500V6.300Z'], // a cap
+  [`${dot(5.2, 8.5, 2.5)}${dot(18.8, 8.5, 2.5)}`], // pigtails
+  [dot(12, 6.8, 6.6), ['hole', dot(12, 8.6, 3)]], // an afro
+  [['hole', dot(12, 7.5, 5.4)], dot(12, 7.8, 4), 'M4.800 9.500V7.500a7.200 7.200 0 0 1 14.400 0V9.500H17.600V7.500a5.600 5.600 0 0 0-11.200 0V9.500Z', 'M4 7.500H7.500V12H4ZM16.500 7.500H20V12H16.500Z'], // headphones
+  [['hole', SHADES]], // sunglasses
+  ['M15 3.500C19.500 1.500 22.500 5 21 9C20.300 11 20.500 12 21.500 13C18.500 13.500 16.800 11.500 17.300 9C17.500 7.500 17 6.800 15.500 6.500Z'], // a ponytail
+  ['M8.500 5L8.300 1L10.300 2.500L12 -.500L13.700 2.500L15.700 1L15.500 5Z'], // a mohawk
+  [['hole', 'M6 6H18V7.300H6Z'], 'M7 6.200a5 4.500 0 0 1 10 0Z', dot(12, 1.3, 1.6)], // a woolly hat
+  ['M7.700 6.500L7 .500L11.500 3.300ZM16.300 6.500L17 .500L12.500 3.300Z'], // cat ears
+];
+/** Default's drawing of session or agent number `look`. */
+function plainFigure(name, look) {
+  const svg = icon(name);
+  const shapes = name === 'boss' ? SESSIONS[look % SESSIONS.length] : [ICONS.user, ...AGENTS[look % AGENTS.length]];
+  svg.replaceChildren(...shapes.map((s) => {
+    const [cls, d] = Array.isArray(s) ? s : ['', s];
+    const path = document.createElementNS(svg.namespaceURI, 'path');
+    if (cls) path.setAttribute('class', cls);
+    path.setAttribute('d', d);
+    path.setAttribute('fill-rule', 'evenodd');
+    return path;
+  }));
+  return svg;
+}
+// Every theme draws 4 sessions and 12 agents. Who gets which: nobody looks like another until all have been used, and everybody
+// keeps their looks while the page is open. The first choice follows from the id, so a reload gives the same people.
+const LOOKS = { boss: 4, user: 12 };
+const looks = new Map(); // session or agent -> its number
+function cast(role, ids) { // the oldest first
+  const used = Array(LOOKS[role]).fill(0);
+  for (const id of ids) if (looks.has(id)) used[looks.get(id)]++;
+  for (const id of ids) {
+    if (looks.has(id)) continue;
+    const least = Math.min(...used);
+    let look = pick(id, used.length, 7);
+    while (used[look] > least) look = (look + 1) % used.length;
+    looks.set(id, look);
+    used[look]++;
+  }
+}
 function badge(name, label, state, id) {
+  const look = looks.get(id) ?? 0;
   const drawn = art() && name !== 'pencil';
-  return h('span', { class: `badge ${drawn ? 'figure' : name}`, title: label, role: 'img', 'aria-label': label }, drawn ? art().figure(name, state, id) : icon(name));
+  return h('span', { class: `badge ${drawn ? 'figure' : name}`, title: label, role: 'img', 'aria-label': label },
+    drawn ? art().figure(name, state, look) : LOOKS[name] ? plainFigure(name, look) : icon(name));
 }
 
 // ---------- routing: #/  #/p/<project>  #/p/<project>/<session> ----------
@@ -654,7 +710,7 @@ const foot = (ms, about, tokens, detail) => h('span', { class: 'foot small' }, h
 const AGENT_STATE = { working: 'Working', done: 'Finished', quiet: 'No recent activity' };
 function agentNode(a, all, s) {
   const box = h('button', { class: `box agent ${a.state}`, 'data-sid': `${s.id}/${a.id}`, onclick: () => go(s.projectId, s.id, a.id) },
-    h('span', { class: 'row' }, badge('user', 'Agent', a.state, a.id), h('strong', { class: 'clip grow', title: a.title }, a.title),
+    h('span', { class: 'row' }, badge('user', 'Agent', a.state, `${s.id}/${a.id}`), h('strong', { class: 'clip grow', title: a.title }, a.title),
       h('span', { class: `state ${a.state}` }, stateMark(a.state), AGENT_STATE[a.state])),
     h('span', { class: 'now', title: a.activity || null }, a.activity || ''),
     foot((a.endedAt || Date.now()) - a.startedAt, `${a.endedAt ? 'Time it took' : 'Time since it started'}. ${a.type}, ${plural(a.tools, 'tool call')}`,
@@ -669,7 +725,7 @@ function sessionNode(s) {
     : s.state === 'working' ? s.activity || (s.agents.some((a) => a.state === 'working') ? 'Waiting for its agents' : 'Thinking')
     : s.state === 'failed' ? 'Claude exited with an error' : s.message || 'Ready for a prompt';
   const kids = [
-    h('span', { class: 'row' }, badge('boss', 'Claude session', s.state), h('button', { class: 'open clip grow', title: s.title }, h('strong', {}, s.title)), stateTag(s),
+    h('span', { class: 'row' }, badge('boss', 'Claude session', s.state, s.id), h('button', { class: 'open clip grow', title: s.title }, h('strong', {}, s.title)), stateTag(s),
       !s.external && h('button', { class: 'closebox', title: 'Close session', 'aria-label': `Close session ${s.title}`, 'data-keep': true, onclick: (e) => { e.stopPropagation(); close(s); } }, '×')),
     h('span', { class: 'now', title: now }, now),
     foot(Date.now() - s.createdAt, `Time since it was opened${s.external ? (s.background ? ', as a background session' : ', in another terminal') : ''}`,
@@ -685,6 +741,8 @@ function renderLive(p) {
   const active = live.contains(document.activeElement) && document.activeElement;
   const focused = active && active.closest('.box')?.dataset.sid;
   const sessions = data.sessions.filter((s) => s.projectId === p.id);
+  cast('boss', [...sessions].sort((a, b) => a.createdAt - b.createdAt).map((x) => x.id));
+  for (const x of sessions) cast('user', [...x.agents].sort((a, b) => a.startedAt - b.startedAt).map((a) => `${x.id}/${a.id}`));
   live.style.setProperty('--sync', `-${Date.now() % 60000}ms`); // keeps animations in step across redraws
   live.replaceChildren(
     ...(sessions.length ? sessions.map(sessionNode) : [h('p', { class: 'dim' }, 'No Claude sessions are running in this folder. Start one and it shows up here with every agent it spawns.')]));

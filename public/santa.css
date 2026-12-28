@@ -36,7 +36,7 @@
 /* portraits */
 [data-theme=santa] .badge.figure { width: 46px; height: 46px; background: #1f5a42; border-color: light-dark(#1f5a42, #3a8263); } [data-theme=santa] .agent .badge.figure { width: 42px; height: 42px; background: #75594a; border-color: light-dark(#75594a, #977763); }
 [data-theme=santa] .agent.done .badge.figure { background: #3f6a80; border-color: light-dark(#3f6a80, #5c8aa2); }
-.sw-rosy { fill: #f3bf9f; } .sw-cheek { fill: #ee8f86; } .sw-nose { fill: #e58173; } .sw-beard { fill: #f4f3ef; } .sw-l-fold { stroke: #c3c6cb; } .sw-l-ear { stroke: #c98d68; } .sw-paper { fill: #fbf1d6; } .sw-face { fill: #f6cda9; }
+.sw-rosy { fill: #f3bf9f; } .sw-frost { fill: #cfdfea; } .sw-glow { fill: #ffe9a3; } .sw-cheek { fill: #ee8f86; } .sw-nose { fill: #e58173; } .sw-beard { fill: #f4f3ef; } .sw-l-fold { stroke: #c3c6cb; } .sw-l-ear { stroke: #c98d68; } .sw-paper { fill: #fbf1d6; } .sw-face { fill: #f6cda9; }
 .sw-santa .sw-l-gold { stroke: #c9902a; } .sw-ticks { opacity: 0; } [data-theme=santa] .session:not(.working) .sw-ticks { opacity: 1; }
 [data-theme=santa] .working .sw-ticks { stroke-dasharray: 12; animation: sw-tick 4s linear infinite; animation-delay: var(--sync, 0s); }
 @keyframes sw-tick { 0% { opacity: 1; stroke-dashoffset: 12; } 55%, 90% { opacity: 1; stroke-dashoffset: 0; } 100% { opacity: 0; stroke-dashoffset: 0; } }

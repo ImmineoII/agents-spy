@@ -1,7 +1,7 @@
 // Artwork for the Santa's Workshop look: the last weeks before Christmas. The session is Santa, its agents are the elves,
 // and the tokens a project uses build toys. New class names start with sw-, as all stylesheets are loaded.
 import { LAYOUTS, el, gradient, placeOf, standing, turn, widthOf } from '/egypt.js';
-import { EYE, HEAD, carryBubbles, course, f1, group, lengthOf, part, pick, pointAt, still } from '/orchestra.js';
+import { EYE, HEAD, carryBubbles, course, f1, group, lengthOf, part, person, pick, pointAt, still } from '/orchestra.js';
 
 const UNIT = 42; // parts for one toy
 const circle = (cls, cx, cy, r) => el('circle', { class: cls, cx, cy, r });
@@ -13,16 +13,30 @@ const bow = (x, y, s, cls = 'sw-gold') => part(cls, BOW, { transform: `translate
 
 // ---------- portraits, in profile ----------
 const coat = (cls) => part(cls, 'M1 40C3 34.500 9.500 32 16 31L23.500 31C29.500 32 34.500 35 36 40Z');
-// Santa: hat, spectacles and a great white beard, going through his list.
-const santaClaus = () => [
-  coat('sw-red'), part('sw-rosy', HEAD), circle('sw-cheek', 22.500, 21, 2.300),
+const list = () => group({ class: 'sw-list' }, part('sw-paper', 'M33.500 14.500H41.500V30.500C40 32.500 36.500 29.500 33.500 31.500Z'), line('sw-l-ink', 'M37.500 18.500H40M37.500 22.500H40M37.500 26.500H40', 1), line('sw-l-green sw-ticks', 'M34.600 18.500L35.300 19.300L36.500 17.600M34.600 22.500L35.300 23.300L36.500 21.600M34.600 26.500L35.300 27.300L36.500 25.600', 1));
+const spectacles = () => line('sw-l-gold', 'M22.400 17.900L14.500 16.600M28.700 17.900A3.100 3.100 0 1 1 22.500 17.900A3.100 3.100 0 1 1 28.700 17.900', 1);
+const claus = (cloth, skin) => [ // hat, spectacles and a great white beard
+  coat(cloth), part(skin, HEAD), circle('sw-cheek', 22.500, 21, 2.300),
   part('sw-beard', 'M12.500 15.500L17.500 17C17.500 20.500 20 22.800 24 23C27 22.800 30.500 22.800 31.500 25C32.500 29.500 30.500 34.500 26.500 37C22 39.500 15.500 38 12.500 33.500C9.500 29 11 21 12.500 15.500Z'),
   line('sw-l-fold', 'M16.500 24C16 28 17.500 32 20 34.500M22 27.500C22 30.500 23 33 24.500 34.500', 1),
   part('sw-snow', 'M32.800 21.500C29.500 20 25.500 21 22 25.200C25.500 26.500 30.500 26 33.300 23.600Z'), line('sw-l-fold', 'M32.800 23.900C30 26.200 25.500 26.500 22.200 25.300', 0.9),
   circle('sw-nose', 30.700, 19.200, 1.900), part('inkfill', EYE), line('sw-l-gold', 'M22.400 17.900L14.500 16.600M28.700 17.900A3.100 3.100 0 1 1 22.500 17.900A3.100 3.100 0 1 1 28.700 17.900', 1), line('sw-l-snow', 'M23.500 13.800L28 13.900', 2),
-  part('sw-red', 'M29 11.500C29.500 2 23.500 -5 15 -5C7 -5 1.500 .5 1.500 8.500C4 5.500 7.500 5.500 10.800 7L11 13.500Z'), line('sw-l-dim', 'M11.500 7.500C14 3.500 17.500 1.500 21 1.500', 1),
+  part(cloth, 'M29 11.500C29.500 2 23.500 -5 15 -5C7 -5 1.500 .500 1.500 8.500C4 5.500 7.500 5.500 10.800 7L11 13.500Z'), line('sw-l-dim', 'M11.500 7.500C14 3.500 17.500 1.500 21 1.500', 1),
   line('sw-l-snow', 'M11.200 12.700L28.800 10.800', 4.600), circle('sw-snow', 1.800, 10, 3.300),
-  group({ class: 'sw-list' }, part('sw-paper', 'M33.500 14.500H41.500V30.500C40 32.500 36.500 29.500 33.500 31.500Z'), line('sw-l-ink', 'M37.500 18.500H40M37.500 22.500H40M37.500 26.500H40', 1), line('sw-l-green sw-ticks', 'M34.600 18.500L35.300 19.300L36.500 17.600M34.600 22.500L35.300 23.300L36.500 21.600M34.600 26.500L35.300 27.300L36.500 25.600', 1)),
+];
+const holly = (x, y) => [part('sw-green', `M${x} ${y}C${x - 3} ${y - 4} ${x - 6} ${y - 3} ${x - 7.5} ${y - 1}C${x - 5} ${y + 1.5} ${x - 2} ${y + 1.5} ${x} ${y}C${x + 3} ${y - 4} ${x + 6} ${y - 3} ${x + 7.5} ${y - 1}C${x + 5} ${y + 1.5} ${x + 2} ${y + 1.5} ${x} ${y}Z`), circle('sw-red', x - 1.3, y, 1.5), circle('sw-red', x + 1.4, y - 0.4, 1.5)];
+// The four who go through the list.
+const BOSSES = [
+  () => [...claus('sw-red', 'sw-rosy'), list()], // Santa
+  () => [ // Mrs Claus: a white bun with holly
+    coat('sw-red'), part('sw-snow', 'M12 31.500C14 29.500 25 28.500 28 31C29 34 26 36 23.500 34.500C21.500 37 18 37 16.500 34.800C13.500 36 11 34.500 12 31.500Z'), part('sw-rosy', HEAD), circle('sw-cheek', 22.800, 21.500, 2.300),
+    circle('sw-beard', 13, 1.500, 6), line('sw-l-fold', 'M9.500 1.500C10.500 -1.500 14.500 -2 16 .500', 1), part('sw-beard', 'M12.500 21.500C8 13 11 4.500 20.500 4.500C26.500 4.500 29.500 8.500 28.500 12.500C24 11.500 20.500 13 18.800 17L16 21.500Z'), line('sw-l-fold', 'M12.500 13.500C14.500 9.500 18.500 7.500 23.500 8', 1),
+    ...holly(16.500, 6), part('inkfill', EYE), line('sw-l-snow', 'M23.500 13.800L28 13.900', 1.500), spectacles(), part('sw-red', 'M26.300 24.200C27.300 22.800 28.800 22.600 30 23.300C29.300 25.200 27.500 25.600 26.300 24.200Z'), list()],
+  () => [...claus('sw-green', 'skin tone-3'), ...holly(20.500, 11), list()], // Father Christmas, in green
+  () => [ // the snowman: top hat, carrot and scarf
+    circle('sw-snow', 18, 43, 17), circle('sw-snow', 18, 18, 11.500), part('sw-frost', 'M18 29.500A11.500 11.500 0 0 1 9 10.800C8.500 18 12 24.500 22 28.700Z'), circle('sw-ink', 22, 15, 1.500), circle('sw-ink', 27, 15.300, 1.300),
+    part('sw-orange', 'M25 17.500L36 20.500L25 21.500C23.800 20.500 23.800 18.500 25 17.500Z'), line('sw-l-ink', 'M18.500 22.500C20.500 25 23.500 25.700 26 24.800', 1.400), part('sw-red', 'M8.500 26.500C14 30 22 30 28 26.500L29 30.500C23 34 13.500 34 8 30.500ZM11 31H17L16 39.500H10.500Z'),
+    part('sw-ink', 'M9 -5.500H26V5.500H31V9H4.500V5.500H9Z'), rect('sw-red', 9, 1.500, 17, 4), list()],
 ];
 // An elf: hat, hair, coat and tool depend on who it is.
 const CAPS = [
@@ -42,28 +56,35 @@ const TOOLS = [
   () => [part('sw-steel', 'M32.500 31L33.500 10.500L42 13.500L39.500 31Z'), line('sw-l-dim', 'M42 14.500L40.500 16.500L41.500 18.500L40.200 20.500L41 22.500L39.900 24.500L40.500 26.500L39.500 28.500', 1), rect('sw-wood', 31.500, 30.500, 9, 7, 2.500)], // a saw
   () => [line('sw-l-steel', 'M32 39.500L36.500 23', 3.200), line('sw-l-steel', 'M34 13.500C32 17 33.500 22 37.500 22.500C41.500 22.500 43.500 18.500 42 15', 3)], // a spanner
   () => [line('sw-l-wood', 'M37 39.500V20', 1.800), ...['sw-red', 'sw-gold', 'sw-sky', 'sw-snow'].map((c, i) => part(c, 'M0 0V-8.500C4 -8.500 5.500 -4 0 0Z', { transform: `translate(37 20) rotate(${i * 90})` })), circle('sw-gold', 37, 20, 1.300)], // a windmill on a stick
+  () => [circle('sw-wood', 33.500, 17, 2.300), circle('sw-wood', 41, 17, 2.300), circle('sw-wood', 37.300, 33, 6.300), circle('sw-wood', 37.300, 21.500, 5.300), circle('sw-cream', 37.300, 23.500, 2.400), circle('sw-ink', 35.300, 20.300, 0.800), circle('sw-ink', 39.300, 20.300, 0.800), circle('sw-ink', 37.300, 22.700, 0.900), circle('sw-cream', 37.300, 33.500, 3.500)], // a teddy bear
+  () => [line('sw-l-steel', 'M34 30L41.500 13M40.500 30L33 13', 2.600), line('sw-l-red', 'M35.500 34.500A2.800 2.800 0 1 1 29.900 34.500A2.800 2.800 0 1 1 35.500 34.500M44.600 34.500A2.800 2.800 0 1 1 39 34.500A2.800 2.800 0 1 1 44.600 34.500', 2)], // scissors
+  () => [line('sw-l-gold', 'M33.500 17C33.500 12.500 41 12.500 41 17', 1.600), rect('sw-green-deep', 31.500, 17, 11.500, 3, 1), rect('sw-glow', 32.500, 20, 9.500, 13), part('sw-orange', 'M37.300 31.500C33.500 31 34.500 27 37.300 23.500C40 27 41 31 37.300 31.500Z'), line('sw-l-green', 'M32.500 20V33M42 20V33', 1.300), rect('sw-green-deep', 31, 33, 12.500, 3, 1)], // a lantern
+  () => [part('sw-gold', 'M29.500 33C33 30 31 19 37.300 18.500C43.500 19 41.500 30 45 33Z'), circle('sw-orange', 37.300, 34.500, 2.200), bow(37.300, 18.500, 0.800, 'sw-red')], // a bell
+  () => [line('sw-l-snow', 'M37 40V27', 2), circle('sw-pink', 37, 20, 8), line('sw-l-red', 'M37 20C38.500 18 41 20 39.500 22.500C37 25.500 32.500 23 33 19C34 14.500 40.500 13.500 43 17.500', 1.800)], // a lollipop
+  () => [part('sw-gold', 'M28.500 27.500C31 30 34 28.500 35 26C33 23 34 17.500 38.500 17.500C43.500 17.500 44.500 23 42.500 26C45.500 30 43 36.500 37 36.500C31 36.500 28 33 28.500 27.500Z'), part('sw-orange', 'M43 21L47 22.500L43 24.300Z'), circle('sw-ink', 40.300, 21.300, 1)], // a rubber duck
 ];
-const elf = (state, id) => {
-  const colours = ['sw-green', 'sw-plum', 'sw-sky'];
-  const suit = colours[pick(id, 3, 17)];
+const SUITS = ['sw-green', 'sw-plum', 'sw-sky', 'sw-orange'];
+const elf = (state, look) => { // three caps in four colours: twelve elves
+  const suit = SUITS[look % 4];
+  const { skin, tint, face } = person(look);
   return [
-    coat(suit), part('skin', HEAD), part(`hair-${pick(id, 3, 3)}`, LOCKS[pick(id, LOCKS.length, 7)]),
-    part('skin', 'M20 21.500C16 22 12.500 19.500 7 13.500C12.500 12.500 18 13.800 20 17Z'), line('sw-l-ear', 'M18 19C15 18.500 13 17 11 15', 1), circle('sw-cheek', 23.500, 22, 1.700),
-    ...CAPS[pick(id, CAPS.length, 5)](pick(id, 2, 23) ? 'sw-red' : suit), line('sw-l-snow', 'M11.300 13.600L28.600 12', 3.200),
+    coat(suit), part(skin, HEAD), part(tint, LOCKS[(look + Math.floor(look / 3)) % 3]),
+    part(skin, 'M20 21.500C16 22 12.500 19.500 7 13.500C12.500 12.500 18 13.800 20 17Z'), line('sw-l-ear', 'M18 19C15 18.500 13 17 11 15', 1), circle('sw-cheek', 23.500, 22, 1.700),
+    ...CAPS[look % 3](look % 5 === 4 ? 'sw-red' : suit), line('sw-l-snow', 'M11.300 13.600L28.600 12', 3.200), ...face,
     ...(state === 'done' ? [part('ink', 'M23.500 18.300C24.600 16.800 26.500 16.800 27.500 18.200M25.500 23C26.500 24.600 28 24.500 29.200 23.500'),
-      rect('sw-red', 31, 25.500, 13, 11, 1), rect('sw-gold', 36.300, 25.500, 2.400, 11), rect('sw-gold', 31, 29.500, 13, 2), bow(37.500, 25.500, 0.650), part('skin', 'M30 35.500H37L35 40H29Z')]
+      rect('sw-red', 31, 25.500, 13, 11, 1), rect('sw-gold', 36.300, 25.500, 2.400, 11), rect('sw-gold', 31, 29.500, 13, 2), bow(37.500, 25.500, 0.650), part(skin, 'M30 35.500H37L35 40H29Z')]
       : state === 'quiet' ? [part('ink', 'M23.500 17.700C24.600 19.200 26.500 19.200 27.500 18M27.500 23.900L29.200 24')]
-        : [part('inkfill', EYE), part('ink', 'M23.300 15.600L27.500 15.700M26.500 23.800C27.500 24.500 28.500 24.400 29.300 23.800'), ...TOOLS[pick(id, TOOLS.length, 1)]()]),
+        : [part('inkfill', EYE), part('ink', 'M23.300 15.600L27.500 15.700M26.500 23.800C27.500 24.500 28.500 24.400 29.300 23.800'), ...TOOLS[look % TOOLS.length]()]),
     part('sw-gold', 'M13.500 30.500L25.500 29.500L27.500 33L24.500 32.500L23 36L20 33L17 36L15.800 33L12 34Z'),
   ];
 };
-function figure(role, state, id) {
+function figure(role, state, look = 0) {
   const bust = (cls, box, ...kids) => el('svg', { viewBox: box, class: `bust ${cls}`, 'aria-hidden': 'true' }, ...kids);
   // A candy cane, snapped in two.
   if (state === 'failed') return bust('sw-snapped', '0 0 40 40', line('sw-l-snow', 'M13 35L17 23.500', 5), line('sw-l-red', 'M12 32.500L16.800 31.500M14 27.500L18.500 26.500', 2), line('sw-l-snow', 'M20.500 18.500L22 13.500C24.500 6 34 9.500 31.500 17', 5), line('sw-l-red', 'M19.500 16.500L23.700 16M22.500 9.500L25.500 12.500M29.500 7.500L28.500 11.500', 2), line('sw-l-gold', 'M12 18L15 19.500M23.500 23L26 25M15.500 14.500L16.800 16.800', 1.400));
-  if (role === 'boss') return bust('sw-santa', '-2 -8 45 48', ...santaClaus());
+  if (role === 'boss') return bust('sw-santa', '-2 -8 45 48', ...BOSSES[look % BOSSES.length]());
   const shown = ['done', 'quiet'].includes(state) ? state : 'working';
-  return bust('sw-elf', '-5 -6 46 46', group({ transform: 'translate(40 1.5) scale(-1 1)' }, ...elf(shown, id)), ...(shown === 'quiet' ? [part('zed', 'M0 12H6L0 19H6')] : []));
+  return bust('sw-elf', '-5 -6 46 46', group({ transform: 'translate(40 1.5) scale(-1 1)' }, ...elf(shown, look)), ...(shown === 'quiet' ? [part('zed', 'M0 12H6L0 19H6')] : []));
 }
 
 // ---------- status ----------

@@ -34,7 +34,7 @@
 [data-theme=kitchen] .badge.figure { width: 46px; height: 46px; background: #9c2a18; border-color: light-dark(#9c2a18, #c2492f); } [data-theme=kitchen] .agent .badge.figure { width: 42px; height: 42px; background: #46525a; border-color: light-dark(#46525a, #5f6d76); }
 .k-chef .k-flushed { fill: #eda98a; } .k-chef .k-seam, .k-chef .k-fold { stroke: #b9bcbd; stroke-width: 1; } .k-chef .k-button { stroke: #55595c; stroke-width: 1.8; }
 .k-chef .k-brow { stroke: #3a2016; stroke-width: 2.4; } .k-chef .k-stubble { stroke: #9a6450; stroke-width: 1; } .k-chef .k-mouth { fill: #5a1410; } .k-chef .k-shout { stroke: #ffd95a; stroke-width: 1.9; }
-.k-kerchief.red { fill: #d93a28; } .k-kerchief.blue { fill: #2f78c8; } .k-cook .k-band { fill: #33383c; }
+.k-kerchief.red { fill: #d93a28; } .k-kerchief.blue { fill: #2f78c8; } .k-cook .k-band { fill: #33383c; } .k-cook .k-red { fill: #c93527; } .k-cook .k-blue { fill: #2c5f9e; } .k-cook .k-paper-hat { fill: #f3ead2; stroke: #c9bb95; stroke-width: 1; } .k-cook .k-slot { stroke: #0000004d; stroke-width: 1.100; } .k-cook .k-claw { stroke: #d93a28; stroke-width: 2.200; } .k-cook .k-crust { fill: #c9813a; } .k-cook .k-smoke { stroke: #ddd5cc; stroke-width: 1.500; }
 .k-burnt .k-smoke { stroke: #ddd5cc; stroke-width: 1.8; } [data-theme=kitchen] .failed .badge.figure { background: #55585c; border-color: #6d7075; }
 [data-theme=kitchen] .agent.quiet .bust { opacity: .65; }
 .session:not(.working) .k-shout { opacity: 0; } [data-theme=kitchen] .working .k-shout { animation: k-shout 1.6s ease-in-out infinite; animation-delay: var(--sync, 0s); }
@@ -83,6 +83,9 @@
 .k-strings { fill: none; stroke: #ffc233; stroke-width: 1.6; } .k-pasta { fill: #eebf57; } .k-noodle-line { fill: none; stroke: #fbe19a; stroke-width: 2; } .k-fold-line { fill: none; stroke: #c9b896; stroke-width: 1; } .k-bamboo { fill: #d9a860; } .k-bamboo-dark { fill: #b27f3c; } .k-slats { fill: none; stroke: #8f6229; stroke-width: 1; opacity: .5; }
 .k-cheese-top { fill: #ffdc7a; } .k-sugar-dust { fill: none; stroke: #fff4e0; stroke-width: 1.8; } .k-hole { fill: #d9961f; } .k-jelly { fill: #d8324a; } .k-jelly-top { fill: #ef5d6f; } .k-gloss { fill: none; stroke: #ffffff73; stroke-width: 1.8; }
 
+/* the hat, slammed on the floor after a shout */
+.k-cap { stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 2px 3px #0005); } .k-cap .k-white { stroke: light-dark(#8f9698, #6d7375); stroke-width: 1.2; } .k-pleat { fill: none; stroke: #b9bcbd; stroke-width: 1.3; }
+.k-dust { fill: light-dark(#b9b2a6, #d8d0c4); } .k-bang { fill: none; stroke: light-dark(#d9661c, #ffd95a); stroke-width: 2.6; stroke-linecap: round; }
 /* the ticket rail from a chef to each cook */
 .k-rails { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 1; fill: none; }
 .k-bar { stroke: light-dark(#8b9796, #5b5e63); stroke-width: 5; stroke-linecap: round; } .k-shine { stroke: light-dark(#e9eeee, #a9adb3); stroke-width: 1.3; }

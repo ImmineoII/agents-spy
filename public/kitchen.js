@@ -1,7 +1,7 @@
 // Artwork for the Hell's Kitchen look: dinner service, seen from the pass. The session is the head chef, its agents are
 // the line cooks, and the tokens a project uses plate dishes. New class names start with k-, as all stylesheets are loaded.
 import { LAYOUTS, el, gradient, placeOf, standing, turn, widthOf } from '/egypt.js';
-import { EYE, HEAD, carryBubbles, course, f1, group, lengthOf, part, pick, pointAt, still } from '/orchestra.js';
+import { BEARD, EYE, HEAD, carryBubbles, course, f1, group, lengthOf, part, person, pick, pointAt, still } from '/orchestra.js';
 
 const UNIT = 42; // ingredients for one dish
 const circle = (cls, cx, cy, r) => el('circle', { class: cls, cx, cy, r });
@@ -10,27 +10,37 @@ const rect = (cls, x, y, width, height, rx = 0) => el('rect', { class: cls, x, y
 
 // ---------- portraits, in profile ----------
 const jacket = () => part('k-white', 'M1 40C3 34.500 9.500 32 16 31L23.500 31C29.500 32 34.500 35 36 40Z');
-// The head chef: tall hat, eyebrows like thunder, in the middle of a shout.
-const chef = () => [
+// The four head chefs: tall hat (which comes off, see toss), eyebrows like thunder, in the middle of a shout.
+const shouting = (skin, hair, toque, scarf, ...more) => [
   jacket(), part('k-seam', 'M20 32.500L24 40'), part('k-button', 'M17.500 35.500V35.500M18.800 38.500V38.500M25.500 34.800V34.800M27 38V38'),
-  part('k-flushed', HEAD), part('hair-0', 'M12 13H18.500L17.500 18.500L15.500 21.500L12.600 21Z'),
-  part('k-stubble', 'M17.500 24V24M20 25.400V25.400M22.600 25.800V25.800M19.500 22.800V22.800M22 23.500V23.500'),
-  part('k-white', 'M10.500 7C4.500 6 4.500 -2.500 11 -2.500C12.500 -7.500 21 -8 23 -3.800C29.500 -5 32 3 27.800 6.500L28.500 13.500L11.500 14.500Z'),
-  part('k-fold', 'M14.500 1L15.300 8M20 .5V7.500M25 1.500L24.300 7.500M11.300 10.800L28.200 9.800'),
+  part(skin, HEAD), part(...hair), ...more, group({ class: 'k-toque' }, ...toque),
   part('inkfill', EYE), part('k-brow', 'M21.500 14.300L28.300 16.800'), part('k-mouth', 'M30 21.300C27 20.800 24.500 22 24.800 24C25.200 26.300 28 26.800 29.300 25.500Z'),
-  part('k-kerchief red', 'M15 30.500L24.500 29.500L25.500 32.500L21 34L15 33Z'),
-  part('k-shout', 'M34.500 19L39.500 16M35.500 23.500H41M34.500 28L39 30.800'),
+  part(`k-kerchief ${scarf}`, 'M15 30.500L24.500 29.500L25.500 32.500L21 34L15 33Z'), part('k-shout', 'M34.500 19L39.500 16M35.500 23.500H41M34.500 28L39 30.800'),
 ];
-// A cook: hair, hat and tool depend on who it is.
+const CHEFS = [
+  () => shouting('k-flushed', ['hair-0', 'M12 13H18.500L17.500 18.500L15.500 21.500L12.600 21Z'], [part('k-white', 'M10.500 7C4.500 6 4.500 -2.500 11 -2.500C12.500 -7.500 21 -8 23 -3.800C29.500 -5 32 3 27.800 6.500L28.500 13.500L11.500 14.500Z'),
+    part('k-fold', 'M14.500 1L15.300 8M20 .500V7.500M25 1.500L24.300 7.500M11.300 10.800L28.200 9.800')], 'red', part('k-stubble', 'M17.500 24V24M20 25.400V25.400M22.600 25.800V25.800M19.500 22.800V22.800M22 23.500V23.500')), // stubble
+  () => shouting('skin tone-1', ['hair-1', 'M12 13H18.500L17 19.500L13.500 21.500A4.800 4.800 0 1 1 8.500 15.500Z'], [part('k-white', 'M11.500 14.500L9.500 -3C9 -6.500 12.500 -7.800 14.500 -6C16.500 -8 20 -8 21.500 -6C24 -7.800 29.500 -7 29.300 -3L28.500 13.500Z'),
+    part('k-fold', 'M14.800 -1.500L15.500 9M20 -1.500V8.500M25 -1.500L24.500 8M11.300 11L28.400 10')], 'blue', part('earring', 'M17.500 23V25')), // a bun and the tallest hat
+  () => shouting('skin', ['hair-1', 'M12 13H18.500L17.500 18.500L15.500 21.500L12.600 21Z'], [part('k-white', 'M11.500 14.500L10.500 8.500C2 10 -2 3 3.500 -.500C3 -6 12 -8.500 16 -5C22 -8 29.500 -3 27.500 4L28.500 13.500Z'),
+    part('k-fold', 'M7 3C9 5 11 6.500 12.500 7.500M14 .500L16.500 7.500M21.500 0L21.500 7M11.300 10.800L28.200 9.800')], 'blue', part('hair-1', 'M31.500 21.800C28 19.800 23.500 21 20 19.500C19.500 24 24 26.500 31.500 23.500Z')), // a moustache with ends
+  () => shouting('skin tone-3', ['hair-4', 'M12 13H18.500L17.500 18.500L15.500 21.500L12.600 21Z'], [part('k-white', 'M10.500 7C4.500 6 4.500 -2.500 11 -2.500C12.500 -7.500 21 -8 23 -3.800C29.500 -5 32 3 27.800 6.500L28.500 13.500L11.500 14.500Z'),
+    part('k-kerchief red', 'M11 9.500L28.200 8.500L28.500 13.500L11.500 14.500Z'), part('k-fold', 'M14.500 1L15.300 7M20 .500V6.500M25 1.500L24.300 6.500')], 'red', part('hair-4', BEARD)), // a grey beard, and a red band on the hat
+];
+// The twelve cooks: hat, hair, scarf and tool are their own.
 const HATS = [
   ['k-white', 'M10.800 14C9.500 6.500 14 3.500 20 3.500C26 3.500 29 7 28.600 12L28.500 13.800Z'], // a skull cap
   ['k-band', 'M11 15C10 7 15 4 21 4.300C26.500 4.600 28.800 8 28.600 12.800ZM12 13L5 11.500L7.500 15L4.500 18.500L12 16.500Z'], // a bandana
-  ['k-white', 'M11.500 13.500C5.500 11.500 7 4 13 4.800C15.500 .8 22.500 1 24.300 4C29.500 3.500 31 8.500 28.500 10.500L28.300 13.300Z'], // a low toque
+  ['k-white', 'M11.500 13.500C5.500 11.500 7 4 13 4.800C15.500 .800 22.500 1 24.300 4C29.500 3.500 31 8.500 28.500 10.500L28.300 13.300Z'], // a low toque
+  ['k-red', 'M11 15C10 7 15 4 21 4.300C26.500 4.600 28.800 8 28.600 12.800ZM12 13L5 11.500L7.500 15L4.500 18.500L12 16.500Z'], // a red bandana
+  ['k-paper-hat', 'M9.500 14L13 4.500L30.500 3L29 12.500Z'], // a paper hat
+  ['k-blue', 'M9 14.500C5 10 9 3.500 16.500 3.500C24 2 30.500 5.500 30.500 9.500C30.500 11.500 29.500 12.300 28.500 12.800Z'], // a beret
 ];
 const TAILS = [
   'M12 13.500H18L17 18.500L15.500 21L12.500 20.500Z', // short
   'M12 13.500H18C18.500 19 17 23 16 28C14 31.500 9 32 6.500 30.500C9 26 9.500 20 12 13.500Z', // long
   'M12 13.500H18L17 18.500L13 20.500A4.200 4.200 0 1 1 9 15.500Z', // a bun
+  'M12 13.500H18C18.500 18 18 23 17.500 26.500C13.500 28.500 9.500 28 8 27C7.500 22 8 17 12 13.500Z', // a bob
 ];
 const flame = (x, y, s) => group({ transform: `translate(${x} ${y}) scale(${s})` }, part('k-flame', 'M0 0C-6 0 -8 -4.500 -6 -9C-5 -7 -4 -6.500 -3.200 -7C-4 -12 -1 -15.500 2 -18C1.500 -13.500 7 -11 7 -5.500C7 -2 4 0 0 0Z'), part('k-core', 'M.5 0C-2.800 0 -3.500 -3 -2 -5.500C-.5 -5 .5 -7 .8 -9C3.500 -6.500 4.500 0 .5 0Z'));
 const TOOLS = [
@@ -40,21 +50,28 @@ const TOOLS = [
   () => [part('k-wire', 'M31 39L36 19'), part('k-steel', 'M32 14.500H43.500C43.500 21.500 33 22 32 14.500Z')], // a ladle
   () => [part('k-wood', 'M32.500 39L34 28.500L32.800 23H41.200L40 28.500L41.500 39Z'), part('k-wood', 'M33.500 21.500C33.500 16 40.500 16 40.500 21.500Z'), circle('k-steel', 37, 15.700, 1.500)], // a pepper mill
   () => [flame(37.500, 19.500, 0.75), part('k-steel', 'M35.700 20H39.300V25H35.700Z'), part('k-tomato', 'M33.500 27C33.500 24.500 41.500 24.500 41.500 27V39H33.500Z')], // a blowtorch
+  () => [group({ transform: 'rotate(24 37 26)' }, part('k-handle', 'M37 11V40'), rect('k-wood', 33.300, 15.500, 7.400, 19, 2.500))], // a rolling pin
+  () => [part('k-steel', 'M31.500 13H44.500V26.500H31.500Z'), circle('k-iron', 42, 15.500, 1.200), part('k-handle', 'M34 27V38.500')], // a cleaver
+  () => [part('k-handle', 'M33 39.500L36 25'), part('k-steel', 'M32 12L42.500 14L40 26L32.500 24.500Z'), part('k-slot', 'M35 15.500L34.500 22M37.500 16L36.800 22.500M40 16.500L39 23')], // a spatula
+  () => [part('k-smoke', 'M34 20C32 17.500 36 16 34 13M39.500 20C37.500 17.500 41.500 16 39.500 13'), rect('k-iron', 28.500, 26, 17, 2.500, 1), rect('k-steel', 30, 23, 14, 15, 1.500), rect('k-iron', 29, 22, 16, 2.200, 1)], // a stockpot
+  () => [part('k-claw', 'M34 25L31 18.500M40 25L43 18.500'), part('k-tomato', 'M31.500 19C27.500 17 28 11.500 31 10L31.500 14L34 11.500C36 15 34.500 18.500 31.500 19ZM42.500 19C46.500 17 46 11.500 43 10L42.500 14L40 11.500C38 15 39.500 18.500 42.500 19ZM33 25C33 21.500 41 21.500 41 25L39.500 34L42 38.500H32L34.500 34Z'), part('k-slot', 'M34 28.500H40M34.500 31.500H39.500')], // a lobster
+  () => [part('k-wood', 'M35.500 31H38.500V40H35.500Z'), circle('k-wood', 37, 22.500, 9.500), circle('k-crust', 37, 22.500, 7.800), circle('k-core', 37, 22.500, 6.300), ...[[34.500, 20], [39.500, 21], [36.500, 25.800]].map(([x, y]) => circle('k-tomato', x, y, 1.500))], // a pizza on its peel
 ];
-const cook = (state, id) => [
-  jacket(), part('skin', HEAD), part(`hair-${pick(id, 3, 3)}`, TAILS[pick(id, TAILS.length, 7)]), part(...HATS[pick(id, HATS.length, 5)]),
+const OUTFITS = [[0, 2], [1, 0], [2, 0], [3, 1], [4, 0], [5, 1], [0, 0], [4, 3], [1, 0], [2, 0], [3, 2], [5, 0]]; // hat and hair of each, see person()
+const cook = (state, look, { skin, tint, face } = person(look), [hat, tail] = OUTFITS[look % OUTFITS.length]) => [
+  jacket(), part(skin, HEAD), part(tint, TAILS[tail]), part(...HATS[hat]), ...face,
   ...(state === 'done' ? [part('ink', 'M23.500 18.300C24.600 16.800 26.500 16.800 27.500 18.200M25.500 23C26.500 24.600 28 24.500 29.200 23.500'),
-    part('k-steel', 'M29.500 28.500H46.500L43 31.500H33Z'), part('k-tomato', 'M34 28.500C34 22.500 42 22.500 42 28.500Z'), part('k-leaf', 'M38 24C37.500 20.500 40 19 42.500 19.300C42.500 22 41 24 38 24Z'), part('skin', 'M35 31.500H41L39 40H34Z')]
+    part('k-steel', 'M29.500 28.500H46.500L43 31.500H33Z'), part('k-tomato', 'M34 28.500C34 22.500 42 22.500 42 28.500Z'), part('k-leaf', 'M38 24C37.500 20.500 40 19 42.500 19.300C42.500 22 41 24 38 24Z'), part(skin, 'M35 31.500H41L39 40H34Z')]
     : state === 'quiet' ? [part('ink', 'M23.500 17.700C24.600 19.200 26.500 19.200 27.500 18M27.500 23.900L29.200 24')]
-      : [part('inkfill', EYE), part('ink', 'M23.300 15.400L27.500 15.200M27 24.200L29.300 24'), ...TOOLS[pick(id, TOOLS.length, 1)]()]),
-  part(`k-kerchief ${pick(id, 2, 13) ? 'red' : 'blue'}`, 'M14.500 30L24 29L25 32L20.500 35L15 33Z'),
+      : [part('inkfill', EYE), part('ink', 'M23.300 15.400L27.500 15.200M27 24.200L29.300 24'), ...TOOLS[look % TOOLS.length]()]),
+  part(`k-kerchief ${look % 2 ? 'red' : 'blue'}`, 'M14.500 30L24 29L25 32L20.500 35L15 33Z'),
 ];
-function figure(role, state, id) {
+function figure(role, state, look = 0) {
   const bust = (cls, box, ...kids) => el('svg', { viewBox: box, class: `bust ${cls}`, 'aria-hidden': 'true' }, ...kids);
   if (state === 'failed') return bust('k-burnt', '0 0 40 40', part('k-smoke', 'M13 20C9.500 16 16.500 13 13 8.500M20 19C16.500 14.500 23.500 11 20 6M27 20C23.500 16 30.500 13 27 8.500'), part('k-iron', 'M6.500 23H31.500L29 31H9Z'), part('k-handle', 'M31 25.500L37.500 23'));
-  if (role === 'boss') return bust('k-chef', '-2 -8 44 48', ...chef());
+  if (role === 'boss') return bust('k-chef', '-2 -8 44 48', ...CHEFS[look % CHEFS.length]());
   const shown = ['done', 'quiet'].includes(state) ? state : 'working';
-  return bust('k-cook', '-6 0 44 44', group({ transform: 'translate(40 2.5) scale(-1 1)' }, ...cook(shown, id)), ...(shown === 'quiet' ? [part('zed', 'M1 12H6.500L1 18.500H6.500')] : []));
+  return bust('k-cook', '-6 0 44 44', group({ transform: 'translate(40 2.5) scale(-1 1)' }, ...cook(shown, look)), ...(shown === 'quiet' ? [part('zed', 'M1 12H6.500L1 18.500H6.500')] : []));
 }
 
 // ---------- status ----------
@@ -285,6 +302,51 @@ function inspect(chef, now, passed) {
   const calm = Math.min(1, (now - c.end) / 200, (c.rest - now) / 200);
   return [c.at[0] + 2.4 * calm * Math.sin((now - c.end) / 95), c.at[1]]; // leaning in, impatiently
 }
+// After a shout the hat comes off: up at the top right corner of the box, and down on the floor with all his might.
+const LIFT = 300; // ms
+const LAND = LIFT + 150;
+const GONE = 2900; // by then he has it on again
+const hats = new Map(); // session -> when the hat comes off
+export const throwHat = (sid) => { hats.set(sid, Date.now() + 1500); }; // a moment to read what he shouted
+const DUST = [[-30, -5, 5], [-22, -11, 4], [-36, -1, 3], [30, -5, 5], [22, -12, 4], [37, -1, 3]]; // where the dust goes, and how big it gets
+const hat = () => {
+  const dust = DUST.map(() => circle('k-dust', 0, 0, 0));
+  const bang = part('k-bang', 'M-25 -9L-35 -16M-19 -19L-26 -29M25 -9L35 -16M19 -19L26 -29');
+  const cap = group({ class: 'k-cap' }, part('k-white', 'M-13 0V-9C-22 -10 -22 -24 -12 -24C-9 -32 8 -32 11 -25C21 -26 22 -11 13 -9V0Z'), part('k-pleat', 'M-13 -6.500H13M-6 -11L-7 -20M0 -11V-22M6 -11L7 -20'));
+  return { dust, bang, cap, all: group({ class: 'k-thrown', opacity: 0 }, ...dust, bang, cap) };
+};
+const landed = (sid, now) => now - (hats.get(sid) ?? Infinity) - LAND; // ms since it hit the floor
+/** Puts the hat where it is at this moment: on his head, in the air or on the floor. */
+function toss({ sid, node, at, corner, hat: h }, now) {
+  if (!h) return;
+  const t = now - (hats.get(sid) ?? Infinity);
+  const off = t >= 0 && t < GONE && !still();
+  const worn = node.querySelector('.k-toque');
+  if (worn) worn.style.opacity = off ? 0 : 1;
+  h.all.setAttribute('opacity', off ? Math.min(1, t / 80, (GONE - t) / 350).toFixed(2) : 0);
+  if (!off) return;
+  const { x, top, floor } = corner;
+  let [y, lean, wide, tall] = [floor, 0, 1, 1];
+  if (t < LIFT) { const q = 1 - (1 - t / LIFT) ** 3; y = top + 14 - 34 * q; lean = 24 * q; }
+  else if (t < LAND) { const q = ((t - LIFT) / (LAND - LIFT)) ** 2; y = top - 20 + (floor - top + 20) * q; lean = 24 * (1 - q); tall = 1 + 0.35 * q; wide = 1 - 0.18 * q; }
+  else { // flat for a moment, up again, one small hop, and it lies still
+    const s = t - LAND;
+    const squash = 0.6 * Math.exp(-s / 130) * Math.cos(s / 75);
+    tall = 1 - squash; wide = 1 + squash * 0.7;
+    if (s > 110 && s < 390) { const q = (s - 110) / 280; y -= 40 * q * (1 - q); lean = -9 * q; } else if (s >= 390) lean = -9;
+  }
+  h.all.setAttribute('transform', `translate(${f1(x + at[0])} ${f1(at[1])})`);
+  h.cap.setAttribute('transform', `translate(0 ${f1(y)}) rotate(${f1(lean)}) scale(${wide.toFixed(3)} ${tall.toFixed(3)})`);
+  const s = Math.max(0, (t - LAND) / 650);
+  const spread = 1 - (1 - Math.min(1, s)) ** 3;
+  h.dust.forEach((d, i) => {
+    const [dx, dy, r] = DUST[i];
+    for (const [k, v] of [['cx', dx * (0.4 + 0.8 * spread)], ['cy', floor + dy * spread - 2], ['r', r * (0.5 + spread)]]) d.setAttribute(k, f1(v));
+    d.setAttribute('opacity', s > 0 && s < 1 ? (0.8 * (1 - s)).toFixed(2) : 0);
+  });
+  h.bang.setAttribute('transform', `translate(0 ${f1(floor)})`);
+  h.bang.setAttribute('opacity', s > 0 && s < 0.4 ? 1 : 0);
+}
 // A cook takes a few quick steps to another spot, works there for a moment, and hurries on. Follows from the clock.
 const chance = (seed, k) => { const x = Math.sin((seed + 1) * 12.9898 + (k % 9973) * 78.233) * 43758.5453; return x - Math.floor(x); };
 function hurry(now, sid) {
@@ -299,7 +361,12 @@ function hurry(now, sid) {
 const pace = new Map(); // cook -> how much of its movement it makes: none, some, or all of it while the chef is watching
 function move(now, passed) {
   for (const s of stage) {
-    if (s.boss) s.at = inspect(s, now, passed);
+    if (s.boss) {
+      s.at = inspect(s, now, passed);
+      const hit = landed(s.sid, now); // the floor shakes
+      if (hit >= 0 && hit < 500 && s.hat && !still() && !s.node.matches(':hover, :has(:focus-visible)')) s.at = [s.at[0], s.at[1] + 6 * Math.exp(-hit / 110) * Math.cos(hit / 26)];
+      toss(s, now);
+    }
     else {
       const goal = !s.moves || still() || s.node.querySelector(':scope > .box').matches(':hover, :focus-visible') ? 0 : chefs.get(s.lead.sid)?.sid === s.sid ? 1 : 0.7;
       const was = pace.get(s.sid) ?? goal;
@@ -352,6 +419,11 @@ export function drawRails(live) {
         if (owner === session && working) chef.cooks.push({ sid: cook.sid, y: box.getBoundingClientRect().top - r.top });
       }
       svg.append(...rails(o, owner, boxes, link, known));
+    }
+    if (svg.childElementCount && row) {
+      chef.hat = hat();
+      chef.corner = { x: r.right - o.left - 22, top: r.top - o.top, floor: r.bottom - o.top - 1 };
+      svg.append(chef.hat.all);
     }
     if (svg.childElementCount) tree.append(svg);
   }

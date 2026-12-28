@@ -163,6 +163,8 @@ svg { width: 16px; height: 16px; fill: currentColor; flex: none; display: block;
 .badge { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none; }
 .badge.boss { background: var(--accent); color: var(--on-accent); }
 .badge.user { background: var(--sunk); color: var(--accent); }
+.badge:is(.boss, .user) svg { width: 20px; height: 20px; }
+.badge.boss .hole { fill: var(--accent); } .badge.user .hole { fill: var(--sunk); }
 .badge.pencil { background: var(--note-line); color: var(--note-ink); }
 
 /* board */

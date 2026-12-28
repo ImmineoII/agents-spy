@@ -1,7 +1,7 @@
 // Artwork for the Corporate Inc look: an office that takes itself very seriously. The session is a middle manager, its agents are the
 // interns, and the tokens a project uses build monuments to nothing in particular. Class names start with co-, as all stylesheets are loaded.
 import { LAYOUTS, el, gradient, placeOf, standing, turn, widthOf } from '/egypt.js';
-import { EYE, HEAD, carryBubbles, course, f1, group, lengthOf, part, pick, pointAt, still } from '/orchestra.js';
+import { EYE, GLASSES, HEAD, MOUSTACHE, carryBubbles, course, f1, group, lengthOf, part, person, pick, pointAt, still } from '/orchestra.js';
 
 const UNIT = 42; // slides for one monument
 const circle = (cls, cx, cy, r) => el('circle', { class: cls, cx, cy, r });
@@ -13,23 +13,20 @@ const since = (ms, shift = 0) => `animation-delay: -${Math.round((Date.now() + s
 
 // ---------- portraits, in profile ----------
 const coat = (cls) => part(cls, 'M1 40C3 34.5 9.5 32 16 31L23.5 31C29.5 32 34.5 35 36 40Z');
-// The manager: a headset, a comb-over, a very large coffee, and a tie over the shoulder, as there is no time.
-const manager = () => [
-  coat('co-navy'), part('co-white', 'M16.5 31.5L25 30.5L28.5 40H20Z'), part('co-lapel', 'M16.5 31.5L21.5 40H13.5ZM25 30.5L29.5 40H33L29 32.5Z'),
-  part('co-pale', HEAD), circle('co-flush', 23, 21.8, 2.2), part('co-comb', 'M12.3 21C9 17 9.5 10.5 14 8C13.3 12 14.3 15.5 16.6 16.8L15.3 21.5Z'),
-  line('co-l-comb', 'M13 10C15.5 5.8 22 4.3 27.6 8.7M13.8 11.8C17 7.6 22.5 6.4 27.9 10.6', 1.1),
-  part('inkfill', EYE), line('co-l-ink', 'M22.8 14.2L27.8 15.7', 1.5), part('co-comb', 'M31.3 22.3C29 20.6 26 21 24.3 24.3C27 24.6 30 24.2 31.5 23.7Z'),
-  part('co-red', 'M20.2 30.2L25.3 29.7L24.6 33.2L21 33.6Z'), part('co-red', 'M21 30.5L20.6 33.4C15 32 9.5 33.5 5.5 39L-1.5 36C1.5 29.5 9 26.8 21 30.5Z'), line('co-l-white', 'M14.5 29L13 32.3M8.5 29.7L9.3 34.2M3.8 32.3L6.3 37', 1.3),
-  line('co-l-dark', 'M17.3 17.5C13 6.5 17.5 2.8 22 3.3', 2), circle('co-dark', 17.3, 18.6, 3.5), circle('co-blue', 17.3, 18.6, 1.5), line('co-l-dark', 'M17.8 21.8C19 27 23.5 28.8 28.3 27.3', 1.2), circle('co-dark', 29, 27, 1.7),
-  group({ class: 'co-sip' }, line('co-l-steam', 'M35 18.5C33.5 16.5 36.5 15 35 12.5M39 18.5C37.5 16.5 40.5 15 39 12.5', 1.2), line('co-l-white', 'M33 25C28.5 24.5 28.5 32.5 33.5 32', 2), part('co-white', 'M32.5 21H42V33.5C42 35 41 36 39.5 36H35C33.5 36 32.5 35 32.5 33.5Z'), oval('co-coffee', 37.25, 21.2, 4.75, 1.2), words('co-t-red', 37.4, 31.5, 7, '#1')),
+// The four managers, each with a megaphone. Few shapes, as they are seen at 46 px.
+const loud = () => group({ transform: 'rotate(-14 30 24)' }, group({ class: 'co-loud' }, part('co-gold', 'M31 21.5L41 13.5V34.5L31 27Z'), rect('co-white', 40, 12.5, 3.6, 23, 1.8), rect('co-dark', 28.6, 21.2, 3.6, 6.2, 1.2), line('co-l-dark', 'M34.5 29V33.5', 2.6)));
+const suit = (cloth, tie) => [coat(cloth), part('co-white', 'M15.5 31.5L25 30.5L27 40H17.5Z'), part(tie, 'M19 31.5H24L23.3 34.5L25.5 40H18.5L20 34.5Z')];
+const glare = () => [line('co-l-ink', 'M22.8 14L28.2 16.2', 1.9), circle('co-ink', 26, 18.6, 1.3)];
+const MANAGERS = [
+  () => [...suit('co-navy', 'co-red'), part('co-pale', HEAD), part('co-hair', 'M12.8 22C8 15.5 9.5 4.5 19.5 3.8C25.5 3.4 29 6.5 28.6 11C23 9.8 19.5 12 18.2 16.5L16 22Z'), ...glare(), loud()], // slick hair, red tie
+  () => [ // a sharp blond bob, a plum blazer and pearls
+    coat('co-plum'), part('co-white', 'M16 31.5L24.5 30.5L22 38Z'), part('co-pale', HEAD), part('hair-3', 'M28.8 13C29.5 6 24.5 3 18.5 3.5C9.5 4.3 6.5 11.500 7 19L5 28.5L16.500 27C18.3 23 18 19.5 19 14.5C21.5 14 25.500 14 28.8 13Z'), ...glare(),
+    ...[17.5, 20.3, 23].map((x, i) => circle('co-white', x, 29.3 + (i === 1 ? 0.6 : 0), 1.4)), loud()],
+  () => [...suit('co-grey-deep', 'co-green'), part('co-pale', HEAD), part('co-grey-pale', 'M12.3 14C9 15.5 9 22.5 12.8 25.500L15.5 24C17 21.500 17.4 18.5 17 16.5C15.3 16.5 13.5 15.8 12.3 14Z'), ...glare(), part('co-grey-pale', MOUSTACHE), loud()], // bald, grey moustache, grey suit
+  () => [ // the visionary: a black polo neck and round glasses
+    coat('co-ink'), part('co-deep', HEAD), part('co-ink', 'M14 27.5L24.5 28.5L25.5 33.5H13.500Z'), part('co-ink', 'M12.4 19C10.8 10 15.500 5.500 21 5.500C26 5.5 28.3 8.500 28.3 11.300C24 10.5 19.5 11.5 18.5 15L17 18.500L12.8 19.5Z'), ...glare(), line('co-l-white', GLASSES, 1.2), loud()],
 ];
-// An intern: hair, shirt, glasses and tool depend on who it is. Everybody has a lanyard.
-const LOCKS = [
-  ['M12 19C9.5 11 12 5.5 17 5C19 1 27 .5 30 5C30.5 8.5 29 10.5 27.5 11.5C23 10.5 20 12 18.5 16L15.5 20.5Z'], // a quiff
-  ['M28.3 11.5C27 5.5 22 3.4 17 4.6C9.5 6.3 8.5 14 8.7 21C8.8 26 6.5 29.5 7.5 33C11.5 34.5 15.5 33 16.3 29C17 24 16.5 20.5 18.5 16.5C20.5 13 24.5 12.5 28.3 11.5Z'], // long
-  ['M12.5 20C10 11 13.5 4.6 21 4.6C26 4.6 28.5 8 28.3 11.5C23.5 11.5 20.5 13 18.5 17L15.5 20.5Z', 'M12 10C5 8 1.5 13 3 18.5C4 22.5 2.5 24.5 .5 25.5C6 27.5 9.5 24.5 9.5 20C9.5 17 10 15.5 12.5 15.5Z'], // a ponytail
-  ['M28.7 11.5C31.5 6 27.5 .5 22 1.5C17 -2 9 .5 8 6.5C3.5 9.5 4 17 8.5 19.5C9.5 22.5 13.5 23.5 15.5 21L18 16.5C20 13 24 12.5 28.7 11.5Z'], // curls
-];
+// The twelve interns, see person(). Shirt and tool are their own too, and everybody has a lanyard.
 const TOOLS = [
   () => [part('co-dark', 'M29.5 38.5L33.5 25H45L41.5 38.5Z'), circle('co-sky', 37.5, 31.5, 1.6), part('co-grey', 'M26 38.5H42V40H26Z')], // a laptop
   () => [part('co-red', 'M30.5 27L43.5 19.5C45.5 19 46 21.5 44.5 23L33 31Z'), part('co-grey', 'M31 31.5H45V34H31Z'), part('co-dark', 'M30 34H45.5V37H30Z'), circle('co-dark', 32.5, 30, 1.8)], // a stapler
@@ -37,31 +34,36 @@ const TOOLS = [
   () => [part('co-dark', 'M34 13.5C38 11 42.5 13.5 42 18.5L39.5 32C38.5 36.5 34 37.5 31.5 34.5L33.5 31.5L36 32L38.7 18.5L36.5 17Z'), line('co-l-dark', 'M36 36.5C37 39 39 37 40 39.5', 1.2)], // a telephone
   () => [part('co-white', 'M31 24L43 22V38H31Z'), part('co-paper', 'M30 28H44V31H30Z'), part('co-white', 'M31.5 31H43.5V34H31.5Z'), part('co-paper', 'M30 34H44.5V37H30Z'), part('co-white', 'M30.5 37H44V40H30.5Z'), line('co-l-dim', 'M31 31H44M31 34H44M31 37H44M34 26L40.5 25', 0.9)], // far too much paper
   () => [...[31, 37].flatMap((x) => [part('co-white', `M${x} 22H${x + 6}L${x + 5} 32.5H${x + 1}Z`), rect('co-coffee', x + 0.6, 25, 4.8, 3.6), rect('co-dark', x - 0.3, 20.5, 6.6, 2, 0.8)]), rect('co-wood', 29, 32.5, 16, 2.5, 1)], // everybody's coffee
+  () => [rect('co-dark', 31, 17, 12.5, 21, 1.8), rect('co-green-grey', 33, 19.5, 8.5, 4.5, 0.6), ...[27.5, 31, 34.5].flatMap((y, i) => [34.3, 37.3, 40.3].map((x, k) => circle(i === 2 && k === 2 ? 'co-orange' : 'co-white', x, y, 1.1)))], // a calculator
+  () => [rect('co-wood', 30.5, 16, 14, 22, 1.5), rect('co-white', 32, 18.5, 11, 18), rect('co-grey', 34.5, 14.5, 6, 3.5, 1), line('co-l-red', 'M34 22.5L36.5 26L38.5 24.5L41.5 32', 1.8)], // a chart that goes down
+  () => [part('co-wood', 'M34.5 14C34.5 9.5 41 9.5 41 14C41 17 39.5 18 39.5 21V25H36V21C36 18 34.500 17 34.5 14Z'), rect('co-brown', 31.5, 25, 12.5, 5, 1), rect('co-red', 32, 30, 11.500, 1.800), line('co-l-red', 'M31 37H44.500', 2)], // a rubber stamp
+  () => [part('co-green', 'M37 28C31 27 30 20 30.5 16.5C35 17.5 37.5 21.500 37 28ZM37.500 28C43.5 27 45 21 44.5 17.5C40 18.5 37 22.5 37.5 28ZM37 28C34.500 22 35.5 16 38 12.5C40.5 16.500 40.5 22 37 28Z'), part('co-orange', 'M31.5 28H43.5L41.5 38.5H33.5Z')], // the office plant
+  () => [rect('co-white', 29.5, 21, 15.5, 11.5, 1), line('co-l-grey', 'M30 21.8L37.2 27.500L44.5 21.8', 1.4), circle('co-red', 44, 20.500, 3.4)], // an urgent email
+  () => [circle('co-wood', 37, 25.5, 8.5), circle('co-pink', 37, 25.5, 7.3), circle('co-dark', 37, 25.500, 2.5), line('co-l-yellow', 'M32.500 24L33.5 22.500M39.500 20.5L41 21.500M41.5 27.5L42 29M33 29L34.5 30', 1.4), line('co-l-blue', 'M35.5 20L37 19.500M36.500 31L38.5 31', 1.4)], // a doughnut
 ];
-const intern = (state, id) => {
-  const shirt = ['co-blue', 'co-green', 'co-plum', 'co-orange'][pick(id, 4, 17)];
-  const hair = `hair-${pick(id, 3, 3)}`;
-  const locks = LOCKS[pick(id, LOCKS.length, 7)].map((d) => part(hair, d));
-  const glasses = pick(id, 2, 23) ? [line('co-l-dark', 'M29 17.8A3 3 0 1 1 23 17.8A3 3 0 1 1 29 17.8M23 17.5L17.5 16.7', 1.1)] : [];
+const SHIRTS = ['co-blue', 'co-green', 'co-plum', 'co-orange', 'co-red', 'co-sky'];
+const intern = (state, look) => {
+  const shirt = SHIRTS[look % SHIRTS.length];
+  const { skin, hair, face } = person(look);
   if (state === 'done') return [ // face down on the desk, at last
-    coat(shirt), group({ transform: 'rotate(47 17 34) translate(1 4)' }, part('skin', HEAD), ...locks, part('ink', 'M23.5 17.6C24.6 19.2 26.5 19.2 27.5 18M27 24C28 24.9 28.9 24.7 29.5 24')),
-    part(shirt, 'M8 40C9 34.5 14 33 20 34L38 35.5C42 36 42 40 39 40Z'), part('skin', 'M36 35.3C41 34.5 43 37 42 40H36Z'), part('co-yellow', 'M11.5 24L18.5 22L20.5 29L13.5 31Z'), line('co-l-ink', 'M14 25.7L18 24.6M14.7 28L17.5 27.2', 0.9),
+    coat(shirt), group({ transform: 'rotate(47 17 34) translate(1 4)' }, part(skin, HEAD), ...hair, ...face, part('ink', 'M23.5 17.6C24.6 19.2 26.5 19.2 27.5 18M27 24C28 24.9 28.9 24.7 29.5 24')),
+    part(shirt, 'M8 40C9 34.5 14 33 20 34L38 35.5C42 36 42 40 39 40Z'), part(skin, 'M36 35.3C41 34.5 43 37 42 40H36Z'), part('co-yellow', 'M11.5 24L18.5 22L20.5 29L13.5 31Z'), line('co-l-ink', 'M14 25.7L18 24.6M14.7 28L17.5 27.2', 0.9),
   ];
   return [
-    coat(shirt), part('skin', HEAD), ...locks, ...glasses,
+    coat(shirt), part(skin, HEAD), ...hair, ...face,
     ...(state === 'quiet' ? [part('ink', 'M23.7 18.2H27.5M27 24.2H29.5'), line('co-l-bags', 'M23.8 20.2C25 21.2 26.5 21.2 27.5 20.3', 0.9)]
       : [part('inkfill', EYE), part('ink', 'M23.3 14.8L27.5 14.2M26.8 24.3C27.8 23.6 28.7 23.7 29.5 24.2'), part('co-drop', 'M20.5 9.5C22.3 12 21.8 13.5 20.5 13.5S18.7 12 20.5 9.5Z')]),
     line('co-l-white', 'M15.3 31.5L20 37.5L24.5 31', 1.5), rect('co-white', 17, 36, 6, 5, 0.8), rect('co-red', 17, 36, 6, 1.6, 0.6),
-    ...(state === 'working' ? TOOLS[pick(id, TOOLS.length, 1)]() : []),
+    ...(state === 'working' ? TOOLS[look % TOOLS.length]() : []),
   ];
 };
-function figure(role, state, id) {
+function figure(role, state, look = 0) {
   const bust = (cls, box, ...kids) => el('svg', { viewBox: box, class: `bust ${cls}`, 'aria-hidden': 'true' }, ...kids);
   // The best mug in the office, in two halves.
   if (state === 'failed') return bust('co-smashed', '0 0 40 40', oval('co-puddle', 20, 33, 15, 3.5), group({ transform: 'rotate(-14 13 24)' }, part('co-white', 'M8 13H19L16.5 17.5L20 21L16.5 25.5L18.5 32H11C9 32 8 31 8 29Z'), line('co-l-white', 'M8 17C2.5 16 2.5 27 8 26', 2.2)), group({ transform: 'rotate(17 27 24)' }, part('co-white', 'M22.5 14H31V30C31 32 30 33 28 33H22L20 26.5L23.5 22L20 18.5Z')), words('co-t-red', 14, 27, 7, '#'), words('co-t-red', 26.5, 28, 7, '1'), line('co-l-white', 'M20 9V6M14.5 9.5L12.5 7M25.5 9.5L27.5 7', 1.3));
-  if (role === 'boss') return bust('co-manager', '-2 -3 46 46', ...manager());
+  if (role === 'boss') return bust('co-manager', '-1 -8 48 48', ...MANAGERS[look % MANAGERS.length]());
   const shown = ['done', 'quiet'].includes(state) ? state : 'working';
-  return bust('co-intern', '-6 -5 46 46', group({ transform: 'translate(40 1.5) scale(-1 1)' }, ...intern(shown, id)),
+  return bust('co-intern', '-6 -5 46 46', group({ transform: 'translate(40 1.5) scale(-1 1)' }, ...intern(shown, look)),
     ...(shown === 'done' ? [part('zed', 'M4 14H9L4 20H9M12 5.5H15.5L12 10H15.5')] : shown === 'quiet' ? [circle('co-white', -0.5, 12, 1.3), circle('co-white', 3.7, 12, 1.3), circle('co-white', 7.9, 12, 1.3)] : []));
 }
 
@@ -225,10 +227,12 @@ function scene(total, fresh) {
     part('co-front', 'M0 231H1600V260H0Z'), part('co-edge', 'M0 232H1600'));
 }
 
-// ---------- checking in: the manager rolls from desk to desk on an office chair, and the interns type like mad while watched ----------
+// ---------- checking in: the manager rolls from desk to desk on an office chair and shouts through a megaphone, and the interns type like mad while watched ----------
 const between = ([a, b]) => a + Math.random() * (b - a);
 const ROLL = [62, 88]; // px a second on average
 const HOVER = [2600, 5200]; // ms of looking over a shoulder
+const YELL = 1600; // ms of shouting into the megaphone
+const HOLD = 450; // ms it is in sight before and after
 const KICKS = 3; // pushes with the feet for one trip
 const rounds = new Map(); // session -> { at, from, to, start, end, rest, sid: the intern being watched }, so a redraw finds the chair where it was
 const rolling = (t) => { const k = Math.min(KICKS - 1, Math.floor(t * KICKS)); const q = t * KICKS - k; return (k + 1 - (1 - q) ** 2.4) / KICKS; }; // off with a push, slower, another push
@@ -236,15 +240,16 @@ function visit(boss, now, passed) {
   const { sid, node, desks, low, high } = boss;
   if (still() || !boss.row) { rounds.delete(sid); return [0, 0]; }
   let r = rounds.get(sid);
-  if (!r) rounds.set(sid, r = { at: [0, 0], from: [0, 0], to: [0, 0], start: 0, end: 0, rest: now + 900, sid: null, shown: [0, 0] });
+  if (!r) rounds.set(sid, r = { at: [0, 0], from: [0, 0], to: [0, 0], start: 0, end: 0, rest: now + 900, yell: 0, sid: null, shown: [0, 0] });
   if (node.matches(':hover, :has(:focus-visible)')) { // waits, so that the box can be clicked, and carries on from the same spot
-    r.start += passed; r.end += passed; r.rest += passed;
+    r.start += passed; r.end += passed; r.rest += passed; r.yell += passed;
     return r.shown;
   }
   const go = (x, y, who) => {
     const to = [x, Math.min(high, Math.max(low, y))];
     const far = Math.hypot(to[0] - r.at[0], to[1] - r.at[1]);
     Object.assign(r, { from: r.at, to, sid: who, start: now, end: now + Math.max(900, (far / between(ROLL)) * 1000) });
+    r.yell = r.end + 300;
     r.rest = r.end + between(HOVER);
   };
   if (!desks.length) { if (r.to[0] || r.to[1]) go(0, 0, null); } // back to the corner office
@@ -264,6 +269,25 @@ function visit(boss, now, passed) {
   }
   r.shown = [r.at[0] + dx, r.at[1] + dy];
   return r.shown;
+}
+/** How far the manager is into shouting at somebody, from 0 to 1, or null. */
+function yelling(sid, now) {
+  const r = rounds.get(sid);
+  const into = r?.sid ? (now - r.yell) / YELL : -1;
+  return into >= 0 && into < 1 ? into : null;
+}
+/** How much of the megaphone there is: it comes out just before the shouting, and is put away just after. */
+function raised(sid, now) {
+  const r = rounds.get(sid);
+  return r?.sid ? Math.max(0, Math.min(1, (now - r.yell + HOLD) / 200, (r.yell + YELL + HOLD - now) / 200)) : 0;
+}
+/** Has the manager shout at the intern being watched, at least `after` ms from the words: { wait, agent }, see banter.js. */
+export function nextShout(sid, after) {
+  const now = Date.now();
+  const r = rounds.get(sid);
+  if (!r?.sid) return { wait: after }; // nobody moves: words only
+  if (now >= r.end) { r.yell = now + HOLD; r.rest = Math.max(r.rest, now + YELL + 3 * HOLD); }
+  return { wait: Math.max(0, r.end - now) + after, agent: r.sid };
 }
 // Typing: a rattle of keys, a pause for thought, and now and then the return key, with feeling. Follows from the clock.
 const chance = (seed, k) => { const x = Math.sin((seed + 1) * 12.9898 + (k % 9973) * 78.233) * 43758.5453; return x - Math.floor(x); };
@@ -289,6 +313,11 @@ function move(now, passed) {
       const share = was + Math.sign(goal - was) * Math.min(Math.abs(goal - was), passed / 400);
       zeal.set(s.sid, share);
       s.own = share ? type(now, s.sid).map((v) => v * share) : [0, 0];
+      const blast = rounds.get(s.lead.sid)?.sid === s.sid ? yelling(s.lead.sid, now) : null;
+      if (blast != null && share) { // blown back a little, and rattled
+        const force = Math.sin(blast * Math.PI) * share;
+        s.own = [s.own[0] + force * (5 + 2 * Math.sin(now / 24)), s.own[1] + force * 1.5 * Math.sin(now / 19)];
+      }
       s.at = s.parent ? [s.own[0] + s.parent.at[0], s.own[1] + s.parent.at[1]] : s.own; // agents of an agent move along with it
     }
     const [x, y] = s.own;
@@ -305,9 +334,12 @@ const PER_CHAR = 4.3; // px, about
 let stage = []; // who moves: { node, sid, at: [x, y] }, parents first
 let fans = []; // the tapes from one box: { a, from, stacked, roll, runs: [{ b, to, tape, pin, working, seed, mails }] }
 let ids = 0;
+const aims = new Map(); // session -> where the megaphone points, in degrees
 let running = false;
 let before = 0;
 const mail = () => group({ class: 'co-email' }, rect('co-letter', -9, -6.5, 18, 13, 1.5), part('co-crease', 'M-8.5 -5.5L0 1L8.5 -5.5'), circle('co-dot', 8.5, -6, 3.2));
+const megaphone = () => group({ class: 'co-megaphone' }, line('co-l-dark', 'M9 5L7 13', 4), part('co-gold', 'M4 -4.5L23 -13V13L4 4.5Z'), part('co-shade', 'M4 0L23 0V13L4 4.5Z'), rect('co-white', 21.5, -14.5, 5, 29, 2.5), rect('co-dark', -2, -5.5, 8, 11, 2));
+const WAVES = 4;
 /** Draws the red tape of every session on the board. Needs the board to be on the page, as it measures the boxes. */
 export function drawTape(live) {
   live.querySelectorAll('.co-links').forEach((s) => s.remove());
@@ -351,7 +383,8 @@ function tapes(o, owner, boxes, link, known) {
   const lead = owner.classList.contains('session');
   const a = stacked ? { x: Math.max(from.left - o.left + 8, rects[0].left - o.left - 20), y: from.bottom - o.top + 4 }
     : { x: from.right - o.left + 7, y: from.top - o.top + (lead ? from.height / 2 : link) };
-  const fan = { a, from: known.get(owner), stacked, roll: group({ class: 'co-roll' }, circle('co-reel', 0, 0, stacked ? 6 : 8), circle('co-core', 0, 0, stacked ? 2.6 : 3.6)),
+  const loud = lead && !stacked && boxes.some((b) => b.classList.contains('working')) ? { x: from.right - o.left + 3, y: from.top - o.top + 24, horn: megaphone(), waves: Array.from({ length: WAVES }, () => part('co-wave', 'M0 0')) } : null;
+  const fan = { a, from: known.get(owner), stacked, loud, roll: group({ class: 'co-roll' }, circle('co-reel', 0, 0, stacked ? 6 : 8), circle('co-core', 0, 0, stacked ? 2.6 : 3.6)),
     runs: boxes.map((box, i) => ({ b: { x: rects[i].left - o.left - 5, y: rects[i].top - o.top + link }, to: known.get(box), working: box.classList.contains('working'), seed: pick(box.dataset.sid, 1000, 11) })) };
   for (const run of fan.runs) {
     const longest = Math.hypot(run.b.x - a.x, o.height) * 1.1;
@@ -364,16 +397,37 @@ function tapes(o, owner, boxes, link, known) {
     run.mails = Array.from({ length: run.working ? Math.ceil(longest / APART) + 1 : 1 }, mail);
   }
   fans.push(fan);
-  return [...fan.runs.toSorted((p, q) => p.working - q.working).map((run) => group({ class: `co-run${run.working ? ' working' : ''}` }, ...run.tape, run.print, ...run.mails, run.pin)), fan.roll]; // the busy ones in front
+  return [...fan.runs.toSorted((p, q) => p.working - q.working).map((run) => group({ class: `co-run${run.working ? ' working' : ''}` }, ...run.tape, run.print, ...run.mails, run.pin)), fan.roll, ...(loud ? [...loud.waves, loud.horn] : [])]; // the busy ones in front
+}
+/** Holds up the megaphone at the top of the box, clear of the tape, turns it to whoever is being watched, and sends the sound over. */
+function shout({ horn, waves }, sid, start, target, now, passed) {
+  const goal = target ? Math.max(-60, Math.min(60, Math.atan2(target.y - start.y, target.x - start.x) * 180 / Math.PI)) : 0;
+  const was = aims.get(sid) ?? goal;
+  const aim = was + (goal - was) * Math.min(1, passed / 220);
+  aims.set(sid, aim);
+  const into = target ? yelling(sid, now) : null;
+  const out = raised(sid, now);
+  horn.style.opacity = out.toFixed(2);
+  const force = into == null ? 0 : Math.min(1, into * 8, (1 - into) * 8);
+  horn.setAttribute('transform', `translate(${f1(start.x)} ${f1(start.y)}) rotate(${f1(aim + force * 3 * Math.sin(now / 21))}) scale(${((0.4 + 0.6 * out) * (1 + force * 0.12)).toFixed(3)})`);
+  const reach = target ? Math.max(20, Math.hypot(target.x - start.x, target.y - start.y) - 34) : 0;
+  waves.forEach((w, k) => {
+    const q = into == null ? 0 : (into * 2.5 + k / WAVES) % 1;
+    const size = 9 + 13 * q;
+    w.style.opacity = (force * Math.sin(q * Math.PI)).toFixed(2);
+    w.setAttribute('d', `M0 ${f1(-size)}Q${f1(size * 0.8)} 0 0 ${f1(size)}`);
+    w.setAttribute('transform', `translate(${f1(start.x)} ${f1(start.y)}) rotate(${f1(aim)}) translate(${f1(30 + reach * q)} 0)`);
+  });
 }
 /** Puts everybody, the tape and the emails where they belong at this moment. */
 function send(now, passed) {
   move(now, passed);
-  for (const { a, from, stacked, roll, runs } of fans) {
+  for (const { a, from, stacked, loud, roll, runs } of fans) {
     const start = { x: a.x + from.at[0], y: a.y + from.at[1] };
     const ends = runs.map(({ b, to }) => ({ x: b.x + to.at[0], y: b.y + to.at[1] }));
     const reach = Math.max(1, ...ends.map((b) => Math.abs(b.y - start.y)));
     roll.setAttribute('transform', `translate(${f1(start.x)} ${f1(start.y)})`);
+    if (loud) shout(loud, from.sid, { x: loud.x + from.at[0], y: loud.y + from.at[1] }, ends[runs.findIndex((run) => run.to.sid === rounds.get(from.sid)?.sid)], now, passed);
     runs.forEach((run, i) => {
       const lively = run.working && !still();
       const row = course(start, ends[i], 0.6 - 0.32 * (Math.abs(ends[i].y - start.y) / reach), stacked);

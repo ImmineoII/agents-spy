@@ -41,12 +41,15 @@ Choose one at the top right.
 
 | Theme | Sessions and agents | Tokens build |
 |---|---|---|
-| Egypt (first choice in a new browser) | Overseer and slaves, with chains and a whip | Pyramids |
-| Orchestra | Conductor and musicians, linked by staves with travelling notes | Concert halls |
-| Hell's Kitchen | Head chef and line cooks, linked by ticket rails with travelling orders | Dishes |
-| Santa's Workshop | Santa and his elves, linked by strings of lights that run towards whoever is at work | Toys |
-| Corporate Inc | A middle manager and the interns, linked by red tape that carries urgent emails | Pointless monuments |
+| Egypt (first choice in a new browser) | Pharaohs, a queen and a jackal over their slaves, with chains and a whip | Pyramids |
+| Orchestra | Conductors and musicians, linked by staves with travelling notes | Concert halls |
+| Hell's Kitchen | Head chefs and line cooks, linked by ticket rails with travelling orders | Dishes |
+| Santa's Workshop | Santa, Mrs Claus, Father Christmas or a snowman, and the elves, linked by strings of lights that run towards whoever is at work | Toys |
+| Corporate Inc | Middle managers with a megaphone and the interns, linked by red tape that carries urgent emails | Pointless monuments |
 | Default | Plain boxes and lines | Nothing |
+
+Every theme has 4 different sessions and 12 different agents. The sessions of a project, and the agents of a session, only look alike once all
+of them are in use.
 
 The arrow at the right above the board hides the banner, and brings it back.
 

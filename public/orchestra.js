@@ -10,41 +10,79 @@ export const group = (attrs, ...kids) => el('g', attrs, ...kids);
 export const HEAD = 'M12 17C11.500 10 16 6.800 21 6.800C26 6.800 28 10.500 28.200 14.600L31.400 19.300C31.600 20 30.300 20.200 29.400 20.300L29.900 21.800 29 22.700 29.500 23.900C29.400 25.600 28.600 26.600 27 26.800L23.500 27.200V33.500H15V26C13 23.500 12.200 20.500 12 17Z';
 const coat = () => [part('coat', 'M1 40C3 34.500 9.500 32 16 31L23.500 31C29.500 32 34.500 35 36 40Z'), part('shirt', 'M17.500 31.500L24 31.300 27.500 40H21Z')];
 export const EYE = 'M23.700 17.800C24.700 16.700 26.500 16.700 27.500 17.900C26.500 18.700 24.700 18.700 23.700 17.800Z';
-// The conductor: silver hair swept back, tailcoat and white tie, the baton raised.
-const conductor = () => [
-  ...coat(), part('skin', HEAD),
-  part('silver', 'M28.300 11.500C27.500 6.500 22.500 3.300 16.500 4.300C9 5.500 5.500 11 6.300 17C4.800 19.500 4.500 23 6.500 26C8.300 28.300 11.500 28.800 14.500 27.500C16.500 24.500 16.200 21.500 17.800 18.500C19.300 15.500 20 13 23 12.300C25 11.800 26.800 12.300 28.300 11.500Z'),
-  part('lines', 'M10 12C13 8.500 18 7.300 23 8.300M8.500 18C10.500 14.500 13.500 12 17 11M8.500 23.500C10 20.500 12 18.500 14 17'),
-  part('inkfill', EYE), part('ink', 'M23 15.300C24.500 14.200 26.300 14.200 27.700 15.200M27.300 24.200L29.300 24'),
-  part('shirt', 'M20.500 31.300L25.500 29.300V34L20.500 32.500ZM25 31L29.800 29.200V34Z'), group({ class: 'beat' }, part('baton', 'M33 36L38 12.500'), part('cork', 'M32.700 37.500L33.300 34.500')),
-];
-// A player: hair and instrument depend on who it is.
+// The twelve people who work in every illustrated theme, each in the clothes of the theme: nobody looks like anybody else.
 const HAIR = [
   ['M12 18.500C9.500 9 15.500 4.300 21.500 5C26 5.500 28.500 8.500 28.300 11.800C23.500 12.300 20.500 13.500 18.800 17.500L15.500 20.500Z', 'M12.500 11a4.800 4.800 0 1 0-9.600 0 4.800 4.800 0 1 0 9.600 0Z'], // a bun
   ['M12.500 21C10 11.500 13 5 21 5C26.500 5 28.800 8.500 28.300 11.500C24.500 10.500 20.500 11 19 13L17.800 18.500 15.500 18Z'], // short
   ['M28.500 11.500C30 8 27 4.500 23.500 5.300C21.500 2.800 17 3 15.500 5.300C11.500 4.800 8.800 8 10 11.500C7.300 13.500 7.500 17.800 10 19.300C9.800 22.500 12.500 24.500 15 23.500L17.500 18.500C18.500 15 21 12.500 28.500 11.500Z'], // curls
   ['M28.300 11.800C27.500 6.500 23.500 4.300 18.500 5C10.500 6 9 13 9.500 20C9.800 25.500 7.500 28.500 6 31C10.500 33 15.500 31.500 16.500 28C17 23.500 17 20 18.800 16.800C20.500 13.500 24 12.800 28.300 11.800Z'], // long
+  ['M12 19C9.500 11 12 5.500 17 5C19 1 27 .500 30 5C30.500 8.500 29 10.500 27.500 11.500C23 10.500 20 12 18.500 16L15.500 20.500Z'], // a quiff
+  ['M12.500 20C10 11 13.500 4.600 21 4.600C26 4.600 28.500 8 28.300 11.500C23.500 11.500 20.500 13 18.500 17L15.500 20.500Z', 'M12 10C5 8 1.500 13 3 18.500C4 22.500 2.500 24.500 .500 25.500C6 27.500 9.500 24.500 9.500 20C9.500 17 10 15.500 12.500 15.500Z'], // a ponytail
+  ['M28.600 11.800C32 6 27 -.500 20 -.500C10 -1 3.500 5 4.500 13C4 20 8.500 25 14.500 23.500L17.500 18C19 14.500 23 12.500 28.600 11.800Z'], // an afro
+  ['M28.600 13.500C29 6.500 24 4 18.500 4.500C10 5.300 7.500 12 7.800 19C8 23 7.500 25.500 7.500 27.500C11.500 28.500 15.500 28 17.500 26.500C18.300 23 18 19.500 19 14.500C21.500 14.500 25 14.500 28.600 13.500Z'], // a bob with a fringe
+  ['M12.300 14C9 15.500 9 22.500 12.800 25.500L15.500 24C17 21.500 17.400 18.500 17 16.500C15.300 16.500 13.500 15.800 12.300 14Z'], // bald on top
+  ['M12.400 19C10.800 10 15.500 6 21 6C26 6 28.300 8.500 28.300 11.300C24 10.500 19.500 11.500 18.500 15L17 18.500L12.800 19.500Z'], // cropped
+  ['M12.500 20C10 11 13.500 4.600 21 4.600C26 4.600 28.500 8 28.300 11.500C23.500 11.500 20.500 13 18.500 17L15.500 20.500Z', 'M12.500 16C9 16.500 7 19 8 21.500C6 23 6 25.500 7.500 27C6 29 6.500 31.500 8 33L6.500 37L11 35.500C12.500 33 12 30.500 11 29C12.500 27 12 24.500 11 23C12.500 21 14 19 12.500 16Z'], // a plait
+  ['M12.500 21C9 17 8 13 9 10L5.500 9L10 6.500L8.500 2.500L13.500 3.800L15 0L18.500 2.800L22 -.500L23.800 3L28.500 1.500L27.500 5.500C28.500 7.500 28.600 9.500 28.300 11.800C24 11 20 12.500 18.800 16.500L15.800 20.500Z'], // spikes
 ];
+export const GLASSES = 'M29 17.800A3 3 0 1 1 23 17.800A3 3 0 1 1 29 17.800M23 17.500L17.500 16.700';
+export const BEARD = 'M16.500 18C15.500 23 17.500 30.500 23.500 31C28 31 30.500 27.500 29.600 23.800C28 22.600 26 22.300 24.500 23C21.500 23 19 21.500 16.500 18Z';
+export const MOUSTACHE = 'M30.800 21.300C28 20.500 24.500 21.500 22 25C25.500 25.800 29 24.800 31 23Z';
+const PEOPLE = [ // colour of the hair, tone of the skin, and what else there is to see
+  [0, 0], [1, 1, 'glasses'], [2, 0], [1, 2], [3, 0], [0, 1, 'earring'], [1, 3, 'earring'], [2, 0, 'glasses'], [4, 0, 'moustache'], [1, 3, 'beard'], [3, 1], [5, 2],
+];
+/** Worker number `look`: { skin: a class, tint: the class of the hair, hair, face: beard, glasses and so on }. */
+export function person(look) {
+  const [colour, tone, extra] = PEOPLE[look % PEOPLE.length];
+  const tint = `hair-${colour}`;
+  const more = { glasses: ['specs', GLASSES], beard: [tint, BEARD], moustache: [tint, MOUSTACHE], earring: ['earring', 'M17.300 23.300V23.300'] }[extra];
+  return { skin: `skin tone-${tone}`, tint, hair: HAIR[look % HAIR.length].map((d) => part(tint, d)), face: more ? [part(...more)] : [] };
+}
+// The four conductors, all in tails and white tie with the baton raised.
+const inTails = (skin, ...head) => [
+  ...coat(), part(skin, HEAD), part('inkfill', EYE), part('ink', 'M23 15.300C24.500 14.200 26.300 14.200 27.700 15.200M27.300 24.200L29.300 24'), ...head,
+  part('shirt', 'M20.500 31.300L25.500 29.300V34L20.500 32.500ZM25 31L29.800 29.200V34Z'), group({ class: 'beat' }, part('baton', 'M33 36L38 12.500'), part('cork', 'M32.700 37.500L33.300 34.500')),
+];
+const CONDUCTORS = [
+  () => inTails('skin', // silver hair swept back
+    part('silver', 'M28.300 11.500C27.500 6.500 22.500 3.300 16.500 4.300C9 5.500 5.500 11 6.300 17C4.800 19.500 4.500 23 6.500 26C8.300 28.300 11.500 28.800 14.500 27.500C16.500 24.500 16.200 21.500 17.800 18.500C19.300 15.500 20 13 23 12.300C25 11.800 26.800 12.300 28.300 11.500Z'),
+    part('lines', 'M10 12C13 8.500 18 7.300 23 8.300M8.500 18C10.500 14.500 13.500 12 17 11M8.500 23.500C10 20.500 12 18.500 14 17')),
+  () => inTails('skin tone-1', // a high chignon with a gold comb, and red lips
+    part('hair-1', 'M16.500 5.500C10 6 5.500 2 9 -1C13 -3.500 20.500 -1.500 20 3.500Z'), part('hair-1', HAIR[1][0]), part('brass-line', 'M12.500 6.500L19.500 4.300'), part('rose', 'M26.300 24.300C27.300 22.800 28.800 22.600 30 23.300C29.300 25 27.800 25.500 26.300 24.300Z'), part('earring', 'M17.300 23.300V26')),
+  () => inTails('skin', // bald, with a monocle and a beard to be proud of
+    part('silver', HAIR[8][0]), part('silver', 'M16 18C14 25 15 34 22 37.500C27.500 36 31.500 30 29.800 23.800C28 22.300 26 22 24.500 22.800C21.500 23 18.500 21.500 16 18Z'), part('lines', 'M19 26C19 29 20 32 22 34M23.500 26.500C23.500 29 24 31 25 32.500'), part('ink', 'M25.800 24.300L29.300 24'),
+    part('monocle', 'M28.700 17.800A3 3 0 1 1 22.700 17.800A3 3 0 1 1 28.700 17.800M23.300 20C22 23 21.500 27 22.500 31')),
+  () => inTails('skin tone-3', // a silver cloud of hair, gold spectacles and a red scarf
+    part('silver', HAIR[6][0]), part('monocle', GLASSES), part('rose', 'M14 28.500L24.500 28L25.500 31.500L20 34L18.500 40H12.500L14.500 33Z')),
+];
+// What the players play.
 const PLAYS = [
   () => [part('wood', 'M24.500 27.500C27 24.500 31 26 31.500 28.500C33.500 27.500 37 29 36.500 32.500C36 35.500 31.500 36 30 33.800C27.500 35 23 31.500 24.500 27.500Z'), part('string', 'M27 29.500L44 36'), part('baton', 'M22 38.500L37.500 21')], // violin
   () => [part('brass-line', 'M29.800 22.800H37M33 25.500H39'), part('brass', 'M35 21.200L43 16.500V29.500L35 24.500Z'), part('brass-line', 'M31.500 20.500V27.500M34 20.500V27.500')], // trumpet
   () => [part('silver-line', 'M26.500 24.800L43 27.200'), part('inkdots', 'M32.500 25.700V25.700M35.500 26.100V26.100M38.500 26.500V26.500')], // flute
   () => [part('black-line', 'M29.800 23.300L37.500 38'), part('keys', 'M32 27.300V27.300M33.600 30.400V30.400M35.200 33.500V33.500'), part('silver-line thin', 'M36.500 39.500L39.500 38')], // clarinet
   () => [part('brass-line', 'M35.500 16.500L41 27H30.500Z'), part('string', 'M35.500 16V10'), part('silver-line thin', 'M30 32.500L33.800 28.500')], // triangle
+  () => [part('brass', 'M31 38.500L38.500 12C42 12.500 44 16 43 20L39.500 38.500Z'), part('cavity', 'M33.800 36L39.300 16.500C41 17.500 41.200 19 40.900 20.500L37.800 36Z'), part('string', 'M36 29V36M38 22V35M40 18.500V25')], // harp
+  () => [part('rose', 'M29 29H44V39.500H29Z'), part('string', 'M29 29H44M29 39.500H44M30 30L34 38.500L37 30L40 38.500L43.500 30'), part('baton', 'M30 18L36.500 28M43.500 17.500L38.500 28')], // drum
+  () => [part('brass', 'M33.500 14.500C36.500 17 37 29 34 33C31 29 31 18 33.500 14.500Z'), part('brass', 'M41 14.500C38.500 18 38.500 29 41.500 33C44 29 44 18 41 14.500Z'), part('string', 'M31.500 24H28.500M43.300 24H45')], // cymbals
+  () => [part('brass-line', 'M29.800 23C32 22 34 22 36 23.500M41.500 28.500A5 5 0 1 1 31.500 28.500A5 5 0 1 1 41.500 28.500'), part('brass', 'M33.500 31.500L43.500 32.500L37 40.500Z')], // horn
+  () => [part('sax', 'M29.500 23H33L35.500 34C36.500 38 40.500 37 40.500 33'), part('brass', 'M38.500 33.500L37 25.500L44.500 26.500L42.500 33.500Z'), part('keys', 'M34.500 27V27M35.300 30.500V30.500')], // saxophone
+  () => [part('baton', 'M31 39.500L34.500 27M38 39.500L40 24'), part('rose', 'M38.500 22.500a3.800 4.600 0 1 0-7.600 0 3.800 4.600 0 1 0 7.600 0Z'), part('brass', 'M44.500 18.500a3.800 4.600 0 1 0-7.600 0 3.800 4.600 0 1 0 7.600 0Z')], // maracas
+  () => [part('rose', 'M27.500 26.500H32V39H27.500Z'), part('shirt', 'M32 27.500H39.500V38H32Z'), part('rose', 'M39.500 26.500H44V39H39.500Z'), part('snapped-line', 'M34 27.500V38M36 27.500V38M38 27.500V38')], // accordion
 ];
 export const pick = (id, n, salt) => { let x = salt; for (const c of String(id ?? '')) x = (x * 31 + c.charCodeAt(0)) >>> 0; return ((x ^ (x >>> 7)) >>> 0) % n; };
-const player = (state, id) => [
-  ...coat(), part('skin', HEAD), ...HAIR[pick(id, HAIR.length, 7)].map((d) => part(`hair-${pick(id, 3, 3)}`, d)),
+const player = (state, look, { skin, hair, face } = person(look)) => [
+  ...coat(), part(skin, HEAD), ...hair, ...face,
   ...(state === 'done' ? [part('ink', 'M23.500 18.300C24.600 16.800 26.500 16.800 27.500 18.200M25.500 23C26.500 24.600 28 24.500 29.200 23.500'), part('stem', 'M33.500 40L34.500 30'), part('rose', 'M38.800 27.500a4.300 4.300 0 1 0-8.600 0 4.300 4.300 0 1 0 8.600 0Z'), part('petal', 'M33 28.500C33 26 36.500 26 36.500 28C36.500 29.500 34.500 29.700 34.500 28.300')]
     : state === 'quiet' ? [part('ink', 'M23.500 17.700C24.600 19.200 26.500 19.200 27.500 18M27.500 23.900L29.200 24')]
-      : [part('inkfill', EYE), part('ink', 'M23.300 15.200L27.500 15.400'), ...PLAYS[pick(id, PLAYS.length, 1)]()]),
+      : [part('inkfill', EYE), part('ink', 'M23.300 15.200L27.500 15.400'), ...PLAYS[look % PLAYS.length]()]),
   part('shirt', 'M19.500 31.300L24 29.500V33.800ZM23.500 31.300L28 29.500V33.800Z'),
 ];
-function figure(role, state, id) {
+function figure(role, state, look = 0) {
   if (state === 'failed') return el('svg', { viewBox: '0 0 40 40', class: 'bust boss', 'aria-hidden': 'true' }, part('snapped', 'M9 32L18.500 21.500M22 19L31 9M18.500 21.500L20.500 24.500M22 19L19.800 16'), part('cork', 'M8 33.500L11 30'));
-  if (role === 'boss') return el('svg', { viewBox: '0 0 40 40', class: 'bust boss', 'aria-hidden': 'true' }, ...conductor());
+  if (role === 'boss') return el('svg', { viewBox: '-1 -3 43 43', class: 'bust boss', 'aria-hidden': 'true' }, ...CONDUCTORS[look % CONDUCTORS.length]());
   const shown = ['done', 'quiet'].includes(state) ? state : 'working';
-  return el('svg', { viewBox: '-4 0 44 44', class: 'bust player', 'aria-hidden': 'true' }, group({ transform: 'translate(40 1.5) scale(-1 1)' }, ...player(shown, id)), ...(shown === 'quiet' ? [part('zed', 'M4 6H8.500L4 11.500H8.500')] : []));
+  return el('svg', { viewBox: '-4 0 44 44', class: 'bust player', 'aria-hidden': 'true' }, group({ transform: 'translate(40 1.5) scale(-1 1)' }, ...player(shown, look)), ...(shown === 'quiet' ? [part('zed', 'M4 6H8.500L4 11.500H8.500')] : []));
 }
 
 // ---------- status ----------

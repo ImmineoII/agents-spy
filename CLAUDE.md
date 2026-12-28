@@ -64,9 +64,9 @@ colours under `:root[data-theme=<name>]`, give it phrases in `SCRIPTS` in `bante
 
 Every illustrated theme must have all of this, at the standard of the others. `santa.js` and `kitchen.js` are the ones to follow:
 
-1. **A boss** (the session): a portrait of its own that cannot be mistaken for a worker.
-2. **Workers** (the agents): hair, clothes and tool vary with the id, with separate drawings for working, finished and no recent activity.
-   They face the boss. A failed box shows a broken object instead of a person.
+1. **4 bosses** (the sessions): four different characters in one style, none of which can be mistaken for a worker.
+2. **12 workers** (the agents), each different from the other eleven in every state, also at 42 px: hair, skin, clothes or hat, and a tool of
+   their own. Separate drawings for working, finished and no recent activity. They face the boss. A failed box shows a broken object instead of a person.
 3. **Status icons** for working, needs you, your turn and failed, each a thing from the theme and clear at 18 px.
 4. **Links of its own** between boss and workers, not a recoloured line: something that travels or runs along them towards whoever is
    working, still and faded for the others. They follow boxes that move, and also work stacked on a phone.
@@ -80,6 +80,9 @@ Every illustrated theme must have all of this, at the standard of the others. `s
    and its own words for the count.
 9. **Its place in the docs**: the tables here and in README.md.
 
+- `figure(role, state, look)` draws boss 0 to 3 or worker 0 to 11. `cast()` in `app.js` hands out the numbers, so that the sessions of a
+  project and the agents of a session only repeat once all have been used; a theme never picks by id itself. `person(look)` in `orchestra.js` gives the twelve shared people (hair,
+  skin, glasses, beard): dress them for the theme. **Default follows the same rule**, with 4 session and 12 agent icons in `app.js`.
 - Use `[data-art]` for rules every illustrated theme shares, `[data-theme=<name>]` for one theme.
 - **All stylesheets are always loaded, and class names are global.** Scope artwork rules, and check that a new class is not used
   elsewhere: `.panes` for a glass wall once faded the whole chat.
