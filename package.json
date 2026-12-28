@@ -16,6 +16,7 @@
     "@fontsource-variable/figtree": "^6.0.0",
     "@fontsource-variable/oswald": "^6.0.1",
     "@fontsource-variable/playfair-display": "^6.0.1",
+    "@fontsource/comic-neue": "^6.0.0",
     "@fontsource/marcellus": "^6.0.0",
     "@fontsource/mountains-of-christmas": "^6.0.0",
     "@lydell/node-pty": "1.2.0-beta.19",

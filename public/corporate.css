@@ -1,0 +1,90 @@
+/* The Corporate Inc look: overtime (dark: an empty office, screens still on) and nine o'clock sharp (light: grey carpet, blue ties).
+   The layout comes from egypt.css, which all illustrated themes share. Portraits share a few colours with orchestra.css (.bust). */
+@font-face { font-family: "Comic Neue"; src: url(/fonts/comic.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+:root[data-theme=corporate] {
+  --bg: light-dark(#f1f2f5, #17181d);
+  --panel: light-dark(#ffffff, #21232b);
+  --sunk: light-dark(#e2e5eb, #1b1d23);
+  --line: light-dark(#cdd2dc, #3a3e4b);
+  --ink: light-dark(#1f2430, #eef0f5);
+  --dim: light-dark(#586073, #a6acbb);
+  --accent: light-dark(#2456b8, #8ab4ff);
+  --on-accent: light-dark(#ffffff, #0c1a38);
+  --work: light-dark(#1a6e50, #6fd6a8);
+  --needs: light-dark(#8a5200, #ffc65c);
+  --needs-bg: light-dark(#fdf0d6, #2f2a20);
+  --bad: light-dark(#b3242e, #ff9296);
+  --note: light-dark(#ffef9e, #f4e28c); --note-line: light-dark(#dcc658, #c4ae4d); --note-ink: #6b5608;
+  --term: #17181d;
+  --link-y: 34px;
+  --display: "Comic Neue", "Comic Sans MS", "Trebuchet MS", sans-serif;
+}
+/* The house font. It was chosen by a committee, and only has a bold weight here. */
+[data-theme=corporate] :is(h2, .picker, .card h3, .termbar strong, .choices > strong, .note .row strong) { font-weight: 700; }
+[data-theme=corporate] .welcome strong { font-weight: 700; font-size: 29px; }
+[data-theme=corporate] .site strong { color: light-dark(#1d3f86, #e6edff); font-weight: 700; font-size: 31px; }
+[data-theme=corporate] .site p { color: light-dark(#4b5366, #c2c8d6); max-width: 360px; }
+[data-theme=corporate] .meter { background: light-dark(#d3d8e1, #343845); }
+
+/* used in several places */
+.co-line { fill: none; stroke-linecap: round; stroke-linejoin: round; } .co-words { font-family: Figtree, system-ui, sans-serif; font-weight: 800; stroke: none; }
+.co-t-dark { fill: #262b36; } .co-t-red { fill: #cc2f36; } .co-t-white { fill: #ffffff; } .co-t-blue { fill: #2f6bd0; } .co-t-alert { fill: #ff7a6b; }
+.co-navy { fill: #2b3b66; } .co-lapel { fill: #1f2c50; } .co-blue { fill: #3f7be0; } .co-sky { fill: #8fc3f5; } .co-red { fill: #d8383f; } .co-red-deep { fill: #b3262e; } .co-gold { fill: #f0b93a; } .co-gold-deep { fill: #c48b1e; } .co-gold-pale { fill: #ffdf8a; } .co-green { fill: #3a9c69; } .co-green-deep { fill: #2a774f; } .co-green-grey { fill: #7f9a8d; } .co-plum { fill: #8658b8; } .co-orange { fill: #ea8237; } .co-yellow { fill: #ffe06b; } .co-pink { fill: #ff9fbb; }
+.co-white { fill: #fbfcfe; } .co-paper { fill: #ece6d6; } .co-grey { fill: #a9b2c0; } .co-grey-pale { fill: #d3d9e2; } .co-grey-deep { fill: #858f9f; } .co-dark { fill: #3a414f; } .co-ink { fill: #20242d; } .co-ink-pale { fill: #4c5465; } .co-wood { fill: #a9784c; } .co-brown { fill: #8d5a35; } .co-brown-deep { fill: #734628; } .co-coffee { fill: #6b4129; } .co-leather { fill: #5a4a49; } .co-leather-pale { fill: #6f5c5a; }
+.co-l-white { stroke: #fbfcfe; } .co-l-paper { stroke: #ddd4bd; } .co-l-yellow { stroke: #ffe06b; } .co-l-grey { stroke: #97a1b1; } .co-l-dark { stroke: #3a414f; } .co-l-ink { stroke: #2a2320; } .co-l-red { stroke: #d8383f; } .co-l-blue { stroke: #3f7be0; } .co-l-green { stroke: #3a9c69; } .co-l-gold { stroke: #f0b93a; } .co-l-gold-deep { stroke: #d9a02c; } .co-l-brown { stroke: #734628; } .co-l-wood { stroke: #8a6039; } .co-l-coffee { stroke: #6b4129; } .co-l-dim { stroke: #0000003d; } .co-l-glint { stroke: #ffffff8c; }
+.co-shade { fill: #00000024; } .co-glare { fill: #ffffff73; } .co-l-box { fill: #ffffff2e; }
+
+/* portraits */
+[data-theme=corporate] .badge.figure { width: 46px; height: 46px; background: #7d93bd; border-color: light-dark(#5f76a3, #97abd1); } [data-theme=corporate] .agent .badge.figure { width: 42px; height: 42px; background: #6b7382; border-color: light-dark(#565e6d, #8b93a3); }
+[data-theme=corporate] .agent.done .badge.figure { background: #3f4a66; border-color: light-dark(#3f4a66, #65718f); } [data-theme=corporate] .failed .badge.figure { background: #59606e; border-color: #7b8291; }
+.co-pale { fill: #f3c4a4; } .co-tan { fill: #d99e6c; } .co-deep { fill: #9a6442; } .co-flush { fill: #ea9384; } .co-comb { fill: #7a5232; } .co-l-comb { stroke: #7a5232; } .co-l-bags { stroke: #b98d78; } .co-l-steam { stroke: light-dark(#8a93a5, #ffffff); } .bust .co-l-steam { stroke: #ffffff; } .co-puddle { fill: #6b4129; } .co-drop { fill: #a5d8ff; }
+[data-theme=corporate] .working .co-sip .co-l-steam { animation: co-steam 2.4s ease-in-out infinite; animation-delay: var(--sync, 0s); }
+@keyframes co-steam { 0%, 100% { opacity: .35; transform: translateY(1px); } 50% { opacity: 1; transform: translateY(-1px); } }
+[data-theme=corporate] .agent.quiet .bust { opacity: .7; }
+
+/* status */
+.co-loading { color: var(--work); height: 17px; } .mark.co-loading path { stroke: currentColor; stroke-width: 2.6; } .co-spin { transform-origin: 11px 11px; animation: co-turn 1s steps(8) infinite; animation-delay: var(--sync, 0s); }
+@keyframes co-turn { to { transform: rotate(360deg); } }
+.co-urgent { color: var(--needs); height: 17px; animation: co-nag 1.8s ease-in-out infinite; animation-delay: var(--sync, 0s); } .co-mail { fill: currentColor; } .co-fold { fill: none; stroke: var(--needs-bg); stroke-linejoin: round; } .co-alert { fill: #d8303a; stroke: var(--panel); stroke-width: 1.4; } .co-bang { fill: none; stroke: #ffffff; stroke-linecap: round; }
+@keyframes co-nag { 0%, 50%, 100% { transform: none; } 8%, 24% { transform: translateX(-1.5px); } 16%, 32% { transform: translateX(1.5px); } }
+.co-hand { color: var(--accent); stroke-linecap: round; stroke-linejoin: round; } .co-palm { fill: color-mix(in srgb, currentColor 20%, transparent); stroke: currentColor; } .co-lines { fill: none; stroke: currentColor; } .mark.co-hand path { stroke-width: 1.7; }
+.co-burning { color: var(--bad); } .co-body { fill: color-mix(in srgb, currentColor 18%, transparent); stroke: currentColor; stroke-linejoin: round; } .mark.co-burning path { stroke-width: 1.7; } .co-flame { fill: light-dark(#e8761e, #ffb04d); }
+
+/* the ornament in the header line */
+.winged.co-clips { fill: none; } .winged .co-clip { stroke: light-dark(#7b869b, #a9b4ca); stroke-width: 1.3; stroke-linecap: round; } .winged .co-knot { fill: var(--accent); stroke: none; }
+
+/* the banner */
+.co-wall-a { stop-color: light-dark(#f1f2f5, #17181d); } .co-wall-b { stop-color: light-dark(#d9dde6, #2b2e3a); }
+.co-side-a { stop-color: light-dark(#f1f2f5, #17181d); } .co-side-b { stop-color: light-dark(#f1f2f500, #17181d00); }
+.co-out-a { stop-color: light-dark(#9fc8ee, #10162e); } .co-out-b { stop-color: light-dark(#e3f0fb, #4a3f6b); }
+.co-moon { fill: light-dark(#fff6cf, #f3e8c4); } .co-block { fill: light-dark(#a9bacf, #1c2138); } .co-window { fill: light-dark(#dbe7f3, #ffd98a); } .co-window.late { animation: co-late 9s steps(1) infinite; }
+@keyframes co-late { 0%, 55% { opacity: 1; } 56%, 100% { opacity: .12; } }
+.co-frame { fill: none; stroke: light-dark(#8b95a7, #4b5163); stroke-width: 3.5; stroke-linejoin: round; } .co-blinds { fill: none; stroke: light-dark(#ffffffcc, #6b728699); stroke-width: 1.6; } .co-sill { fill: light-dark(#a3adbd, #565d70); }
+.co-l-cord { stroke: light-dark(#8b95a7, #6b7286); } .co-tube { fill: light-dark(#ffffff, #f2f7ff); stroke: light-dark(#b3bccb, #7b839a); stroke-width: 1; } .co-beam-a { stop-color: light-dark(#ffffffb3, #dbe6ff40); } .co-beam-b { stop-color: light-dark(#ffffff00, #dbe6ff00); }
+.co-lamp.tired { animation: co-flicker 7s linear infinite; } @keyframes co-flicker { 0%, 60%, 64%, 67%, 74%, 77%, 100% { opacity: 1; } 62%, 65.5% { opacity: .3; } 70% { opacity: .45; } 75.5% { opacity: .25; } }
+.co-rim { fill: light-dark(#6d778a, #565d70); } .co-dial { fill: light-dark(#ffffff, #e9edf5); } .co-second { animation: co-tock 2s steps(1) infinite; } @keyframes co-tock { 0% { transform: none; } 50% { transform: rotate(6deg); } }
+.co-board { fill: light-dark(#ffffff, #dfe4ed); stroke: light-dark(#8b95a7, #6b7286); stroke-width: 1.5; }
+.co-cabinet { fill: light-dark(#ffffff, #b9c1cf); stroke: light-dark(#b3bccb, #8a93a6); stroke-width: 1; } .co-water { fill: light-dark(#a8d3f5, #6ea6d8); fill-opacity: .85; } .co-bubble, .co-blub { fill: #ffffffb3; } .co-blub { animation: co-blub 2.6s ease-in infinite; }
+@keyframes co-blub { 0% { transform: none; opacity: 0; } 12% { opacity: 1; } 70% { transform: translateY(-31px); opacity: 1; } 78%, 100% { transform: translateY(-33px); opacity: 0; } }
+.co-top-a { stop-color: light-dark(#c3a27e, #6e5a4b); } .co-top-b { stop-color: light-dark(#a98662, #4c3e36); } .co-front { fill: light-dark(#8a6c4d, #2f2824); } .co-edge { fill: none; stroke: light-dark(#ead7bf, #9a806b); stroke-width: 1; }
+/* nothing hangs behind the text, wherever the edge of the scene is */
+@container board (min-width: 765px) and (max-width: 1320px) { .co-pane-0 { display: none; } } @container board (min-width: 765px) and (max-width: 1130px) { .co-clock, .co-lamp-0 { display: none; } } @container board (min-width: 765px) and (max-width: 1020px) { .co-pane-1 { display: none; } }
+@container board (max-width: 764px) { .co-lamp, .co-clock, .co-sign { display: none; } }
+
+/* monuments */
+.co-monument { stroke-linecap: round; stroke-linejoin: round; } .co-monument .plan { stroke-width: .5; }
+.co-lit { fill: #ffdf85; } .co-unlit { fill: #55617d; } .co-tower { fill: #7d93ba; } .co-tower-side { fill: #64789f; } .co-leaf { fill: #3f9560; } .co-leaf-pale { fill: #62b27d; } .co-leaf-dead { fill: #b08a45; } .co-dough { fill: #d99a55; } .co-hole { fill: light-dark(#a3743f, #6e4a2a); } .co-steel { fill: #b9c3d2; } .co-l-thread { stroke: light-dark(#7b869b, #c4ccda); } .co-glass { fill: light-dark(#9db8d066, #b9d4ea40); stroke: light-dark(#8296ab, #a5b8c9); stroke-width: .8; } .co-net { fill: #ffffff80; }
+.co-ring-blue, .co-ring-red { fill: none; stroke: #3f7be0; stroke-width: 1.5; } .co-ring-red { stroke: #d8383f; }
+
+/* red tape from the manager to each intern */
+.co-links { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 1; fill: none; }
+.co-tape, .co-tape-rim { stroke-linejoin: round; stroke: light-dark(#d5343d, #c9373f); stroke-width: 9; } .co-tape-rim { stroke: light-dark(#9d1f28, #ff8287); stroke-width: 10.6; }
+.co-print { fill: #ffffff; font: 800 6.4px/1 Figtree, system-ui, sans-serif; letter-spacing: .3px; white-space: pre; }
+.co-letter { fill: #ffffff; stroke: light-dark(#5a6477, #20242d); stroke-width: 1.1; } .co-crease { fill: none; stroke: light-dark(#5a6477, #4c5465); stroke-width: 1.1; stroke-linejoin: round; } .co-dot { fill: light-dark(#f0a810, #ffc65c); stroke: light-dark(#5a6477, #20242d); stroke-width: .9; }
+.co-pin { fill: light-dark(#8b95a7, #c4ccda); stroke: var(--bg); stroke-width: 1.5; } .co-reel { fill: light-dark(#b3262e, #e0525a); stroke: var(--bg); stroke-width: 1.5; } .co-core { fill: var(--bg); }
+.co-run:not(.working) { opacity: .42; } .co-run:not(.working) .co-tape { stroke: light-dark(#b98a8e, #7c5055); } .co-run:not(.working) .co-tape-rim { stroke: light-dark(#94686c, #a5747a); }
+@container board (min-width: 600px) { [data-theme=corporate] .tree > .box.session { align-self: center; } }
+/* small talk (banter.js): memos from above, and chat messages from below */
+[data-theme=corporate] .bubble { background: #ffef9e; color: #3a2f05; border-color: #cdb33c; } [data-theme=corporate] .bubble::after { border-color: inherit; }
+[data-theme=corporate] .bubble.worker { background: #dfeafd; color: #15294f; border-color: #7ea2df; }
+[data-theme=corporate] .bubble.yell { background: #ffd4d1; color: #5c0b12; border-color: #d8383f; }

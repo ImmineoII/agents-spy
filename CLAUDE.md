@@ -49,11 +49,12 @@ Session state comes from hooks that write one word to `data/state/<session>`, co
 | `orchestra.js` | Orchestra: artwork, staves and motion |
 | `kitchen.js`, `kitchen.css` | Hell's Kitchen: artwork, ticket rails, motion and look. Its class names start with `k-` |
 | `santa.js`, `santa.css` | Santa's Workshop: artwork, strings of lights, motion and look. Its class names start with `sw-` |
+| `corporate.js`, `corporate.css` | Corporate Inc: artwork, red tape, motion and look. Its class names start with `co-` |
 | `style.css`, `egypt.css`, `orchestra.css` | Base and Default look; layout shared by illustrated themes plus Egypt; Orchestra |
 
 - The page polls `/api/state` every 1.5 s and redraws the board, so nodes do not last. Anything that moves must take its position
   from the clock or from state kept outside the DOM, or it jumps at every redraw.
-- Boxes are measured at rest: clear their `translate` first (see `drawWhips`, `drawStaves`, `drawRails`, `drawLights`).
+- Boxes are measured at rest: clear their `translate` first (see `drawWhips`, `drawStaves`, `drawRails`, `drawLights`, `drawTape`).
 
 ## Themes
 

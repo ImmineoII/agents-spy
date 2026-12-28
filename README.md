@@ -45,6 +45,7 @@ Choose one at the top right.
 | Orchestra | Conductor and musicians, linked by staves with travelling notes | Concert halls |
 | Hell's Kitchen | Head chef and line cooks, linked by ticket rails with travelling orders | Dishes |
 | Santa's Workshop | Santa and his elves, linked by strings of lights that run towards whoever is at work | Toys |
+| Corporate Inc | A middle manager and the interns, linked by red tape that carries urgent emails | Pointless monuments |
 | Default | Plain boxes and lines | Nothing |
 
 In every theme but Default, the boss and the working agents make small talk in speech bubbles.

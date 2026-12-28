@@ -5,6 +5,7 @@ import { egypt } from '/egypt.js';
 import { drawStaves, orchestra } from '/orchestra.js';
 import { drawRails, kitchen } from '/kitchen.js';
 import { drawLights, santa } from '/santa.js';
+import { corporate, drawTape } from '/corporate.js';
 import { demoAnswer, withDemo } from '/demo.js';
 import { createChat } from '/chat.js';
 import { createGit } from '/git.js';
@@ -21,10 +22,10 @@ let data = { projects: [], sessions: [] };
 let loaded = false;
 
 // ---------- themes ----------
-const THEMES = { plain: 'Default', egypt: 'Egypt', orchestra: 'Orchestra', kitchen: "Hell's Kitchen", santa: "Santa's Workshop" }; // data-theme in the styles -> its name in the menu
+const THEMES = { plain: 'Default', egypt: 'Egypt', orchestra: 'Orchestra', kitchen: "Hell's Kitchen", santa: "Santa's Workshop", corporate: 'Corporate Inc' }; // data-theme in the styles -> its name in the menu
 const root = document.documentElement;
 root.dataset.theme = Object.hasOwn(THEMES, localStorage.getItem('theme')) ? localStorage.getItem('theme') : 'egypt';
-const ART = { egypt, orchestra, kitchen, santa }; // the illustrated themes: their pictures and words
+const ART = { egypt, orchestra, kitchen, santa, corporate }; // the illustrated themes: their pictures and words
 const art = () => ART[root.dataset.theme];
 const showTheme = () => { root.toggleAttribute('data-art', !!art()); };
 showTheme();
@@ -33,6 +34,7 @@ const TERMINAL = {
   orchestra: { background: '#150c10', foreground: '#f4e8df', cursor: '#e0b15e', selectionBackground: '#4f2a35' },
   kitchen: { background: '#131314', foreground: '#f3efe9', cursor: '#ff9a52', selectionBackground: '#4a3527' },
   santa: { background: '#0f1524', foreground: '#f2eee6', cursor: '#ff9c8c', selectionBackground: '#35425f' },
+  corporate: { background: '#17181d', foreground: '#eef0f5', cursor: '#8ab4ff', selectionBackground: '#394666' },
 };
 const termTheme = () => (TERMINAL[root.dataset.theme] ?? { background: '#101312', foreground: '#e4eae7', cursor: '#63bda6', selectionBackground: '#35544c' });
 function setTheme(name) {
@@ -657,7 +659,7 @@ function renderLive(p) {
   queueMicrotask(decorate); // once the board is on the page, before it is painted
 }
 const banter = createBanter(live);
-function decorate() { drawWhips(live); drawStaves(live); drawRails(live); drawLights(live); banter.place(); }
+function decorate() { drawWhips(live); drawStaves(live); drawRails(live); drawLights(live); drawTape(live); banter.place(); }
 new ResizeObserver(() => decorate()).observe($('#view')); // the boxes move when the board gets wider or narrower
 new ResizeObserver(decorate).observe(live);
 

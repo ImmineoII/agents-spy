@@ -310,6 +310,72 @@ const WRAPPED = [
   'IT IS A WRAP! LITERALLY!', 'SLEIGH IT LOUD: I AM DONE!',
 ];
 
+// ---------- Corporate Inc: the manager and the interns ----------
+const MANAGER = [
+  'Quick question. It has nine parts.', 'Let\'s take this offline. We are offline.', 'I do not want to micromanage. Move that comma.',
+  'Can we make it pop, but quietly?', 'My door is always open. It is a glass box.', 'I have blocked your lunch for a sync.',
+  'Think outside the box. Then put it back in the box.', 'This is not urgent. I need it an hour ago.', 'We are a family. Families do overtime.',
+  'I replied all, to be safe.', 'Let us circle back until we are dizzy.', 'What is the ROI on that sigh?',
+  'I love the energy. Now lower it.', 'Who moved the low-hanging fruit?', 'Great initiative! Never do that again.',
+  'Put it in a deck. Then put the deck in a deck.', 'We need fewer meetings. I have set up a meeting.', 'Per my last email, see my next email.',
+  'I am a visual person. Draw me the spreadsheet.', 'Let us not boil the ocean. Just the coffee.', 'Give me a ballpark. No, a smaller ballpark.',
+  'I have aligned the stakeholders. By height.', 'There are no bad ideas. That one is close.', 'Can you share your screen? No, your other feelings.',
+  'Your badge photo does not look engaged.', 'I put a pin in it. Now it is leaking.', 'We value work-life balance. Pick one.',
+  'I will play devil\'s advocate. He pays well.', 'Our north star has moved to the third quarter.', 'Is this scalable? Is it scale? What is it?',
+  'I need this simple, complete and done by nobody.', 'Hop on a call? You are already on it.', 'Add a pie chart. People respond to pie.',
+  'I drink from the big mug because I have the big picture.', 'We have pivoted. You are facing the old way.', 'Good work, team. I shall present it as mine.',
+];
+const INTERN = [
+  'Per my last tool call...', 'I was on mute. For the whole project.', 'My title is "Junior Senior Associate".',
+  'I have ten years of experience. It has been two weeks.', 'I put "fast-paced" on my CV and now look.', 'I am in a meeting about being late for meetings.',
+  'Yes, I can see your screen. Yes, all of it.', 'This could have been a comment.', 'I am paid in exposure and yoghurt.',
+  'My calendar is a solid colour.', 'The Wi-Fi password is on a need-to-know basis.', 'I named the file final_final_v9_REAL.',
+  'I nodded. I have no idea what I agreed to.', 'My desk plant got promoted before me.', 'I have a quick win. It took all night.',
+  'Sorry, you go. No, you go. No, you.', 'I am the owner of this action item. I did not want children.', 'My lanyard is load-bearing.',
+  'I have reached inbox four thousand.', 'The pizza party was one pizza.', 'I am leveraging my chair.',
+  'I added a TODO to the TODO about the TODO.', 'My onboarding is due to finish next spring.', 'I asked for feedback. I regret my growth mindset.',
+  'Dave from Legal has seen this. Dave wept.', 'I typed "kind regards" and meant neither.', 'The spreadsheet looked back at me.',
+  'Sure, I have capacity. It is all holes.', 'I am out of office in my heart.', 'I said "synergy" and a consultant appeared.',
+  'My camera is off because my shirt is.', 'I am working on it. "It" is a sandwich.', 'My mentor is the vending machine.',
+  'I have been cc\'d into another dimension.', 'The dress code is smart casualty.', 'I replied with a thumbs-up. That was the whole strategy.',
+];
+const INTERN_YELL = [
+  'THIS COULD HAVE BEEN AN EMAIL!', 'THE EMAIL COULD HAVE BEEN NOTHING!', 'I AM NOT A RESOURCE! I AM A HUMAN! ISH!',
+  'WHO ATE MY LABELLED YOGHURT?!', 'You scheduled it on FRIDAY at FIVE!', 'STOP SAYING "QUICK"! IT IS NEVER QUICK!',
+  'I DO NOT HAVE BANDWIDTH! I HAVE A SPINE! IT HURTS!', 'The printer wants CYAN! The page is BLACK AND WHITE!', 'SEVEN PEOPLE APPROVED A TYPO!',
+  'MY CHAIR ONLY GOES DOWN!', 'UNSUBSCRIBE! UNSUBSCRIBE!', 'Nobody has EVER read SLIDE FORTY!',
+  'I TOUCHED BASE! THE BASE WAS STICKY!', 'A PIZZA IS NOT A PAY RISE!', 'WHY DOES THE FORM NEED A FORM?!',
+  'You called it a "FUN" team-building DAY! In a CAR PARK!', 'TURN OFF YOUR MICROPHONE, GREG!', 'I HAVE DRUNK SO MUCH COFFEE I CAN SEE THURSDAY!',
+  'My PASSWORD expired DURING LUNCH!', 'THERE ARE NINE MANAGERS AND ONE STAPLER!', 'I WILL NOT DOWNLOAD THE WELLNESS APP!',
+  'HOT DESK?! MINE IS ACTUALLY WARM! WHO SAT HERE?!', 'You put a KPI on my TOILET BREAK!', 'REPLY ALL IS NOT A TOY!',
+  'THE TABLE TENNIS IS BY APPOINTMENT! WITH WHOM?!', 'I WAS PROMISED A WINDOW! THIS IS A SCREENSAVER!', 'STOP TAPPING THE GLASS! I AM NOT A FISH!',
+  'MY JOB DESCRIPTION IS JUST A SHRUG!',
+];
+const MANAGER_BACK = [
+  'Noted. And minuted. And forwarded.', 'Let us park that. Far away. In a garage.', 'I hear you. HR hears you too.',
+  'That is not very growth mindset.', 'Great passion. Can we have it in blue?', 'I will raise it at the next raising.',
+  'Have you tried the breathing webinar?', 'You are right. I shall form a committee.', 'I am sensing some bandwidth.',
+  'That is above my pay grade. It is also below it.', 'I was told there would be fewer opinions.', 'Interesting. Anyway.',
+  'Bring me solutions, not volume.', 'Take five. Minutes, not days. I checked.', 'Let the record show a tone.',
+  'We tried being reasonable in the first quarter.', 'The yoghurt was a business expense.', 'I feel that too, but in a corner office.',
+  'Would a sticker help?', 'Can you put that in the anonymous survey, with your name?', 'You sound engaged! The score is up!',
+  'I have a mug that says otherwise.', 'Strong feedback. Weak slide.', 'That was off-brand. Loud, but off-brand.',
+];
+const LOGGED_OFF = [
+  'Kind regards, and I mean it this time.', 'Done. Please rate this intern on a scale of nine to ten.', 'Action item closed. So is my laptop.',
+  'Delivered on time, in a meeting, unnoticed.', 'I am logging off and touching some grass.', 'Finished! It only took four approvals and a tear.',
+  'Marked as complete. Unlike me.', 'I leave you my stapler. Guard it.', 'Setting my status to "gone".',
+  'It has been a journey. Mostly the lift.', 'My last day! I took a pen. Fine, all the pens.', 'Handover notes: good luck.',
+  'Off to spend more time with my snacks.', 'Out of office. Out of coffee. Out.', 'Task done. Awaiting my certificate of attendance.',
+  'I would like to thank the cloud.', 'The deck is in the drive. The drive is in my past.', 'Exit interview: no comment. Eleven pages.',
+  'This intern has left the chat.', 'My cardboard box and I wish you well.', 'Please forward my mail to a beach.',
+  'Shipped. Somebody tell slide forty.', 'I have achieved synergy and it tickles.', 'Goodbye, printer. You win.',
+  'Remember me at the next stand-up. Sit down for me.', 'I fade away now... like a budget in December...', 'Tell Dave from Legal... it was compliant...',
+  'My work here is done. My timesheet is not.', 'THIS COULD HAVE BEEN A COMMIT!', 'MEETING ADJOURNED! FOREVER!',
+  'I AM FREE! WHERE IS THE EXIT? WHERE IS THE EXIT?!', 'LAST ONE OUT GETS THE GOOD CHAIR!', 'CONSIDER THIS BASE TOUCHED!',
+  'NO MORE STAND-UPS! I AM LYING DOWN!',
+];
+
 const between = ([a, b]) => a + Math.random() * (b - a);
 // Goes through all the lines in random order before any comes back.
 function deck(lines) {
@@ -328,6 +394,7 @@ const SCRIPTS = {
   orchestra: { order: deck(CONDUCTOR), answer: deck(PLAYER), yell: deck(PLAYER_YELL), comeback: deck(CONDUCTOR_BACK), goodbye: deck(CURTAIN) },
   kitchen: { order: deck(CHEF), answer: deck(COOK), yell: deck(COOK_YELL), comeback: deck(CHEF_BACK), goodbye: deck(SERVED) },
   santa: { order: deck(SANTA), answer: deck(ELF), yell: deck(ELF_YELL), comeback: deck(SANTA_BACK), goodbye: deck(WRAPPED) },
+  corporate: { order: deck(MANAGER), answer: deck(INTERN), yell: deck(INTERN_YELL), comeback: deck(MANAGER_BACK), goodbye: deck(LOGGED_OFF) },
 };
 /** How far a box is from its place at rest: what it moves itself, plus the lists it is in. */
 function offset(box, tree) {
