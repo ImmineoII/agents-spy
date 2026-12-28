@@ -55,7 +55,7 @@ export const egypt = {
   figure, mark, unit: STONES_PER_PYRAMID, label: 'Pyramids', counting: 'Counting stones',
   get ornament() { return wingedSun; }, get mini() { return smallPyramid; }, get scene() { return scene; },
   count: (n) => `${n.toLocaleString('en')} ${n === 1 ? 'stone' : 'stones'} laid`, finished: (n) => `${n} ${n === 1 ? 'pyramid' : 'pyramids'} finished`,
-  rule: `One stone for every 100k tokens, ${STONES_PER_PYRAMID} stones for a pyramid.`,
+  rule: `One stone for every 75k tokens, ${STONES_PER_PYRAMID} stones for a pyramid.`,
 };
 // Winged sun, the ornament in the middle of the header line.
 export const wingedSun = () => engrave('0 0 120 20', 'winged',
@@ -64,7 +64,7 @@ export const wingedSun = () => engrave('0 0 120 20', 'winged',
   'M66 6.500C80 3 98 3 116 5.500c-9 1.500-14 3-19 5-10 3-21 3.500-32 1.500', 'M68 9.200C82 7 94 6.500 106 7.200',
   'M57 14l-2 3.500M63 14l2 3.500');
 
-// ---------- pyramids: one stone for every 100,000 tokens used ----------
+// ---------- pyramids: one stone for every 75,000 tokens used ----------
 const shape = (cls, d) => el('path', { class: cls, d });
 const CAP = 0.18; // the gilded capstone, as a share of the height
 // Six-sided: three faces show, with the base bending towards the viewer.
@@ -183,9 +183,59 @@ function gated(cx, w, y, tone) {
   return { outline: `${line([[-1, 0], [0, 1], [1, 0]])}Z`, cap, body: [...body, ...[-0.44, 0.44].map((x) => shape('tread', line([[x, 0.37], [x, 0.52]]))), ...[-0.44, 0.44].map((x) => poly('cap lit', [x, 0.52], [x + 0.13, 0.49], [x, 0.455])),
     ...tower(-0.34), ...tower(0.34), poly('stair', [-0.12, 0], [-0.12, 0.27], [0.12, 0.27], [0.12, 0]), poly('door', [-0.07, 0], [-0.07, 0.2], [0.07, 0.2], [0.07, 0])] };
 }
+// A temple gate: two towers with golden tops.
+function gate(cx, w, y, tone) {
+  const { line, poly, block } = pieces(cx, w, y);
+  const both = (f) => [-0.6, 0.6].flatMap(f);
+  return {
+    outline: `${line(mirrored([[-0.98, 0], [-0.9, 0.88], [-0.94, 0.88], [-0.94, 1], [-0.26, 1], [-0.26, 0.88], [-0.3, 0.88], [-0.257, 0.5]]))}Z`,
+    body: [...block(['face', 'pale'], 0, 0.32, 0.32, 0, 0.44), poly('stair', [-0.32, 0.44], [-0.32, 0.5], [0.32, 0.5], [0.32, 0.44]), poly('door', [-0.13, 0], [-0.13, 0.33], [0.13, 0.33], [0.13, 0]),
+      ...both((x) => block(['face', tone], x, 0.38, 0.3, 0, 0.88)), shape('course', both((x) => [line([[x - 0.32, 0.66], [x + 0.32, 0.66]]), line([[x - 0.355, 0.28], [x + 0.355, 0.28]])]).join(''))],
+    cap: both((x) => block(['cap', ''], x, 0.34, 0.34, 0.88, 1)),
+  };
+}
+// A colossal head of the pharaoh.
+function colossus(cx, w, y, tone) {
+  const { line, poly, block } = pieces(cx, w, y);
+  const cloth = [[-0.6, 0.2], [-0.57, 0.42], [-0.45, 0.8], [-0.26, 0.95]];
+  const stripe = (t, a, b) => [[-1, 1], [1, -1]].map(([d]) => line([[d * a, t], [d * b, t + 0.035]])).join('');
+  return {
+    outline: `${line(mirrored([[-1, 0], [-0.93, 0.15], [-0.6, 0.22], ...cloth.slice(1), [-0.06, 1]]))}Z`,
+    body: [poly(`face lit ${tone}`, [-1, 0], [-0.93, 0.15], [-0.6, 0.22], [0.2, 0.22], [0.32, 0]), poly(`face dark ${tone}`, [0.32, 0], [0.2, 0.22], [0.6, 0.22], [0.93, 0.15], [1, 0]),
+      poly('face lit pale', ...cloth, [0, 0.985], [0.26, 0.95], [0.3, 0.2]), poly('face dark pale', [0.3, 0.2], [0.26, 0.95], [0.45, 0.8], [0.57, 0.42], [0.6, 0.2]),
+      shape('course', [stripe(0.28, 0.59, 0.33), stripe(0.39, 0.57, 0.35), stripe(0.5, 0.54, 0.35), stripe(0.61, 0.5, 0.35)].join('')),
+      poly('stair', [-0.32, 0.74], [-0.31, 0.4], [-0.16, 0.24], [0.16, 0.24], [0.31, 0.4], [0.32, 0.74]), poly(`face dark ${tone}`, [0.12, 0.74], [0.09, 0.24], [0.16, 0.24], [0.31, 0.4], [0.32, 0.74]),
+      ...[-0.155, 0.155].map((x) => poly('door', [x - 0.09, 0.585], [x, 0.62], [x + 0.09, 0.585], [x, 0.56])), poly('door', [-0.1, 0.385], [0.1, 0.385], [0.06, 0.36], [-0.06, 0.36]), poly(`face dark ${tone}`, [0, 0.58], [-0.05, 0.45], [0.05, 0.45])],
+    cap: [poly('cap lit', [-0.37, 0.74], [-0.35, 0.83], [0.12, 0.83], [0.12, 0.74]), poly('cap dark', [0.12, 0.74], [0.12, 0.83], [0.35, 0.83], [0.37, 0.74]), poly('cap lit', [-0.055, 0.83], [-0.075, 0.95], [0, 1], [0.075, 0.95], [0.055, 0.83]), ...block(['cap', ''], 0, 0.06, 0.08, 0.06, 0.28)],
+  };
+}
+// A round tomb of ring upon ring, like a beehive.
+function beehive(cx, w, y, tone) {
+  const { line, poly, block } = pieces(cx, w, y);
+  const arc = (k) => Array.from({ length: 19 }, (_, i) => { const q = (i / 18) * (Math.PI / 2); return [0.94 * k * Math.cos(q), 0.9 * Math.sin(q)]; }); // from the ground to the top
+  const at = (t) => 0.94 * Math.sqrt(1 - (t / 0.9) ** 2);
+  return {
+    outline: `${line([...arc(-1).slice(0, -1), [-0.09, 0.9], [0, 1], [0.09, 0.9], ...arc(1).reverse().slice(1)])}Z`,
+    body: [poly(`face lit ${tone}`, ...arc(-1), ...arc(0.34).reverse()), poly(`face dark ${tone}`, ...arc(0.34), ...arc(1).reverse()), shape('course', [0.16, 0.32, 0.48, 0.63, 0.76].map((t) => line([[-at(t), t], [at(t), t]])).join('')),
+      poly('stair', [-0.21, 0], [-0.21, 0.32], [0, 0.46], [0.21, 0.32], [0.21, 0]), poly('door', [-0.12, 0], [-0.12, 0.27], [0.12, 0.27], [0.12, 0])],
+    cap: [...block(['cap', ''], 0, 0.26, 0.17, 0.84, 0.9), ...block(['cap', ''], 0, 0.09, 0, 0.9, 1)],
+  };
+}
+// A hall of columns with the sun on its roof.
+function hall(cx, w, y, tone) {
+  const { line, poly, block } = pieces(cx, w, y);
+  const sun = Array.from({ length: 24 }, (_, i) => { const q = (i / 24) * 2 * Math.PI; return [0.145 * Math.cos(q), 0.88 + 0.12 * Math.sin(q)]; });
+  return {
+    outline: `${line(mirrored([[-1, 0], [-1, 0.08], [-0.9, 0.08], [-0.9, 0.58], [-0.98, 0.58], [-0.94, 0.74], [-0.13, 0.76], [-0.145, 0.88], [-0.1, 0.965], [0, 1]]))}Z`,
+    body: [...block(['face', tone], 0, 1, 1, 0, 0.08), poly('door', [-0.86, 0.08], [-0.86, 0.6], [0.86, 0.6], [0.86, 0.08]),
+      ...[-0.78, -0.47, -0.16, 0.16, 0.47, 0.78].flatMap((x) => [...block(['face', 'pale'], x, 0.085, 0.07, 0.08, 0.5), poly('stair', [x - 0.07, 0.48], [x - 0.12, 0.58], [x + 0.12, 0.58], [x + 0.07, 0.48])]),
+      ...block(['face', tone], 0, 0.98, 0.94, 0.58, 0.74)],
+    cap: [poly('cap dark', ...sun), poly('cap lit', ...sun.map(([x, t]) => [x * 0.78 - 0.02, 0.88 + (t - 0.88) * 0.78 + 0.01])), poly('cap lit', [-0.15, 0.8], [-0.52, 0.86], [-0.42, 0.77], [-0.12, 0.76]), poly('cap dark', [0.15, 0.8], [0.52, 0.86], [0.42, 0.77], [0.12, 0.76])],
+  };
+}
 // Which design a building gets, in the order they are built: never one that is still standing in the banner (see `standing`),
 // and of the others the one not built for longest. `looks` names designs that differ only in detail: a building that will stay
-// is unlike all the others there, and one that makes way again resembles at most one of them. From 130
+// is unlike all the others there as long as that is possible, and so is one that makes way again. From 130
 // buildings on every design is standing, and they take turns.
 const chosen = new Map(); // looks, or the number of designs -> { picks, stack, latest }
 export function turn(number, designs, looks) {
@@ -194,13 +244,11 @@ export function turn(number, designs, looks) {
   const { picks, stack, latest } = chosen.get(key);
   for (let n = picks.length; n <= number; n++) {
     const makesWay = stack.length === 2 + Math.floor((n + 1) / 10); // the newest one goes when this one is finished
-    const stays = stack.length + (makesWay ? 0 : 1) < 2 + Math.floor((n + 2) / 10);
     const full = stack.length >= designs; // nothing left to choose from: simply take turns
     const cost = (d) => {
       if (full) return latest[d];
-      const same = stack.filter((x) => x === d).length;
-      const alike = looks ? stack.filter((x) => looks[x] === looks[d]).length : 0;
-      return same * 1e6 + (stays ? alike : Math.max(0, alike - 1)) * 1e4 + latest[d];
+      if (stack.includes(d)) return 1e9;
+      return (looks ? stack.filter((x) => looks[x] === looks[d]).length * 1e4 : 0) + latest[d];
     };
     let best = 0;
     for (let d = 1; d < designs; d++) if (cost(d) < cost(best)) best = d;
@@ -216,22 +264,23 @@ const smooth = [[1, 0], [0, 1]];
 const stepped = [...Array.from({ length: 5 }, (_, i) => [[1 - i * 0.18, i * 0.164], [1 - i * 0.18, (i + 1) * 0.164]]).flat(), [CAP, 1 - CAP], [CAP, 1]]; // flat on top
 const DESIGNS = [
   { side: smooth, tone: 'sand', sign: ['M12 11C7.500 8 8 2.500 12 2.500S16.500 8 12 11ZM12 11v11M6 13.500h12'] }, // ankh, life
-  { side: smooth, tone: 'pale', sign: ['M2.500 10C7 5.500 16 5 22 9.500 16 13.500 7 14 2.500 10ZM2.500 6.500C8 2.500 16 2.500 21.500 5.500M10 13L8 20M14 13c.5 4.500 4 6.500 7.500 4.500', 'M14.200 9.500a2.200 2.200 0 1 0-4.400 0 2.200 2.200 0 1 0 4.400 0Z'] }, // eye of Horus
+  { draw: gate, tone: 'sand', signAt: [-0.63, 0.47, 0.13], sign: ['M2.500 10C7 5.500 16 5 22 9.500 16 13.500 7 14 2.500 10ZM2.500 6.500C8 2.500 16 2.500 21.500 5.500M10 13L8 20M14 13c.5 4.500 4 6.500 7.500 4.500', 'M14.200 9.500a2.200 2.200 0 1 0-4.400 0 2.200 2.200 0 1 0 4.400 0Z'] }, // eye of Horus
   { draw: temple, tone: 'sand', signAt: [-0.52, 0.1, 0.085], sign: ['M12 21V12M12 12C8 10 7 6 7 3c3 1 5 4 5 9 0-5 2-8 5-9 0 3-1 7-5 9M12 12C8 13 4 11 2.500 7.500M12 12c4 1 8-1 9.500-4.500'] }, // lotus, rebirth
-  { side: smooth, tone: 'rose', sign: ['M17 8a5 5 0 1 0-10 0 5 5 0 1 0 10 0ZM12 15.500V22M7.500 14.500l-3.500 6M16.500 14.500l3.500 6'] }, // sun with its rays
+  { draw: hall, tone: 'rose', signAt: [-0.62, 0.66, 0.075], sign: ['M17 8a5 5 0 1 0-10 0 5 5 0 1 0 10 0ZM12 15.500V22M7.500 14.500l-3.500 6M16.500 14.500l3.500 6'] }, // sun with its rays
   { draw: spiral, tone: 'sand', signAt: [-0.3, 0.115, 0.095], sign: ['M12 11V2M12 11l8.500-3M12 11l5.500 10M12 11L6.500 21M12 11L3.500 8'] }, // star
   { draw: round, tone: 'sand', signAt: [-0.1, 0.375, 0.125], sign: ['M18 9a6 6 0 1 0-12 0 6 6 0 1 0 12 0ZM4.500 19.500h15M8.800 14.200L7 19.500M15.200 14.200l1.800 5.300'] }, // shen ring, eternity
   { draw: hexagonal, tone: 'pale', signAt: [0, 0.27, 0.15], sign: ['M8 22L10 10h4l2 12M5 22h14M6 3h12M6 6.500h12M6 10h12M10 3v7M14 3v7'] }, // djed pillar, stability
-  { side: smooth, tone: 'pale', sign: ['M12 8c4 0 5.500 3 5.500 6.500S15 21.500 12 21.500 6.500 18 6.500 14.500 8 8 12 8ZM12 12v9.500M6.800 12h10.400M9 8c0-2.500 1.200-3.500 3-3.500S15 5.500 15 8M6.500 12L2.500 8.500M6.500 16.500l-4 2.500M17.500 12l4-3.500M17.500 16.500l4 2.500'] }, // scarab
+  { draw: beehive, tone: 'sand', signAt: [-0.5, 0.24, 0.1], sign: ['M12 8c4 0 5.500 3 5.500 6.500S15 21.500 12 21.500 6.500 18 6.500 14.500 8 8 12 8ZM12 12v9.500M6.800 12h10.400M9 8c0-2.500 1.200-3.500 3-3.500S15 5.500 15 8M6.500 12L2.500 8.500M6.500 16.500l-4 2.500M17.500 12l4-3.500M17.500 16.500l4 2.500'] }, // scarab
   { draw: nubian, tone: 'rose', signAt: [-0.09, 0.42, 0.1], sign: ['M5 3v9c0 4 3 6 7 6s7-2 7-6V3M3 3h4M17 3h4M12 18v4'] }, // raised arms, the ka
   { side: stepped, tone: 'sand', sign: ['M2 8l3.300-4 3.400 4L12 4l3.300 4 3.400-4L22 8M2 14l3.300-4 3.400 4 3.300-4 3.300 4 3.400-4 3.300 4M2 20l3.300-4 3.400 4 3.300-4 3.300 4 3.400-4 3.300 4'] }, // water
   { draw: obelisk, tone: 'rose', signAt: [-0.3, 0.13, 0.115], sign: ['M9 22V8a4 4 0 1 1 8 0v2.500M6 22h6'] }, // crook, kingship
-  { side: smooth, tone: 'rose', sign: ['M12 22.500V7M12 2c4.500 2.500 5.500 8 4.300 15-1.800 1.300-6.800 1.300-8.600 0C6.500 10 7.500 4.500 12 2ZM12 10.500L8 8M12 14.500l-4.500-2.500M12 10.500L16 8M12 14.500l4.500-2.500'] }, // feather of Maat
+  { draw: colossus, tone: 'rose', signAt: [-0.78, 0.08, 0.075], sign: ['M12 22.500V7M12 2c4.500 2.500 5.500 8 4.300 15-1.800 1.300-6.800 1.300-8.600 0C6.500 10 7.500 4.500 12 2ZM12 10.500L8 8M12 14.500l-4.500-2.500M12 10.500L16 8M12 14.500l4.500-2.500'] }, // feather of Maat
   { side: [[1, 0], [0.64, 0.5], [0, 1]], tone: 'sand', sign: ['M12 3v18M5 7c0 5 3 7 7 7s7-2 7-7M8 21h8M12 3l-2 3M12 3l2 3'] }, // the bent pyramid, with a trident
   { draw: sphinx, tone: 'rose', signAt: [-0.12, 0.52, 0.12], sign: ['M17 9a5 5 0 1 0-10 0 5 5 0 1 0 10 0ZM2 9c2 4 5 6 10 6s8-2 10-6'] }, // sun in its boat
   { draw: gated, tone: 'sand', signAt: [-0.09, 0.55, 0.12], sign: ['M3 9c4-4 7-1 9 1 2-2 5-5 9-1M12 10v10M9 20h6'] }, // vulture
 ];
-const LOOKS = DESIGNS.map(({ side }, i) => (side === smooth ? 'smooth' : i));
+const TRIANGLES = [sphinx, gated, hexagonal, nubian];
+const LOOKS = DESIGNS.map(({ side, draw }, i) => (TRIANGLES.includes(draw) || side?.length < 4 ? 'triangle' : i)); // two or three corners: smooth and bent
 const design = (number) => DESIGNS[turn(number, DESIGNS.length, LOOKS)];
 const RIDGE = 0.32; // where the lit side meets the shaded one, as a share of the half width
 const SIGN_AT = 0.33;

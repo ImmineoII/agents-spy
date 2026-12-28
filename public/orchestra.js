@@ -405,5 +405,5 @@ function frame() {
 export const orchestra = {
   figure, mark, ornament, mini, scene, unit: UNIT, label: 'Concert halls', counting: 'Tuning up',
   count: (n) => `${n.toLocaleString('en')} ${n === 1 ? 'note' : 'notes'} played`, finished: (n) => `${n} ${n === 1 ? 'concert hall' : 'concert halls'} opened`,
-  rule: `One note for every 100k tokens, ${UNIT} notes for a concert hall.`,
+  rule: `One note for every 75k tokens, ${UNIT} notes for a concert hall.`,
 };

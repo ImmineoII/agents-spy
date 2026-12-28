@@ -36,7 +36,7 @@ Choose one at the top right.
 | Orchestra | Conductor and musicians, linked by staves with travelling notes | Concert halls |
 | Default | Plain boxes and lines | Nothing |
 
-Every 100,000 tokens used in a project add one stone or note, and 42 finish a building. The banner shows two finished ones,
+Every 75,000 tokens used in a project add one stone or note, and 42 finish a building. The banner shows two finished ones,
 plus one more for every 10 finished.
 
 ## Good to know

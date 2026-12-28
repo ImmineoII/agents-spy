@@ -1,10 +1,10 @@
-// Stones for the pyramids: one for every 100,000 tokens used in a project by its sessions and their agents.
+// Stones for the pyramids: one for every 75,000 tokens used in a project by its sessions and their agents.
 // Totals are kept per transcript in data/stone-tokens.json, so conversations Claude deletes later still count.
 import fs from 'node:fs';
 import path from 'node:path';
 import { tokensOf } from './tokens.js';
 
-export const TOKENS_PER_STONE = 100000;
+export const TOKENS_PER_STONE = 75000;
 const EVERY = 5000;
 
 export function createStones(file) {
