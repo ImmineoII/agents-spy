@@ -14,12 +14,14 @@ A second copy that leaves the user's projects and sessions alone:
 
 - `public/` files are read on every request: refreshing the page is enough. Root `*.js` files need a restart.
 - **A new file in `public/` must be added to `STATIC` in `server.js`**, and that needs a restart. Otherwise it is a 404.
+- `npm start` runs `start.js`, which runs `server.js` and starts it again when the page's restart button asks for it.
 - Restarting the server does not stop sessions. `tmux -L agents-spy kill-server` does: never run it, or stop a session, unless asked.
 
 ## Server
 
 | File | |
 |---|---|
+| `start.js` | What `npm start` runs: keeps `server.js` running through a restart. A change here needs a new `npm start` |
 | `server.js` | HTTP API, storage (`data/agents-spy.json`), tmux sessions, terminal sockets |
 | `activity.js` | Finds running sessions (`claude agents --json`) and reads Claude's transcripts: chats, agents, activity |
 | `screen.js` | Reads Claude's terminal screen, to turn its questions and menus into buttons |

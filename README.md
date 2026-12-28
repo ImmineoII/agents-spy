@@ -33,6 +33,7 @@ The demo is made up: it uses no tokens and touches no files.
   and the colours and letters of git for what changed. Sizes show when you point at a file.
   Click a file to read it with its code in colour, or to see what
   changed since the last commit. The icons on top make an empty file or folder. It does not change or delete files.
+- **Restart.** The round arrow at the top restarts Agents Spy itself, for example after an update. Sessions keep running.
 - **Skills.** The skills, MCP servers, plugins and agents Claude can use in the project, and which are off or need you to sign in.
   It only reads: servers are not started, and their keys and commands are not shown.
 - **Notes.** Boxes you can write, edit and copy on the board.

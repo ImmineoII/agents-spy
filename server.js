@@ -442,6 +442,19 @@ async function gitView(pid, read) {
   }
 }
 
+// ---------- restart ----------
+const BOOT = randomUUID(); // tells the page that another server answers
+if (process.send) process.on('disconnect', () => process.exit()); // never left behind without start.js
+/** Makes way for a new server, started by start.js. First it checks that the files can be read, or nothing would come back. */
+async function restart() {
+  if (!process.send) throw new HttpError(409, 'Agents Spy was not started with npm start, so it cannot restart itself');
+  const files = fs.readdirSync(ROOT).filter((f) => f.endsWith('.js'));
+  await Promise.all(files.map((f) => run(process.execPath, ['--check', path.join(ROOT, f)]).catch(() => { throw new HttpError(409, `Not restarted: there is a mistake in ${f}`); })));
+  console.log('Restarting');
+  setTimeout(() => process.send('restart', () => process.exit()), 200); // after this answer is sent
+  return { boot: BOOT };
+}
+
 // ---------- API ----------
 // The browser says which version of the messages it has, so an unchanged chat isn't sent again.
 const unlessKnown = (got, q) => (got.rev === q.have ? { ...got, messages: null } : got);
@@ -458,6 +471,8 @@ const routes = [
     };
   }],
   ['GET', '/api/system', async () => systemLoad()],
+  ['GET', '/api/boot', async () => ({ boot: BOOT })],
+  ['POST', '/api/restart', restart],
   ['GET', '/api/projects/:pid/skills', async ({ pid }) => {
     const p = find(db.projects, pid, 'Project');
     return callable(p.path, transcriptDir(p.path));

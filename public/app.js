@@ -119,6 +119,7 @@ const ICONS = { // 24x24, filled, even-odd so inner shapes are holes
   pencil: 'M3 21l1.2-5L15 5.2 18.8 9 8 19.8Z M16.3 3.9l1.5-1.5a1.4 1.4 0 0 1 2 0l1.8 1.8a1.4 1.4 0 0 1 0 2l-1.5 1.5Z',
   edit: 'M4 4h9v2H6v12h12v-7h2v9H4Z M9.300 14.700l.9-3.700 8.500-8.500 2.800 2.800-8.500 8.500Z', // a pencil writing on a page
   bell: 'M12 2a1.500 1.500 0 0 1 1.500 1.500v.700A6 6 0 0 1 18 10v5l2 2.500V19H4v-1.500L6 15v-5a6 6 0 0 1 4.500-5.800v-.700A1.500 1.500 0 0 1 12 2Z M9.500 20.300h5a2.500 2.500 0 0 1-5 0Z',
+  again: 'M12 4.500a7.500 7.500 0 0 1 5.600 2.500L20.500 4v7h-7l2.700-2.700A5.500 5.500 0 1 0 17.300 13.500h2.100A7.500 7.500 0 1 1 12 4.500Z',
   play: 'M7 4.500L19.500 12 7 19.500Z',
   trash: 'M9 3h6l1 2h4v2H4V5h4Z M5.5 8.5h13L17.6 21H6.4Z M9 11v7.5h1.6V11Z M13.4 11v7.5H15V11Z',
   user: 'M16.5 7.5a4.5 4.5 0 1 0-9 0 4.5 4.5 0 1 0 9 0Z M3.5 21c0-4.6 3.6-7.5 8.5-7.5s8.5 2.900 8.5 7.500Z',
@@ -474,13 +475,13 @@ function drawSounds() {
       h('button', { 'data-sound': `${event}-${name}`, 'aria-pressed': `${name === chosenSound(event)}`, onclick: () => {
         chooseSound(event, name); listen(name); drawSounds();
         soundMenu.querySelector(`[data-sound=${event}-${name}]`).focus();
-        $('#bar .soundpick').replaceWith(soundButton());
+        $('#bar .soundpick:not(.restart)').replaceWith(soundButton());
       } }, label),
       name !== 'off' && h('button', { class: 'listen', title: 'Play', 'aria-label': `Play ${label}`, onclick: () => listen(name) }, icon('play')))))));
 }
 soundMenu.addEventListener('beforetoggle', (e) => {
   if (e.newState !== 'open') return;
-  const at = $('#bar .soundpick').getBoundingClientRect();
+  const at = $('#bar .soundpick:not(.restart)').getBoundingClientRect();
   soundMenu.style.top = `${at.bottom + 6}px`;
   soundMenu.style.left = `${Math.max(12, Math.min(at.left, innerWidth - soundWidth() - 12))}px`;
   drawSounds();
@@ -490,6 +491,26 @@ const soundButton = () => {
   return h('button', { class: `soundpick ${Object.keys(EVENTS).every((event) => chosenSound(event) === 'off') ? 'off' : ''}`, popovertarget: 'sounds', title: `Sounds\n${now.join('\n')}`,
     'aria-label': `Sounds. ${now.join('. ')}` }, icon('bell'));
 };
+let restarting = false;
+async function restart() {
+  if (restarting || !await ask({ title: 'Restart Agents Spy?', text: 'Claude sessions and terminals keep running. The page is gone for a moment and then loads again, so send or copy what you are typing first.', action: 'Restart', danger: false })) return;
+  restarting = true;
+  render();
+  try {
+    const { boot } = await api('POST', '/restart');
+    const until = Date.now() + 20000;
+    while (Date.now() < until) {
+      toast('Restarting Agents Spy');
+      await new Promise((r) => setTimeout(r, 400));
+      const now = await api('GET', '/boot').catch(() => null);
+      if (now && now.boot !== boot) return location.reload();
+    }
+    toast('Agents Spy did not come back. The terminal where it runs shows why.');
+  } catch (e) { toast(e.message); }
+  restarting = false;
+  render();
+}
+const restartButton = () => h('button', { class: `soundpick restart${restarting ? ' busy' : ''}`, disabled: restarting, title: 'Restart Agents Spy. Sessions keep running', 'aria-label': 'Restart Agents Spy', onclick: restart }, icon('again'));
 function renderBar(current) {
   const pick = (pid) => { menu.hidePopover(); restore(pid); go(pid); render(); };
   const item = (p) => {
@@ -514,6 +535,7 @@ function renderBar(current) {
       usageMeter('5h', '5-hour', data.usage?.five_hour, 5),
       usageMeter('Week', 'weekly', data.usage?.seven_day, 7 * 24),
       soundButton(),
+      restartButton(),
       h('button', { class: 'themepick', popovertarget: 'themes', title: 'Theme', 'aria-label': `Theme, now ${THEMES[root.dataset.theme]}` },
         h('span', { class: 'label' }, THEMES[root.dataset.theme]), h('span', { class: 'chevron', 'aria-hidden': 'true' }))),
     art() ? art().ornament() : '');
@@ -1190,7 +1212,7 @@ let offline = false;
 async function refresh(force) {
   let next;
   try { next = withDemo(await api('GET', '/state')); } catch (e) {
-    if (!offline) toast('Lost connection to the Agents Spy server. Retrying.');
+    if (!offline && !restarting) toast('Lost connection to the Agents Spy server. Retrying.');
     offline = true;
     if (force) throw e;
     return;
