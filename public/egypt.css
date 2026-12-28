@@ -162,11 +162,15 @@
 @container board (min-width: 765px) and (max-width: 924px) { .scene { width: 983px; } } /* the pyramids start after the text */
 .stair { fill: light-dark(#f7dfb4, #cbb188); } .tread { fill: none; stroke: light-dark(#8a5a2a, #2c241a); stroke-width: .8; stroke-opacity: .4; } .door { fill: light-dark(#5b3514, #17120c); }
 .far { transform: translate(var(--x0), var(--y)); }
+@container board (min-width: 1440px) { .far { transform: translate(var(--x3), var(--y)); } }
+@container board (min-width: 1740px) { .far { transform: translate(var(--x4), var(--y)); } }
 @container board (max-width: 1234px) { .far { transform: translate(var(--x1), var(--y)) scale(.8); } }
+@container board (min-width: 1050px) and (max-width: 1234px) { .far { transform: translate(var(--x5), var(--y)) scale(.8); } }
 @container board (max-width: 764px) { .far { transform: translate(var(--x2), var(--y)) scale(.6); } }
 @media (min-width: 821px) and (max-width: 920px) { [data-art] .picker { min-width: 100px; } }
 .mark { width: auto; height: 18px; flex: none; overflow: visible; } .mark path { stroke-width: 1.9; }
 .mark.regalia { color: var(--accent); } .mark.regalia path:last-child { stroke-width: 1.7; stroke-dasharray: 2.6 2.3; }
+.mark.ruin { height: 16px; color: var(--bad); } .mark.ruin path { fill: currentColor; stroke: none; } .mark.ruin path:last-child { fill: var(--accent); }
 .mark.building { height: 16px; color: var(--work); } .mark.building path { fill: currentColor; stroke: none; animation: lay-1 3s infinite; animation-delay: var(--sync, 0s); } .mark.building path:last-child { fill: var(--accent); animation-name: lay-6; }
 .mark.building path:nth-child(1) { animation-name: lay-1; } .mark.building path:nth-child(2) { animation-name: lay-2; } .mark.building path:nth-child(3) { animation-name: lay-3; } .mark.building path:nth-child(4) { animation-name: lay-4; } .mark.building path:nth-child(5) { animation-name: lay-5; }
 @keyframes lay-1 { 0%, 4% { opacity: .18; transform: none; } 4.01% { opacity: .18; transform: translateY(-3px); } 11%, 90% { opacity: 1; transform: none; } 100% { opacity: .18; transform: none; } }

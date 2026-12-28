@@ -37,8 +37,8 @@ Choose one at the top right.
 | Hell's Kitchen | Head chef and line cooks, linked by ticket rails with travelling orders | Dishes |
 | Default | Plain boxes and lines | Nothing |
 
-Every 75,000 tokens used in a project add one stone, note or ingredient, and 42 finish a building or dish. The banner shows two finished ones,
-plus one more for every 10 finished.
+Every 50,000 tokens used in a project add one stone, note or ingredient, and 42 finish a building or dish. The banner shows one for
+every 10 finished, and at least four.
 
 ## Good to know
 

@@ -47,6 +47,8 @@
 .k-bell { color: var(--needs); height: 17px; } .k-bell .k-dome { fill: currentColor; } .k-bell .k-base { stroke: currentColor; stroke-width: 2.4; } .k-bell .k-ding { stroke: currentColor; stroke-width: 1.8; animation: k-shout 1.2s ease-in-out infinite; animation-delay: var(--sync, 0s); }
 .k-cloche { color: var(--accent); height: 16px; } .k-cloche .k-lid { stroke: currentColor; stroke-width: 1.8; fill: color-mix(in srgb, currentColor 20%, transparent); } .k-cloche .k-knob { fill: currentColor; } .k-cloche .k-base { stroke: currentColor; stroke-width: 2.2; }
 
+.k-broken { height: 17px; color: var(--bad); } .k-broken .k-shard { fill: color-mix(in srgb, currentColor 28%, transparent); stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+
 /* the banner */
 .k-wall-a { stop-color: light-dark(#f4f6f5, #131314); } .k-wall-b { stop-color: light-dark(#d3dfdd, #33291f); }
 .k-side-a { stop-color: light-dark(#f4f6f5, #131314); } .k-side-b { stop-color: light-dark(#f4f6f500, #13131400); }

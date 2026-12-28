@@ -60,6 +60,8 @@ function figure(role, state, id) {
 // ---------- status ----------
 const icon = (box, cls, ...kids) => el('svg', { viewBox: box, class: `mark ${cls}`, 'aria-hidden': 'true' }, ...kids);
 const mark = (state) => ({
+  // A plate in pieces.
+  failed: () => icon('0 0 26 22', 'k-broken', part('k-shard', 'M11.500 1.700A9.300 9.300 0 0 0 9.500 20L12 15.500L8.800 12L12.300 7.500Z'), part('k-shard', 'M15 2.200A9.300 9.300 0 0 1 20.500 17.500L15.500 13.800L12.700 11.800L16 7.300Z'), part('k-shard', 'M14.300 16L18.500 19.200L13 21Z')),
   working: () => icon('0 0 20 22', 'k-burner', flame(9.500, 21.500, 1.150)),
   // Service! The bell rings for you.
   needs: () => icon('0 0 26 22', 'k-bell', part('k-ding', 'M3.500 7L1 4.500M22.500 7L25 4.500M13 3V.5'), part('k-dome', 'M4 16C4 4 22 4 22 16Z'), part('k-base', 'M2 19.500H24')),
@@ -237,8 +239,8 @@ function scene(total, fresh) {
       gradient('k-light', {}, [0, 'k-light-a'], [1, 'k-light-b']), gradient('k-top', {}, [0, 'k-top-a'], [1, 'k-top-b'])),
     el('rect', { y: 62, width: 1600, height: 198, fill: 'url(#k-wall)' }), part('k-tiles', tiles),
     el('rect', { y: 62, width: 1600, height: 198, fill: 'url(#k-side)' }),
-    part('k-rail', 'M620 70H1600'), ...[[670, 13], [712, 10], [905, 14], [950, 10], [1150, 11], [1192, 14], [1400, 13], [1444, 10], [1482, 12]].map((p) => pan(...p)),
-    ...[800, 1040, 1300].map(lamp),
+    part('k-rail', 'M430 70H1600'), ...[[478, 12], [612, 10], [670, 13], [712, 10], [905, 14], [950, 10], [1150, 11], [1192, 14], [1400, 13], [1444, 10], [1482, 12]].map((p) => pan(...p)),
+    ...[560, 800, 1040, 1300].map(lamp),
     // the stove at the end of the pass
     steam(1524, 0), steam(1580, 1), part('k-stove', 'M1496 188H1600V214H1496Z'), group({ class: 'k-fire' }, flame(1538, 184, 2.400), flame(1560, 184, 3), flame(1580, 184, 2)), part('k-iron', 'M1522 178H1600V190H1530Z'), part('k-handle', 'M1524 182L1494 174'),
     el('rect', { y: 203, width: 1600, height: 29, fill: 'url(#k-top)' }), part('k-gleam', 'M0 204H1600'),
@@ -310,5 +312,5 @@ function frame() {
 export const kitchen = {
   figure, mark, ornament, mini, scene, unit: UNIT, label: 'Dishes', counting: 'Firing up the stoves',
   count: (n) => `${n.toLocaleString('en')} ${n === 1 ? 'ingredient' : 'ingredients'} plated`, finished: (n) => `${n} ${n === 1 ? 'dish' : 'dishes'} served`,
-  rule: `One ingredient for every 75k tokens, ${UNIT} ingredients for a dish.`,
+  rule: `One ingredient for every 50k tokens, ${UNIT} ingredients for a dish.`,
 };

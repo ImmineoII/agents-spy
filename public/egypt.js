@@ -44,6 +44,8 @@ export const eye = () => engrave('0 0 28 24', 'eye',
 // What a state looks like; the others keep their dot.
 const MARKS = {
   needs: eye,
+  // A pyramid split down the middle, its golden top on the ground.
+  failed: () => engrave('0 0 28 21', 'mark ruin', 'M10.500 2.500L1 20H10.500L8.300 15.500L11.500 12L8.800 8Z', 'M14.500 5.500L22 20H13.500L11.500 15.800L14.800 12.200L12.300 8.500Z', 'M23 20L25.500 15.500L27.700 20Z'),
   // A pyramid going up, block by block, with a golden top.
   working: () => engrave('0 0 26 21', 'mark building', 'M4.500 14.500H8.500V20H1.500Z', 'M10 14.500H16V20H10Z', 'M17.500 14.500H21.500L24.500 20H17.500Z', 'M8.300 7.800H12.250V13H5.400Z', 'M13.750 7.800H17.700L20.600 13H13.750Z', 'M13 .800L16.900 6.300H9.100Z'),
   // Crook and flail, the pharaoh's own: your word is awaited.
@@ -55,7 +57,7 @@ export const egypt = {
   figure, mark, unit: STONES_PER_PYRAMID, label: 'Pyramids', counting: 'Counting stones',
   get ornament() { return wingedSun; }, get mini() { return smallPyramid; }, get scene() { return scene; },
   count: (n) => `${n.toLocaleString('en')} ${n === 1 ? 'stone' : 'stones'} laid`, finished: (n) => `${n} ${n === 1 ? 'pyramid' : 'pyramids'} finished`,
-  rule: `One stone for every 75k tokens, ${STONES_PER_PYRAMID} stones for a pyramid.`,
+  rule: `One stone for every 50k tokens, ${STONES_PER_PYRAMID} stones for a pyramid.`,
 };
 // Winged sun, the ornament in the middle of the header line.
 export const wingedSun = () => engrave('0 0 120 20', 'winged',
@@ -64,7 +66,7 @@ export const wingedSun = () => engrave('0 0 120 20', 'winged',
   'M66 6.500C80 3 98 3 116 5.500c-9 1.500-14 3-19 5-10 3-21 3.500-32 1.500', 'M68 9.200C82 7 94 6.500 106 7.200',
   'M57 14l-2 3.500M63 14l2 3.500');
 
-// ---------- pyramids: one stone for every 75,000 tokens used ----------
+// ---------- pyramids: one stone for every 50,000 tokens used ----------
 const shape = (cls, d) => el('path', { class: cls, d });
 const CAP = 0.18; // the gilded capstone, as a share of the height
 // Six-sided: three faces show, with the base bending towards the viewer.
@@ -235,15 +237,16 @@ function hall(cx, w, y, tone) {
 }
 // Which design a building gets, in the order they are built: never one that is still standing in the banner (see `standing`),
 // and of the others the one not built for longest. `looks` names designs that differ only in detail: a building that will stay
-// is unlike all the others there as long as that is possible, and so is one that makes way again. From 130
-// buildings on every design is standing, and they take turns.
+// is unlike all the others there as long as that is possible, and so is one that makes way again. Once every
+// design is standing, they take turns.
+const roomFor = (finished) => Math.max(4, Math.floor(finished / 10)); // how many finished buildings the banner shows
 const chosen = new Map(); // looks, or the number of designs -> { picks, stack, latest }
 export function turn(number, designs, looks) {
   const key = looks?.join() ?? designs;
   if (!chosen.has(key)) chosen.set(key, { picks: [], stack: [], latest: Array(designs).fill(-1) });
   const { picks, stack, latest } = chosen.get(key);
   for (let n = picks.length; n <= number; n++) {
-    const makesWay = stack.length === 2 + Math.floor((n + 1) / 10); // the newest one goes when this one is finished
+    const makesWay = stack.length === roomFor(n + 1); // the newest one goes when this one is finished
     const full = stack.length >= designs; // nothing left to choose from: simply take turns
     const cost = (d) => {
       if (full) return latest[d];
@@ -412,30 +415,35 @@ export function smallPyramid(total) {
   return el('svg', { viewBox: '0 0 80 50', class: 'mini', 'aria-hidden': 'true' }, ...rising(40, 80, 49, now, Math.max(0, Math.ceil(total / STONES_PER_PYRAMID) - 1)));
 }
 
-// Which finished pyramids stand in the banner: two, and one more for every ten finished. Last in, first out: a new one
+// Which finished pyramids stand in the banner: one for every ten finished, and at least four (`roomFor`). Last in, first out: a new one
 // takes the place of the one before it, and when there is room for one more, that one stays for good.
 export function standing(done) {
   const stack = [];
   for (let n = 0; n < done; n++) {
-    if (stack.length === 2 + Math.floor((n + 1) / 10)) stack.pop();
+    if (stack.length === roomFor(n + 1)) stack.pop();
     stack.push(n);
   }
   return stack;
 }
-// Where each place in that stack is. The banner shows less of the scene on a narrower board, so there are three layouts,
-// and style picks one. `big` is where the ones too tall to stand below the text may begin.
+// Where each place in that stack is. How much of the scene the banner shows, and how much of that the text covers, depends on
+// the width of the board, so there are several layouts, and egypt.css picks one: from 1235 px, up to 1049, up to 764, from 1440,
+// from 1740, and from 1050 to 1234. `big` is where the ones too tall to stand below the text may begin, `from` where the others may;
+// only a few of those go below the text, to keep it calm there.
 const CENTRE = { x: 960, w: 270 }; // the pyramid being built
-export const LAYOUTS = [{ from: 500, to: 1570, big: 500, size: 1 }, { from: 580, to: 1440, big: 922, size: 0.8 }, { from: 650, to: 1270, big: 650, size: 0.6 }];
+export const LAYOUTS = [{ from: 200, to: 1570, big: 610, size: 1 }, { from: 580, to: 1570, big: 922, size: 0.8 }, { from: 650, to: 1270, big: 650, size: 0.6 },
+  { from: -130, to: 1570, big: 305, size: 1 }, { from: -300, to: 1570, big: 105, size: 1 }, { from: 375, to: 1570, big: 780, size: 0.8 }];
 const WIDTHS = [270, 200, 150, 116, 176, 92, 132, 76, 104, 66];
 export const widthOf = (i) => WIDTHS[i] ?? 38 + 40 * 0.93 ** (i - WIDTHS.length) + (i % 3) * 6;
+const BELOW_TEXT = 3;
 const places = LAYOUTS.map(() => []);
 export function placeOf(layout, i) {
   const { from, to, big, size } = LAYOUTS[layout];
   const taken = places[layout];
   while (taken.length <= i) {
     const w = widthOf(taken.length) * size;
+    const below = taken.filter((o) => o.x - o.w / 2 < big).length;
     let best = { score: -Infinity };
-    for (let x = (w > 80 ? big : from) + w / 2; x <= to - w / 2; x += 4) {
+    for (let x = (w > 80 || below >= BELOW_TEXT ? big : from) + w / 2; x <= to - w / 2; x += 4) {
       // How far its tip is clear of the others: 0 is just hidden, 1 is not touching.
       const score = Math.min(...[CENTRE, ...taken].map((o) => (Math.abs(x - o.x) - Math.abs(o.w - w) / 2) / Math.min(o.w, w)));
       if (score > best.score) best = { x, w, score };
