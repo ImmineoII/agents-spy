@@ -101,7 +101,7 @@ const looksOut = (mouth = 'M48 64Q55 70 62 64', open = true) => [...(open ? both
 // Tissam four times: as she is, with a clay mask, with slices of cucumber, and with a sheet mask. The robe and the headband change along.
 const SKIN = '#dca27a';
 const LOOKS = [
-  { robe: '#8fd0bb', lapel: '#f4fbf8' },
+  { robe: '#2b2a33', lapel: '#5a5866' }, // in black
   { robe: '#f3a6b8', lapel: '#fff1f4', band: '#8fd0bb', knot: TEAL, care: 'clay' },
   { robe: '#f5c84b', lapel: '#fff6d6', band: ROSE, knot: PINK, care: 'cucumber' },
   { robe: '#a88be0', lapel: '#efe7ff', band: '#f5c84b', knot: '#c9772f', care: 'sheet' },
