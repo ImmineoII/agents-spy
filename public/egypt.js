@@ -259,6 +259,75 @@ export function turn(number, designs, looks) {
   }
   return picks[number];
 }
+// The lighthouse of Alexandria: three towers on top of each other, a golden fire on the last.
+function lighthouse(cx, w, y, tone) {
+  const { line, poly, block } = pieces(cx, w, y);
+  const windows = [[0, 0.2], [0, 0.32], [0, 0.44], [0, 0.63]].map(([x, t]) => poly('door', [x - 0.025, t], [x - 0.025, t + 0.055], [x + 0.025, t + 0.055], [x + 0.025, t]));
+  return {
+    outline: `${line(mirrored([[-0.96, 0], [-0.93, 0.15], [-0.42, 0.15], [-0.36, 0.52], [-0.4, 0.52], [-0.4, 0.56], [-0.25, 0.56], [-0.22, 0.75], [-0.26, 0.75], [-0.26, 0.79], [-0.13, 0.79], [-0.12, 0.87], [-0.17, 0.9], [-0.07, 0.92], [0, 1]]))}Z`,
+    body: [...block(['face', tone], 0, 0.96, 0.93, 0, 0.15), shape('course', line([[-0.94, 0.1], [0.94, 0.1]])), ...[-0.72, 0.72].map((x) => poly('door', [x - 0.05, 0], [x - 0.05, 0.075], [x + 0.05, 0.075], [x + 0.05, 0])),
+      ...block(['face', 'pale'], 0, 0.42, 0.36, 0.15, 0.52), ...block(['face', tone], 0, 0.25, 0.22, 0.56, 0.75), ...block(['face', 'pale'], 0, 0.13, 0.12, 0.79, 0.87),
+      poly('stair', [-0.4, 0.52], [-0.4, 0.56], [0.4, 0.56], [0.4, 0.52]), poly('stair', [-0.26, 0.75], [-0.26, 0.79], [0.26, 0.79], [0.26, 0.75]),
+      poly('stair', [-0.13, 0], [-0.09, 0.15], [0.09, 0.15], [0.13, 0]), ...windows],
+    cap: [poly('cap dark', [-0.17, 0.9], [-0.12, 0.87], [0.12, 0.87], [0.17, 0.9]), poly('cap lit', [-0.1, 0.9], [-0.11, 0.94], [-0.05, 0.96], [0, 1], [0.03, 0.96], [0.1, 0.95], [0.09, 0.9])],
+  };
+}
+// Terraces of columns below a cliff, with a long ramp.
+function terraces(cx, w, y, tone) {
+  const { line, poly, block } = pieces(cx, w, y);
+  const cliff = [[-1, 0], [-0.97, 0.48], [-0.82, 0.7], [-0.63, 0.66], [-0.42, 0.9], [-0.18, 0.86], [0.04, 1], [0.3, 0.83], [0.52, 0.89], [0.76, 0.6], [0.95, 0.5], [1, 0]];
+  const floors = [[0.95, 0, 0.2, 8], [0.76, 0.2, 0.39, 6], [0.54, 0.39, 0.56, 4]];
+  const gaps = floors.flatMap(([a, low, high, n]) => [-1, 1].flatMap((side) => Array.from({ length: n }, (_, i) => { const x = side * (0.17 + ((i + 0.5) * (a - 0.2)) / n); const half = ((a - 0.2) / n) * 0.3; return poly('door', [x - half, low + 0.01], [x - half, high - 0.065], [x + half, high - 0.065], [x + half, low + 0.01]); })));
+  return {
+    outline: `${line(cliff)}Z`,
+    body: [poly(`face lit ${tone}`, ...cliff), poly(`face dark ${tone}`, [0.04, 1], [0.3, 0.83], [0.52, 0.89], [0.76, 0.6], [0.95, 0.5], [1, 0], [0.42, 0], [0.3, 0.6]), poly(`face dark ${tone}`, [-0.63, 0.66], [-0.42, 0.9], [-0.44, 0.6], [-0.56, 0.56]),
+      ...floors.flatMap(([a, low, high]) => [...block(['face', 'pale'], 0, a, a, low, high), poly('stair', [-a - 0.02, high - 0.035], [-a - 0.02, high], [a + 0.02, high], [a + 0.02, high - 0.035])]), ...gaps,
+      poly('stair', [-0.13, 0], [-0.075, 0.39], [0.075, 0.39], [0.13, 0]), shape('tread', Array.from({ length: 9 }, (_, i) => line([[-0.12 + i * 0.005, (i + 1) * 0.038], [0.12 - i * 0.005, (i + 1) * 0.038]])).join('')), poly('door', [-0.05, 0.39], [-0.05, 0.5], [0.05, 0.5], [0.05, 0.39])],
+    cap: [...block(['cap', ''], 0, 0.17, 0.17, 0.56, 0.6), ...block(['cap', ''], 0, 0.14, 0, 0.6, 0.7)],
+  };
+}
+// Four seated kings cut out of the rock.
+function cliff(cx, w, y, tone) {
+  const { line, poly, block } = pieces(cx, w, y);
+  const king = (x) => [poly('door', [x - 0.145, 0], [x - 0.13, 0.7], [x + 0.13, 0.7], [x + 0.145, 0]),
+    ...block(['face', 'pale'], x, 0.12, 0.12, 0, 0.09), ...[-0.055, 0.055].flatMap((d) => block(['face', 'pale'], x + d, 0.045, 0.045, 0.09, 0.3)), poly('stair', [x - 0.12, 0.27], [x - 0.12, 0.33], [x + 0.12, 0.33], [x + 0.12, 0.27]),
+    ...block(['face', 'pale'], x, 0.095, 0.125, 0.33, 0.52), poly('stair', [x - 0.1, 0.5], [x - 0.09, 0.62], [x - 0.05, 0.69], [x + 0.05, 0.69], [x + 0.09, 0.62], [x + 0.1, 0.5]), poly(`face dark ${tone}`, [x - 0.045, 0.52], [x - 0.05, 0.63], [x + 0.05, 0.63], [x + 0.045, 0.52]),
+    ...block(['cap', ''], x, 0.05, 0.035, 0.69, 0.79)];
+  return {
+    outline: `${line(mirrored([[-1, 0], [-0.88, 0.92], [-0.92, 0.92], [-0.92, 1]]))}Z`,
+    body: [...block(['face', tone], 0, 1, 0.88, 0, 0.92), shape('course', line([[-0.89, 0.85], [0.89, 0.85]])), ...[-0.68, -0.36, 0.36, 0.68].flatMap(king),
+      poly('stair', [-0.13, 0], [-0.13, 0.36], [0.13, 0.36], [0.13, 0]), poly('door', [-0.085, 0], [-0.085, 0.3], [0.085, 0.3], [0.085, 0])],
+    cap: block(['cap', ''], 0, 0.92, 0.92, 0.92, 1),
+  };
+}
+// The falcon Horus on his pedestal, with a golden crown.
+function falcon(cx, w, y, tone) {
+  const { line, poly, block } = pieces(cx, w, y);
+  const bird = [[-0.26, 0.24], [-0.27, 0.29], [-0.15, 0.31], [-0.25, 0.43], [-0.29, 0.56], [-0.26, 0.66], [-0.37, 0.67], [-0.4, 0.71], [-0.3, 0.77], [-0.2, 0.83], [-0.04, 0.83], [0.06, 0.76], [0.1, 0.66], [0.24, 0.54], [0.36, 0.4], [0.52, 0.24]];
+  return {
+    outline: `${line([[-0.96, 0], [-0.94, 0.1], [-0.72, 0.1], [-0.7, 0.24], ...bird.slice(0, 10), [-0.24, 0.9], [-0.14, 1], [0.06, 0.97], [-0.04, 0.83], ...bird.slice(11), [0.7, 0.24], [0.72, 0.1], [0.94, 0.1], [0.96, 0]])}Z`,
+    body: [...block(['face', tone], 0, 0.96, 0.94, 0, 0.1), ...block(['face', tone], 0, 0.72, 0.7, 0.1, 0.2), poly('stair', [-0.74, 0.2], [-0.74, 0.24], [0.74, 0.24], [0.74, 0.2]),
+      poly('face lit pale', ...bird), poly('face dark pale', [0.06, 0.76], [0.1, 0.66], [0.24, 0.54], [0.36, 0.4], [0.52, 0.24], [0.2, 0.24], [0.02, 0.38], [-0.08, 0.56], [-0.04, 0.68]),
+      shape('course', [[0.02, 0.6, 0.3, 0.34], [0, 0.53, 0.25, 0.29], [0.02, 0.45, 0.2, 0.26]].map(([a, t, b, u]) => line([[a, t], [b, u]])).join('')), poly('stair', [-0.26, 0.66], [-0.37, 0.67], [-0.4, 0.71], [-0.3, 0.75]),
+      poly('door', [-0.24, 0.735], [-0.18, 0.76], [-0.12, 0.735], [-0.18, 0.715]), poly('door', [-0.19, 0.715], [-0.2, 0.65], [-0.165, 0.65], [-0.155, 0.715])],
+    cap: [poly('cap lit', [-0.26, 0.8], [-0.24, 0.9], [-0.14, 1], [-0.09, 0.92], [-0.05, 0.82]), poly('cap dark', [-0.05, 0.82], [-0.09, 0.92], [0.06, 0.97], [0, 0.82])],
+  };
+}
+// The boat of the sun, set on a plinth.
+function barque(cx, w, y, tone) {
+  const { line, poly, block } = pieces(cx, w, y);
+  const keel = [[-0.98, 0.66], [-0.92, 0.46], [-0.7, 0.3], [-0.4, 0.22]];
+  const deck = [[-0.45, 0.38], [-0.74, 0.44], [-0.87, 0.55]];
+  const sun = (from, to) => Array.from({ length: 13 }, (_, i) => { const q = from + ((to - from) * i) / 12; return [0.13 * Math.cos(q), 0.892 + 0.108 * Math.sin(q)]; });
+  return {
+    outline: `${line(mirrored([[-0.7, 0], [-0.66, 0.22], [-0.7, 0.3], [-0.92, 0.46], [-0.98, 0.66], ...[...deck].reverse(), [-0.26, 0.38], [-0.24, 0.7], [-0.3, 0.7], [-0.27, 0.78], [-0.07, 0.8], [-0.13, 0.89], [-0.09, 0.97], [0, 1]]))}Z`,
+    body: [...block(['face', tone], 0, 0.7, 0.66, 0, 0.18), poly('stair', [-0.7, 0.18], [-0.7, 0.22], [0.7, 0.22], [0.7, 0.18]), ...[-0.5, 0.5].map((x) => poly('door', [x - 0.06, 0], [x - 0.06, 0.11], [x + 0.06, 0.11], [x + 0.06, 0])),
+      poly('face lit pale', ...mirrored(keel), ...mirrored([...deck].reverse()).reverse()),
+      poly('face dark pale', [0.98, 0.66], [0.92, 0.46], [0.7, 0.3], [0.4, 0.22], [-0.4, 0.22], [-0.7, 0.3], [0.5, 0.31], [0.8, 0.44]), shape('course', line([[-0.8, 0.43], [-0.45, 0.33], [0.45, 0.33], [0.8, 0.43]])),
+      ...block(['face', tone], 0, 0.24, 0.24, 0.37, 0.7), poly('door', [-0.09, 0.38], [-0.09, 0.6], [0.09, 0.6], [0.09, 0.38]), shape('tread', [-0.62, -0.5, 0.5, 0.62].map((x) => line([[x, 0.42], [x * 1.25, 0.12]])).join(''))],
+    cap: [...block(['cap', ''], 0, 0.3, 0.27, 0.7, 0.78), poly('cap lit', ...sun(0, 2 * Math.PI)), poly('cap dark', ...sun(-1.2, 1.2)), ...[-1, 1].map((d) => poly(d < 0 ? 'cap lit' : 'cap dark', [d * 0.98, 0.66], [d * 0.945, 0.54], [d * 0.87, 0.55]))],
+  };
+}
 // `draw` makes its own shape. For the others `side` lists [half width, height] from the ground up, both as shares of the whole.
 const smooth = [[1, 0], [0, 1]];
 const stepped = [...Array.from({ length: 5 }, (_, i) => [[1 - i * 0.18, i * 0.164], [1 - i * 0.18, (i + 1) * 0.164]]).flat(), [CAP, 1 - CAP], [CAP, 1]]; // flat on top
@@ -278,6 +347,11 @@ const DESIGNS = [
   { side: [[1, 0], [0.64, 0.5], [0, 1]], tone: 'sand', sign: ['M12 3v18M5 7c0 5 3 7 7 7s7-2 7-7M8 21h8M12 3l-2 3M12 3l2 3'] }, // the bent pyramid, with a trident
   { draw: sphinx, tone: 'rose', signAt: [-0.12, 0.52, 0.12], sign: ['M17 9a5 5 0 1 0-10 0 5 5 0 1 0 10 0ZM2 9c2 4 5 6 10 6s8-2 10-6'] }, // sun in its boat
   { draw: gated, tone: 'sand', signAt: [-0.09, 0.55, 0.12], sign: ['M3 9c4-4 7-1 9 1 2-2 5-5 9-1M12 10v10M9 20h6'] }, // vulture
+  { draw: lighthouse, tone: 'sand', signAt: [-0.4, 0.075, 0.075], sign: ['M12 2.500c1 4 5.500 6 5.500 11a5.500 5.500 0 1 1-11 0c0-3 2-4 2.500-6.500 1.500 1 2.200 2 2.300 3.500C12.500 8 12.700 5.500 12 2.500ZM6 22h12'] }, // fire
+  { draw: terraces, tone: 'rose', signAt: [-0.4, 0.71, 0.1], sign: ['M2 19c1.500-8.500 5-10 7.200-5.500 1.500 2.800 4.100 2.800 5.600 0C17 9 20.500 10.500 22 19ZM15.500 7a3.500 3.500 0 1 0-7 0 3.500 3.500 0 1 0 7 0Z'] }, // the horizon
+  { draw: cliff, tone: 'sand', signAt: [0, 0.6, 0.105], sign: ['M9 2.500h6a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4v-8a4 4 0 0 1 4-4ZM5 22h14M9 7.500h6M9 13.500l3-2.500 3 2.500'] }, // a name in its ring
+  { draw: falcon, tone: 'sand', signAt: [-0.5, 0.15, 0.06], sign: ['M12.500 6L10 22M7.500 22l2.500-3 2.500 3M12.500 6L6 7.500 8 3h7.500L19 7.500'] }, // sceptre, power
+  { draw: barque, tone: 'rose', signAt: [0, 0.095, 0.085], sign: ['M2 17c3-5 5 2 8-1.500S8.500 8 12.500 6 19 7.500 18 11M18 11l3.500 1M12.500 6C11 3 15 1.500 16.500 4'] }, // cobra
 ];
 const TRIANGLES = [sphinx, gated, hexagonal, nubian];
 const LOOKS = DESIGNS.map(({ side, draw }, i) => (TRIANGLES.includes(draw) || side?.length < 4 ? 'triangle' : i)); // two or three corners: smooth and bent

@@ -58,6 +58,8 @@ colours under `:root[data-theme=<name>]`, draw its links in `decorate()`, and cl
 - `light-dark()` only takes colours. For opacity put the alpha in the colour (`#ffd98a4d`).
 - `turn()` in `egypt.js` picks the design of a building, so that none is built while the same one still stands in the banner. It must
   follow the same last in, first out rule as `standing()`.
+- Every illustrated theme has the same number of building designs: 20. A design fills its box to about 60% of its width in height, and
+  its `plan` or `outline` follows its silhouette.
 - Keep the demo showing every state, so that a theme can be judged there.
 
 ## Rules
