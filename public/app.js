@@ -8,6 +8,7 @@ import { drawLights, santa } from '/santa.js';
 import { corporate, drawChart } from '/corporate.js';
 import { drawStars, orio } from '/orio.js';
 import { drawInk, muna } from '/muna.js';
+import { cats, drawYarn } from '/cats.js';
 import { demoAnswer, withDemo } from '/demo.js';
 import { createChat } from '/chat.js';
 import { createGit } from '/git.js';
@@ -24,10 +25,10 @@ let data = { projects: [], sessions: [] };
 let loaded = false;
 
 // ---------- themes ----------
-const THEMES = { plain: 'Default', egypt: 'Egypt', orchestra: 'Orchestra', kitchen: "Hell's Kitchen", santa: "Santa's Workshop", corporate: 'Corporate Inc', orio: 'Orio', muna: 'Muna the Mangaka' }; // data-theme in the styles -> its name in the menu
+const THEMES = { plain: 'Default', egypt: 'Egypt', orchestra: 'Orchestra', kitchen: "Hell's Kitchen", santa: "Santa's Workshop", corporate: 'Corporate Inc', orio: 'Orio', muna: 'Muna the Mangaka', cats: 'Crazy and cats' }; // data-theme in the styles -> its name in the menu
 const root = document.documentElement;
 root.dataset.theme = Object.hasOwn(THEMES, localStorage.getItem('theme')) ? localStorage.getItem('theme') : 'egypt';
-const ART = { egypt, orchestra, kitchen, santa, corporate, orio, muna }; // the illustrated themes: their pictures and words
+const ART = { egypt, orchestra, kitchen, santa, corporate, orio, muna, cats }; // the illustrated themes: their pictures and words
 const art = () => ART[root.dataset.theme];
 const showTheme = () => { root.toggleAttribute('data-art', !!art()); };
 showTheme();
@@ -39,6 +40,7 @@ const TERMINAL = {
   corporate: { background: '#17181d', foreground: '#eef0f5', cursor: '#8ab4ff', selectionBackground: '#394666' },
   orio: { background: '#10183a', foreground: '#f7efdc', cursor: '#ffc06a', selectionBackground: '#3a4c8a' },
   muna: { background: '#191622', foreground: '#f6f1ea', cursor: '#ff7fa9', selectionBackground: '#4a3a5c' },
+  cats: { background: '#231a2b', foreground: '#fbeee4', cursor: '#ff8fb3', selectionBackground: '#5a3f5f' },
 };
 const termTheme = () => (TERMINAL[root.dataset.theme] ?? { background: '#101312', foreground: '#e4eae7', cursor: '#63bda6', selectionBackground: '#35544c' });
 function setTheme(name) {
@@ -172,15 +174,16 @@ function plainFigure(name, look) {
 const LOOKS = { boss: 4, user: 12 };
 const looks = new Map(); // session or agent -> its number
 const leads = new Map(); // session -> the number of the one that has the lead in its project: a theme with a `lead` gives that one its number 0
-function cast(role, ids) { // the oldest first
+const places = new Map(); // agent -> its place in its session: the number for a theme that hands them out `inOrder`
+function cast(role, ids, given = looks, first = (id, n) => pick(id, n, 7)) { // the oldest first
   const used = Array(LOOKS[role]).fill(0);
-  for (const id of ids) if (looks.has(id)) used[looks.get(id)]++;
+  for (const id of ids) if (given.has(id)) used[given.get(id)]++;
   for (const id of ids) {
-    if (looks.has(id)) continue;
+    if (given.has(id)) continue;
     const least = Math.min(...used);
-    let look = pick(id, used.length, 7);
+    let look = first(id, used.length);
     while (used[look] > least) look = (look + 1) % used.length;
-    looks.set(id, look);
+    given.set(id, look);
     used[look]++;
   }
 }
@@ -190,7 +193,7 @@ function castLead(ids) {
   for (const id of ids) if (!leads.has(id)) leads.set(id, lead);
 }
 function badge(name, label, state, id) {
-  const number = looks.get(id) ?? 0;
+  const number = (name === 'user' && art()?.inOrder ? places : looks).get(id) ?? 0;
   const look = name === 'boss' && art()?.lead ? (number - (leads.get(id) ?? number) + LOOKS.boss) % LOOKS.boss : number;
   const drawn = art() && name !== 'pencil';
   return h('span', { class: `badge ${drawn ? 'figure' : name}`, title: label, role: 'img', 'aria-label': label },
@@ -761,7 +764,11 @@ function renderLive(p) {
   const sessions = data.sessions.filter((s) => s.projectId === p.id);
   cast('boss', [...sessions].sort((a, b) => a.createdAt - b.createdAt).map((x) => x.id));
   castLead(sessions.map((x) => x.id));
-  for (const x of sessions) cast('user', [...x.agents].sort((a, b) => a.startedAt - b.startedAt).map((a) => `${x.id}/${a.id}`));
+  for (const x of sessions) {
+    const ids = [...x.agents].sort((a, b) => a.startedAt - b.startedAt).map((a) => `${x.id}/${a.id}`);
+    cast('user', ids);
+    cast('user', ids, places, () => 0);
+  }
   live.style.setProperty('--sync', `-${Date.now() % 60000}ms`); // keeps animations in step across redraws
   live.replaceChildren(
     ...(sessions.length ? sessions.map(sessionNode) : [h('p', { class: 'dim' }, 'No Claude sessions are running in this folder. Start one and it shows up here with every agent it spawns.')]));
@@ -774,7 +781,7 @@ function renderLive(p) {
   queueMicrotask(decorate); // once the board is on the page, before it is painted
 }
 const banter = createBanter(live);
-function decorate() { drawWhips(live); drawStaves(live); drawRails(live); drawLights(live); drawChart(live); drawStars(live); drawInk(live); banter.place(); }
+function decorate() { drawWhips(live); drawStaves(live); drawRails(live); drawLights(live); drawChart(live); drawStars(live); drawInk(live); drawYarn(live); banter.place(); }
 new ResizeObserver(() => decorate()).observe($('#view')); // the boxes move when the board gets wider or narrower
 new ResizeObserver(decorate).observe(live);
 

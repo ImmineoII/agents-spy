@@ -48,6 +48,7 @@ Choose one at the top right.
 | Corporate Inc | Middle managers with a megaphone and the interns, linked by an org chart that carries urgent emails and video meetings | Pointless monuments |
 | Orio | Old space travel posters: four stars of Orion and the planets around them, linked by constellations with shooting stars | Discoveries, from rockets to a jar with a nebula |
 | Muna the Mangaka | A manga studio on deadline: Muna and three other mangaka with their assistants, linked by ink lines that carry pages | Scenes from the pages, from a giant robot to a whale in the clouds |
+| Crazy and cats | Tissam runs everything from the sofa: her cats do the work, linked by balls of yarn | What a cat has always wanted, from a cat tree to a bath with far too many bubbles |
 | Default | Plain boxes and lines | Nothing |
 
 Every theme has 4 different sessions and 12 different agents. The sessions of a project, and the agents of a session, only look alike once all

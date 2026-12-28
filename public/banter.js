@@ -1,5 +1,6 @@
 // Silly small talk on the board of every illustrated theme: now and then the boss encourages a working agent (in Egypt the whip cracks),
 // and the agent answers, sometimes with others joining in. One exchange at a time, in bubbles that fade away.
+import { nextCat, onRod } from '/cats.js';
 import { nextShout, onShout } from '/corporate.js';
 import { throwHat } from '/kitchen.js';
 import { nextPlanet, onFlare } from '/orio.js';
@@ -550,6 +551,88 @@ const PRINTED = [
   'PUT ME ON THE COVER!',
 ];
 
+// ---------- Crazy and cats: Tissam and the cats. {cat} becomes the name of the cat, for those who have one ----------
+const TISSAM = [
+  'I would help, but there is a cat on my legs.', 'Ten minutes, everybody. My mask is drying.', '{cat}, that is a keyboard, not a bed.',
+  'Bring me the remote and the finished tests. In that order.', '{cat}, my love, please stop typing with your tail.', 'I can see it from the sofa. Something is wrong on line nine.',
+  'Who licked the documentation?', '{cat}, down from the server. It is not warm for you.', 'If it fits, it sits. But not in the database!',
+  'I am not lazy, I am hydrating.', '{cat}, I know that face. What did you delete?', 'First the bug, then the treat. We talked about this.',
+  'My serum needs silence. Hunt more quietly.', '{cat}, drop it. Drop the variable. Good.', 'Nobody naps until the build is green. Except me.',
+  'Somebody has been in the cucumber. I needed that cucumber.', '{cat}, use your inside meow.', 'Chase the bug, not the cursor!',
+  'I love you all equally. Today {cat} a little more.', 'Can you scratch the code and not the sofa?', '{cat}, this is a meeting. Put your paw down.',
+  'I put the laser on the ticket. Follow the laser!', 'Sofa rules: whoever is closest to the problem fixes it.', '{cat}, you have eaten. I was there. I opened the tin.',
+  'Exfoliate that function. It has dead skin.', 'The box is empty, {cat}. The box is the present. Work.', 'I closed my eyes for one episode, and now there are five branches.',
+  'Please cover your mess when you are done. You know how.', '{cat}, look at me. Not at the wall. What is on the wall?', 'Layer by layer: cleanser, toner, tests, cream.',
+  'Do not bring me a dead process. Leave it outside.', 'This code is so dry. Who took my moisturiser?', '{cat}, purr if you understood the plan.',
+  'I would stand up, but the blanket has chosen me.', 'No jumping on the main branch!', 'Whoever finishes first gets the sunny spot.',
+];
+const CAT = [
+  'Meow. I mean, yes.', 'I fixed the bug. Then I ate it. Meow.', 'Purrhaps tomorrow.',
+  'It is warm and it says meeeeow when I press it.', 'Meow meow meow. That was the short version.', 'I was not sleeping, I was compiling. Prrr.',
+  'Define mine. Meow.', 'I sat on it. It is solved now.', 'I heard a tin open. This work is over, meow.',
+  'Mrrp? Oh, you meant me.', 'I put a paw on it. Two paws. It is still moving.', 'The mouse on your desk is fake, meow. I checked.',
+  'I knocked it off the table to see if it scales.', 'Technically I am a senior. That is seven in cat years, meow.', 'Yes. No. Let me out. Let me in. Meow.',
+  'I walked across the keyboard and the tests passed.', 'Prrrretty sure this is a feature.', 'I will do it for one fish. Meow. Two fish.',
+  'This cursor blinks at me. I blink back. We are friends.', 'Meow is all I can say about this function.', 'I have looked at the wall for an hour. The wall knows.',
+  'There was a loop. I chased it. It was my tail.', 'I have cleaned the code with my tongue. You are welcome.', 'Mew requirements again? Meow.',
+  'I buried the old file in the plant.', 'My whiskers say this array is too narrow.', 'I only broke the parts that looked at me.',
+  'Hisss. Sorry, that was for the linter.', 'I pushed it. Off the shelf. Was that not the plan, meow?', 'Claws in. Commit out. Prrr.',
+  'I am liquid. I will fit into any deadline, meow.', 'The red dot is back. Hold my fish.', 'I did it at three in the morning, running, meow.',
+  'I am fluent in Python. We hiss together.', 'Lick, lick, refactor, lick.', 'I brought you something. It is a semicolon, meow.',
+];
+const CAT_YELL = [
+  'MEOW! THE BOWL IS HALF EMPTY!', 'WHO MOVED THE BOX?! I LIVED IN THAT BOX!', 'MEEEEOW! THE DOOR IS CLOSED AND I AM ON A SIDE OF IT!',
+  'I SAID MEOW AND I MEANT IT!', 'THE VACUUM CLEANER! EVERY CAT FOR ITSELF!', 'That was MY sunny spot! The SUN knows it!',
+  'IT IS 17:59! DINNER IS AT 18:00! DO SOMETHING!', 'MROOOOW! IT TOUCHED MY PAWS! IT WAS WET!', 'I did NOT ask for a bow! Take off the BOW!',
+  'WHO PUT A CUCUMBER BEHIND ME?!', 'THIS IS THE WRONG FISH! THIS IS THE CHEAP FISH!', 'MEOW MEOW MEOW! No further QUESTIONS!',
+  'I SAW A BIRD! STOP ALL THE WORK! A BIRD!', 'My tail is FOLLOWING me!', 'ONE PAT TOO MANY! I COUNTED! IT WAS THREE!',
+  'HISSS! This function looked at me FIRST!', 'THE BLANKET MOVED! I ATTACKED IT! IT WAS YOUR FOOT!', 'Not the CARRIER! I am very HEALTHY! MEOW!',
+  'YOU SMELL OF ANOTHER CAT! EXPLAIN!', 'I CLIMBED UP! NOBODY TOLD ME ABOUT DOWN!', 'Your face is GREEN! Who ARE you?!',
+  'THE CAT IN THE MIRROR STARTED IT!', 'NO MORE BUGS! I AM FULL! MEOW!', 'The treat box RATTLED! I heard it from the ROOF!',
+  'YOU SAID ONE EPISODE! THAT WAS A SEASON! FEED US!', 'I KNEADED THIS CODE FOR HOURS! IT IS STILL HARD!', 'MIAOOO! I shout in ITALIAN now!',
+  'WHY IS THERE A THURSDAY?! MEOW!',
+];
+const TISSAM_BACK = [
+  'Shhh. My pores can hear you.', 'The bowl is half full, {cat}. Think positive.', 'Use your words. No, not that one.',
+  '{cat}, you are three kilos. Calm down.', 'Come here. Belly up. There, all better.', 'I speak a little meow. That was very rude.',
+  'Not on the sofa! Shout on the carpet!', 'I raised you better than this. I raised you with salmon.', '{cat}, the neighbours think I am doing it.',
+  'Did you just hiss at my moisturiser?', 'Fine. One treat. Do not tell the others.', 'I heard you. Turkey heard you. Lower.',
+  'I am not angry. The mask just does not let me smile.', '{cat}, breathe in, breathe out, knead the cushion.', 'So dramatic. I wonder where you learned that.',
+  'You had dinner. You had second dinner. We have photos.', 'Write it on the scratching post and I will read it.', 'That is a no with a kiss on top.',
+  'My face is drying. Shout again in eight minutes.', '{cat}, this is why we do not get invited anywhere.', 'I would come over, but look how comfortable I am.',
+  'Put the claws away and tell me who hurt you.', 'You are lucky that you are so soft.', 'Meow yourself.',
+];
+const NAPPING = [
+  'Done. Now nobody move me for six hours, meow.', 'Finished! I left some hair on it, so you know that it is mine.', 'All clean. I licked every line.',
+  'My shift is over. My nap was never not on.', 'I bring you this result. Please act surprised. Prrr.', 'Work done, tail up, goodbye.',
+  'If you need me, I am inside a cupboard that you closed.', 'The bug is under the sofa now. With the others.', 'I am going to stare at a corner. Professionally.',
+  'I did it all with four paws and no thumbs, meow.', 'Good night. I will run through the house at four.', 'Meow. That means the end.',
+  'That was one of my nine lives. Well spent.', 'Wake me when the tin opens.', 'I curl up, therefore I am done.',
+  'Finished, and only two things fell off the table.', 'Off to the sunny spot. It moved a bit to the left.', 'This cat has left the keyboardddddddd.',
+  'It works. Do not pat it, it bites.', 'My paws are tired. Carry me, meow.', 'I marked it as done. With my cheek.',
+  'Closing time. Open the door. No, I will stay. No, open it.', 'I am a loaf now. Loaves do not work.', 'See you at dinner. And at second dinner.',
+  'I have become one with the blanket, prrr.', 'The yarn is untangled. I am in it, but it is untangled.', 'My job here is purrfectly done.',
+  'Zzz... meow... zzz... merged... zzz...', 'I QUIT WHILE I AM FLUFFY!', 'TREATS! I WAS PROMISED TREATS!',
+  'DONE! WHERE IS MY FISH?!', 'FREEEEE! ZOOMIES!', 'LAST ONE IN THE BOX IS A DOG!',
+  'MEOW MEANS GOODBYE!',
+];
+// What she calls while she swings the fishing rod, and what the cat has to say about it.
+const FEATHER = [
+  ['{cat}! Catch!', 'Mine! Mine! Meow! Mine!'], ['Who is a mighty hunter? {cat} is!', 'I am. I have always said so, meow.'],
+  ['{cat}, look what I found!', 'A bird on a string? Finally, some respect.'], ['Break time! Get the feather!', 'GOT IT! No! GOT IT! No!'],
+  ['I am not getting up, but my arm is.', 'That is all the exercise you do, meow.'], ['{cat}, up, up, up!', 'I jumped eleven centimetres. Write that down.'],
+  ['Fishing for cats today!', 'I bite. Every time. No regrets, prrr.'], ['Here, kitty, the feather is getting away!', 'NOT ON MY WATCH! MEOW!'],
+  ['{cat}, five minutes of sport!', 'My heart says yes, my belly says one jump.'], ['A new toy! It cost more than my serum.', 'I would have liked the box more, meow.'],
+  ['Show me your claws, {cat}!', 'Swish. Swoosh. You did not even see it.'], ['The feather says your code is slow.', 'It said WHAT?! Come down here!'],
+  ['{cat}, stop working and be a cat!', 'I was a cat the whole time, meow.'], ['Look left! Look right! Look up!', 'I looked. I am dizzy. Again!'],
+  ['Whoever catches it gets a tin.', 'Everybody stand back. This is personal.'], ['{cat}, do the twist that you did yesterday!', 'That was a fall, meow. But thank you.'],
+  ['I tied my old headband to it.', 'It smells of roses and defeat.'], ['Little hunter! Dinner is flying past!', 'It tastes of feather. It is feather.'],
+  ['{cat}, your nemesis is back!', 'We meet again, feather. Prrr.'], ['Swing, swing, swing...', 'I am hypnotised. What was my task, meow?'],
+  ['Quick, {cat}, before my nails are dry!', 'Hold still, then! No, not you, the feather!'], ['Who wants to fly?', 'Me! Me! Put me down! Me!'],
+  ['{cat}, gently this time.', 'I ate a piece. It is mine for ever now.'], ['Come on, one more jump for the camera!', 'From my good side, please. All sides, meow.'],
+];
+const PETS = ['Fluffball', 'Kitty', 'Whiskers', 'Little one', 'Your majesty', 'Furball'];
+
 // `punish` is what an agent gets for shouting, and `spoke` is what the boss does after speaking: it returns how long until `slam` is said.
 const SCRIPTS = {
   egypt: { order: deck(OVERSEER), answer: deck(AGENT), yell: deck(YELL), comeback: deck(COMEBACK), goodbye: deck(CLOSING),
@@ -560,6 +643,7 @@ const SCRIPTS = {
   corporate: { order: deck(MANAGER), answer: deck(INTERN), yell: deck(INTERN_YELL), comeback: deck(MANAGER_BACK), goodbye: deck(LOGGED_OFF), next: nextShout, blast: deck(BLAST) },
   orio: { order: deck(SUN), answer: deck(WORLD), yell: deck(WORLD_YELL), comeback: deck(SUN_BACK), goodbye: deck(SET), next: nextPlanet, burst: deck(FLARE) },
   muna: { order: deck(MANGAKA), answer: deck(ASSISTANT), yell: deck(ASSISTANT_YELL), comeback: deck(MANGAKA_BACK), goodbye: deck(PRINTED) },
+  cats: { order: deck(TISSAM), answer: deck(CAT), yell: deck(CAT_YELL), comeback: deck(TISSAM_BACK), goodbye: deck(NAPPING), next: nextCat, burst: deck(FEATHER) },
 };
 /** How far a box is from its place at rest: what it moves itself, plus the lists it is in. */
 function offset(box, tree) {
@@ -629,14 +713,19 @@ export function createBanter(live) {
     if (script?.blast && ready(script) && !bubbles.some((b) => b.sid === sid && b.script === script)) say(sid, 'boss', script.blast(), BRIEF); // unless there are words already
   };
   onShout(gesture);
-  // A starburst waits until neither of the two has anything else to say, so that its words are read in order.
-  onFlare({
+  /** Fills in whom the words are for: cats have names, or at least pet names. */
+  const toCat = (text, sid) => text.replace('{cat}', () => {
+    const name = live.querySelector(`.box[data-sid="${CSS.escape(sid)}"] [data-name]`)?.dataset.name ?? PETS[Math.floor(Math.random() * PETS.length)];
+    return text.startsWith('{cat}') ? name : name.replace(/^(Little|Your)/, (w) => w.toLowerCase());
+  });
+  // A starburst or a fishing rod waits until neither of the two has anything else to say, so that its words are read in order.
+  const throws = {
     before(sid, agent) {
       const script = current();
       if (!script?.burst || !ready(script) || Date.now() < hush || bubbles.some((b) => b.script === script && (b.sid === sid || b.sid === agent))) return false;
       const [warning, reply] = script.burst();
       bursts.set(sid, { reply, until: Date.now() + 7000 });
-      say(sid, 'boss', warning, 3400);
+      say(sid, 'boss', toCat(warning, agent), 3400);
       return true;
     },
     after(sid, agent) {
@@ -644,7 +733,9 @@ export function createBanter(live) {
       const { reply } = bursts.get(sid) ?? {};
       if (reply) setTimeout(() => { if (ready(script)) say(agent, reply === reply.toUpperCase() ? 'worker yell' : 'worker', reply, 4200); }, 450);
     },
-  });
+  };
+  onFlare(throws);
+  onRod(throws);
   function say(sid, who, text, shown = SHOWN) {
     const b = { sid, who, text, shown, from: Date.now(), script: current() };
     due = Math.min(Math.max(due ?? 0, b.from - CATCH_UP) + between([0.7, 1.2]) * 60000 / RATE, b.from + MOST);
@@ -664,12 +755,12 @@ export function createBanter(live) {
       hush = Date.now() + 3500;
       say(s.agent, 'worker yell', script.yell());
       script.punish?.(live, s.boss, s.agent); // shouting has a price
-      if (Math.random() < REPLIES) setTimeout(() => { if (ready(script)) speak(script, s.boss, script.comeback()); }, between([2200, 3200]));
+      if (Math.random() < REPLIES) setTimeout(() => { if (ready(script)) speak(script, s.boss, toCat(script.comeback(), s.agent)); }, between([2200, 3200]));
       return true;
     }
-    const crack = script.next ? script.next(s.boss, LEAD) : { wait: LEAD, agent: s.agent }; // in Egypt, whoever the whip goes for next; in Corporate Inc, whoever the megaphone points at; in Orio, whoever the star shines on
+    const crack = script.next ? script.next(s.boss, LEAD) : { wait: LEAD, agent: s.agent }; // in Egypt, whoever the whip goes for next; in Corporate Inc, whoever the megaphone points at; in Orio, whoever the star shines on; in Crazy and cats, whoever gets a pat
     if (!crack) return false;
-    setTimeout(() => { if (ready(script)) speak(script, s.boss, script.order()); }, crack.wait - LEAD);
+    setTimeout(() => { if (ready(script)) speak(script, s.boss, toCat(script.order(), crack.agent ?? s.agent)); }, crack.wait - LEAD);
     // The one spoken to answers first, then a random number of the session's other working agents.
     const hit = scenes.find((x) => x.agent === crack.agent) ?? s;
     const others = scenes.filter((x) => x.boss === s.boss && x !== hit).sort(() => Math.random() - 0.5);

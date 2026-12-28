@@ -1,0 +1,80 @@
+/* Crazy and cats look: a warm living room (light: peach, mint and zellige) and the same room by lantern light (dark).
+   The layout comes from egypt.css, which all illustrated themes share. Portraits share the size rules of orchestra.css (.bust). */
+@font-face { font-family: "Fredoka"; src: url(/fonts/fredoka.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+:root[data-theme=cats] {
+  --bg: light-dark(#fff6ee, #231a2b);
+  --panel: light-dark(#fffdfa, #33273c);
+  --sunk: light-dark(#fbe8dc, #2a2033);
+  --line: light-dark(#ecccba, #55435f);
+  --ink: light-dark(#3d2520, #fbeee4);
+  --dim: light-dark(#7a5d55, #c2adbb);
+  --accent: light-dark(#b92f64, #ff8fb3);
+  --on-accent: light-dark(#ffffff, #3b0c20);
+  --work: light-dark(#247361, #86d9c0);
+  --needs: light-dark(#985200, #ffcf6b);
+  --needs-bg: light-dark(#ffedc4, #46351f);
+  --bad: light-dark(#b3261e, #ff9a8c);
+  --note: light-dark(#ffffff, #ffffff); --note-line: light-dark(#cfe6dd, #cfe6dd); --note-ink: #b92f64;
+  --term: #231a2b;
+  --link-y: 40px;
+  --display: "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif;
+}
+[data-theme=cats] :is(h2, .picker, .card h3, .termbar strong, .choices > strong, .note .row strong) { font-weight: 600; } [data-theme=cats] .welcome strong { font-weight: 600; }
+[data-theme=cats] .site strong { color: light-dark(#3d2520, #fff1e4); font-weight: 600; font-size: 32px; }
+[data-theme=cats] .site p { color: light-dark(#6b4a40, #d8c6d0); max-width: 380px; }
+[data-theme=cats] .meter { background: light-dark(#f3d9ca, #463650); }
+[data-theme=cats] :is(button, .tab, .card, input, textarea, select) { border-radius: 14px; }
+
+/* portraits: a light edge at night, so that black cats and dark hair do not vanish */
+[data-theme=cats] .badge.figure { width: 48px; height: 48px; } [data-theme=cats] .agent .badge.figure { width: 46px; height: 46px; }
+[data-theme=cats] .badge.figure > svg { clip-path: none; scale: 1.06; } .cc-bust { filter: drop-shadow(0 0 .7px light-dark(#5a3a3099, #fbeee4)) drop-shadow(0 0 .6px light-dark(#0000, #fbeee4)); }
+[data-theme=cats] .agent.quiet .cc-bust { opacity: .75; }
+
+/* frames: a sofa, a cat bed with ears, and a jar of cream with its lid */
+[data-theme=cats] .box.session { border-radius: 22px; padding: 22px 28px 24px; }
+[data-theme=cats] .box.box.box.session { background: none; box-shadow: none; filter: drop-shadow(0 3px 5px light-dark(#7a3b2626, #0006)); } /* the colour is on the seat, inside the sofa */
+[data-theme=cats] .box.session::before { content: ""; position: absolute; z-index: -1; inset: 8px 12px 14px; border-radius: 14px; background: var(--back); }
+[data-theme=cats] .box.box.box.session[aria-current] { filter: drop-shadow(0 0 3px var(--glow)) drop-shadow(0 2px 10px var(--glow)); }
+[data-theme=cats] .box.session::after { inset: -2px -2px -4px; border-radius: 0; border: solid transparent; border-width: 46px 24px 24px; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M13 110L10 120H18L22 110ZM107 110L110 120H102L98 110Z' fill='%237a4a32'/%3E%3Cpath fill-rule='evenodd' d='M8 46V20Q8 1 28 1H92Q112 1 112 20V46H104V22Q104 12 94 12H26Q16 12 16 22V46Z' fill='%23e58a72'/%3E%3Cpath d='M1 42Q1 30 10 30T19 42V110H1ZM101 42Q101 30 110 30T119 42V110H101Z' fill='%23c96b56'/%3E%3Crect x='4' y='101' width='112' height='11' rx='5.500' fill='%23e58a72'/%3E%3C/svg%3E") 46 24 24 stretch; }
+@media (prefers-color-scheme: dark) { :root[data-theme=cats] .box.session::after { border-image-source: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M13 110L10 120H18L22 110ZM107 110L110 120H102L98 110Z' fill='%237a4a32'/%3E%3Cpath fill-rule='evenodd' d='M8 46V20Q8 1 28 1H92Q112 1 112 20V46H104V22Q104 12 94 12H26Q16 12 16 22V46Z' fill='%23a9566a'/%3E%3Cpath d='M1 42Q1 30 10 30T19 42V110H1ZM101 42Q101 30 110 30T119 42V110H101Z' fill='%23823e52'/%3E%3Crect x='4' y='101' width='112' height='11' rx='5.500' fill='%23a9566a'/%3E%3C/svg%3E"); } }
+[data-theme=cats] .box.agent { border-radius: 34px; padding: 18px 24px; }
+[data-theme=cats] .box.agent::after { inset: -2px; border: 9px solid light-dark(#f3cfae, #8a6a5c); box-shadow: 0 2px 0 light-dark(#dda97c, #6b4e44); }
+[data-theme=cats] .box.agent::before { content: ""; position: absolute; z-index: -1; inset: -12px 34px auto; height: 18px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='18'%3E%3Cpath d='M1 18C1 9 3 3 7 1C14 4 20 10 24 18Z' fill='%23dda97c'/%3E%3Cpath d='M5.500 16C5.500 10 6.500 7 8.500 5.500C12.500 8 16 12 18 16Z' fill='%23f2a3a9'/%3E%3C/svg%3E") 0 0 no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='18'%3E%3Cpath d='M25 18C25 9 23 3 19 1C12 4 6 10 2 18Z' fill='%23dda97c'/%3E%3Cpath d='M20.500 16C20.500 10 19.500 7 17.500 5.500C13.500 8 10 12 8 16Z' fill='%23f2a3a9'/%3E%3C/svg%3E") 100% 0 no-repeat; }
+@media (prefers-color-scheme: dark) { [data-theme=cats] .box.agent::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='18'%3E%3Cpath d='M1 18C1 9 3 3 7 1C14 4 20 10 24 18Z' fill='%238a6a5c'/%3E%3Cpath d='M5.500 16C5.500 10 6.500 7 8.500 5.500C12.500 8 16 12 18 16Z' fill='%23f2a3a9'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='18'%3E%3Cpath d='M25 18C25 9 23 3 19 1C12 4 6 10 2 18Z' fill='%238a6a5c'/%3E%3Cpath d='M20.500 16C20.500 10 19.500 7 17.500 5.500C13.500 8 10 12 8 16Z' fill='%23f2a3a9'/%3E%3C/svg%3E"); } }
+[data-theme=cats] .box.note { border: 3px solid #7cc4ae; border-radius: 10px 10px 26px 26px; padding: 30px 20px 20px; background: var(--note); }
+[data-theme=cats] .box.note::after { inset: -5px -8px auto; height: 22px; border-radius: 8px 8px 4px 4px; background: repeating-linear-gradient(90deg, #4fa58e 0 5px, #7cc4ae 5px 11px); }
+
+/* status */
+.cc-stroke { stroke-width: 2px !important; } .cc-ball circle { color: var(--accent); } .cc-thread { fill: none; stroke: light-dark(#ffffffb0, #3b0c2090); stroke-width: 1.4px !important; stroke-linecap: round; } .cc-paw path { fill: var(--ink); stroke: none; } .cc-paw .cc-toe { fill: none; stroke: var(--back); stroke-width: 1.3px; stroke-linecap: round; }
+.mark.cc-batting { height: 19px; } .cc-ball { transform-origin: 8px 14.5px; animation: cc-roll 1.6s ease-in-out infinite; animation-delay: var(--sync, 0s); } .cc-paw { transform-origin: 27px 5px; animation: cc-bat 1.6s ease-in-out infinite; animation-delay: var(--sync, 0s); }
+@keyframes cc-bat { 0%, 60%, 100% { transform: rotate(16deg); } 20% { transform: rotate(-12deg); } 34% { transform: rotate(6deg); } 46% { transform: rotate(-9deg); } } @keyframes cc-roll { 0%, 14%, 100% { transform: none; } 32% { transform: translateX(-1px) rotate(-50deg); } 60% { transform: translateX(-1px) rotate(-95deg); } }
+.mark.cc-bell { color: var(--needs); height: 21px; transform-origin: 50% 0; animation: cc-ring 1.5s ease-in-out infinite; animation-delay: var(--sync, 0s); } .cc-slot { fill: none; stroke: var(--needs-bg); stroke-width: 1.8px !important; stroke-linecap: round; } @keyframes cc-ring { 0%, 60%, 100% { transform: none; } 10% { transform: rotate(17deg); } 22% { transform: rotate(-15deg); } 34% { transform: rotate(11deg); } 46% { transform: rotate(-6deg); } }
+.mark.cc-tea { color: var(--accent); height: 21px; } .cc-tea path:not(.cc-stroke) { stroke: none; } .cc-leaf { fill: light-dark(#ffffff, #33273c); } .cc-steam { animation: cc-rising 3s ease-in-out infinite; animation-delay: var(--sync, 0s); } @keyframes cc-rising { 0%, 100% { opacity: .35; transform: translateY(1px); } 50% { opacity: 1; transform: translateY(-1px); } }
+
+/* the ornament in the header line */
+.cc-gilt { color: var(--accent); }
+
+/* the banner */
+.cc-wall-a { stop-color: light-dark(#fff6ee, #231a2b); } .cc-wall-b { stop-color: light-dark(#f8cbb0, #553548); } .cc-side-a { stop-color: light-dark(#fff6ee, #231a2b); } .cc-side-b { stop-color: light-dark(#fff6ee00, #231a2b00); }
+.cc-sky-a { stop-color: light-dark(#8fcbe8, #1b1b46); } .cc-sky-b { stop-color: light-dark(#e6f5fb, #6a4a86); } .cc-moon { fill: light-dark(#fff2b8, #fff0b8); } .cc-town { fill: light-dark(#e3a077, #2b1f3d); } .cc-lit { fill: light-dark(#fff3d0, #ffd98a); animation: cc-lit 11s steps(1) infinite; } @keyframes cc-lit { 0%, 62% { fill-opacity: 1; } 63%, 100% { fill-opacity: .15; } }
+.cc-frame { fill: light-dark(#fffaf5, #a77a68); } .cc-bars { fill: none; stroke: light-dark(#fffaf5, #a77a68); stroke-width: 3; } .cc-sill { fill: light-dark(#c96b56, #7d4350); } .cc-band { fill: light-dark(#fffaf5, #3a2b45); } .cc-tile { fill: light-dark(#fffaf5, #3a2b45); }
+.cc-swing { animation: cc-swing 5.4s ease-in-out infinite; } @keyframes cc-swing { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } } .cc-halo-a { stop-color: light-dark(#fff3c4cc, #ffd98a80); } .cc-halo-b { stop-color: light-dark(#fff3c400, #ffd98a00); }
+.cc-tail { transform-origin: 24px -4px; animation: cc-swish 3.6s ease-in-out infinite; } @keyframes cc-swish { 0%, 55%, 100% { transform: none; } 70% { transform: rotate(-20deg); } 85% { transform: rotate(12deg); } } .cc-blink { transform-origin: 0 -60px; animation: cc-lids 5.2s linear infinite; } @keyframes cc-lids { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
+.cc-floor-a { stop-color: light-dark(#c9805c, #6d4238); } .cc-floor-b { stop-color: light-dark(#b5684a, #4f2f2c); } .cc-front { fill: light-dark(#9c5439, #341f24); } .cc-rug { fill: light-dark(#d6457a, #8d3357); }
+.cc-wish .plan { stroke-width: .8; stroke-dasharray: 2.400 1.800; stroke-linejoin: round; stroke: light-dark(#a3502f, #ffd9c2); fill: light-dark(#ffffff66, #ffe0cc1f); }
+/* nothing hangs behind the text, wherever the edge of the scene is */
+@container board (min-width: 765px) and (max-width: 1320px) { .cc-window-0, .cc-lantern-0 { display: none; } } @container board (min-width: 765px) and (max-width: 1130px) { .cc-shelf-0 { display: none; } } @container board (min-width: 765px) and (max-width: 1020px) { .cc-window-1, .cc-lantern-1 { display: none; } }
+@container board (max-width: 764px) { [class^=cc-lantern-] { display: none; } }
+
+/* the yarn from the sofa to each cat */
+.cc-lines { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 1; fill: none; }
+.cc-yarn { stroke: light-dark(#cf4379, #ff86ae); stroke-width: 3.6; stroke-linecap: round; } .cc-twist { stroke: light-dark(#ffffff99, #5a1c36aa); stroke-width: 1.2; stroke-dasharray: 3 5; } .cc-knot { fill: light-dark(#cf4379, #ff86ae); }
+.cc-run:not(.working) .cc-yarn { stroke: light-dark(#dcbcae, #6a5673); stroke-width: 2.4; } .cc-run:not(.working) .cc-twist { display: none; } .cc-run:not(.working) .cc-knot { fill: light-dark(#dcbcae, #6a5673); }
+.cc-roll circle { fill: light-dark(#cf4379, #ff86ae); } .cc-roll path { stroke: light-dark(#ffffffb0, #5a1c36b0); stroke-width: 1.4; stroke-linecap: round; }
+.cc-rod, .cc-jar { opacity: 0; } .cc-stick { stroke: light-dark(#a8683a, #d9a066); stroke-width: 3.6; stroke-linecap: round; } .cc-grip { stroke: light-dark(#3f9b84, #7fd6bd); stroke-width: 7; stroke-linecap: round; } .cc-string { stroke: light-dark(#7a5d55, #e3d3dc); stroke-width: 1.2; }
+.cc-splat { fill: #fffdfa; stroke: light-dark(#eab4c3, #f3a6b8); stroke-width: 1.4; } .cc-print { color: light-dark(#cf4379, #ff86ae); }
+@container board (min-width: 600px) { [data-theme=cats] .tree > .box.session { align-self: center; } }
+/* small talk (banter.js) */
+[data-theme=cats] .bubble { background: #fff; color: #3d2520; border: 2px solid #f0b8a4; border-radius: 18px; } [data-theme=cats] .bubble::after { border-color: inherit; border-width: 0 2px 2px 0; bottom: -7px; }
+[data-theme=cats] .bubble.worker { background: #ffe2bd; border-color: #e8a95e; }
+[data-theme=cats] .bubble.yell { background: #c22f67; border-color: #8f1c48; color: #fff; font: 600 15px/1.3 "Fredoka", "Arial Rounded MT Bold", sans-serif; }
