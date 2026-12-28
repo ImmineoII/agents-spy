@@ -21,6 +21,8 @@ The demo is made up: it uses no tokens and touches no files.
 - **Chat.** Click a session to talk to Claude in a panel over the board. Permission questions become buttons, `/` lists the
   skills and commands, and buttons under the message change the mode, model and effort for that session only.
   **Show terminal** replaces the chat with the real terminal. Clicking an agent opens its conversation, read only.
+- **Terminal.** A shell in the project's folder, in the same panel. There is one per project, and it keeps running when you
+  close the panel. Type `exit` or press **End terminal** to stop it.
 - **Git.** The repository's branches, tags, commits and uncommitted changes as a graph. It only reads, never changes anything.
 - **Notes.** Boxes you can write, edit and copy on the board.
 - **Project strip.** All your projects at a glance, with what needs an answer from you.
@@ -44,7 +46,7 @@ every 10 finished, and at least four.
 
 ## Good to know
 
-- **Sessions keep running** when you close the browser or restart Maestro, because they live in a private tmux server.
+- **Sessions and terminals keep running** when you close the browser or restart Maestro, because they live in a private tmux server.
   Reach them without the browser with `tmux -L planner attach`; stop them all with `tmux -L planner kill-server`.
 - **Your Claude settings are not changed.** Maestro passes its own hooks and status line when it starts a session.
 - **Security.** The server listens on 127.0.0.1 only and rejects requests from other sites. It has no login and can run

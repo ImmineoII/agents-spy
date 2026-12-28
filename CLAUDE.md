@@ -27,13 +27,15 @@ A second copy that leaves the user's projects and sessions alone:
 | `skills.js`, `tokens.js`, `stones.js`, `system.js` | Skills list, token counts, tokens per project for the banner, CPU/GPU/memory |
 | `statusline.js` | Run by Claude Code, not by the server: saves usage limits, model and effort |
 
+In tmux, a Claude session is `s-<id>` and a project's own terminal is `t-<project id>`. The latter is not stored: it exists while tmux has it.
+
 Session state comes from hooks that write one word to `data/state/<session>`, combined with `claude agents`.
 
 ## Page (`public/`)
 
 | File | |
 |---|---|
-| `app.js` | State, routes (`#/p/<project>/<session or git>/<agent>`), board, strip, notes, panel, terminals, themes |
+| `app.js` | State, routes (`#/p/<project>/<session, git or terminal>/<agent>`), board, strip, notes, panel, terminals, themes |
 | `chat.js`, `controls.js`, `find.js`, `markdown.js` | The chat, its mode/model/effort buttons, search, Markdown to DOM |
 | `git.js` | The Git panel |
 | `demo.js` | The Demo project. It answers `/api` requests in the page, so nothing reaches the server |

@@ -147,6 +147,7 @@ main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 svg { width: 16px; height: 16px; fill: currentColor; flex: none; display: block; }
 .withicon { display: inline-flex; align-items: center; gap: 7px; font-weight: 550; }
 .withicon svg { color: var(--accent); }
+.withicon .on { width: 8px; height: 8px; border-radius: 50%; background: var(--work); } /* its terminal is running */
 .icon { background: none; border-color: transparent; color: var(--dim); padding: 5px; }
 .icon:hover { color: var(--ink); background: var(--sunk); }
 .badge { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none; }

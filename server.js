@@ -348,6 +348,20 @@ async function stopSession(id) {
   save();
 }
 
+// ---------- a plain terminal per project: a shell in its folder, in the same tmux server as the sessions ----------
+const terminalId = (project) => `t-${project.id}`;
+async function openTerminals() {
+  try { return new Set((await tmux('list-sessions', '-F', '#{session_name}')).stdout.trim().split('\n')); } catch { return new Set(); } // no server running
+}
+const startTerminal = (project) => exclusive(terminalId(project), async () => {
+  if (!fs.existsSync(project.path)) throw new HttpError(400, `Folder no longer exists: ${project.path}`);
+  const id = terminalId(project);
+  if ((await openTerminals()).has(id)) return;
+  // Unlike Claude's, its pane always goes away with the shell: `exit` after a command that failed is not an error.
+  await tmux('new-session', '-d', '-s', id, '-c', project.path, '-x', '120', '-y', '50', ';', 'set-option', '-w', '-t', pane(id), 'remain-on-exit', 'off');
+});
+const stopTerminal = (project) => tmux('kill-session', '-t', `=${terminalId(project)}`).catch(() => {}); // it may have ended already
+
 // ---------- git ----------
 const gitCache = new Map();
 async function gitInfo(dir) {
@@ -412,13 +426,13 @@ const unlessKnown = (got, q) => (got.rev === q.have ? { ...got, messages: null }
 
 const routes = [
   ['GET', '/api/state', async () => {
-    const [sessions, gits] = await Promise.all([
-      liveSessions(), Promise.all(db.projects.map((p) => gitInfo(p.path))),
+    const [sessions, terminals, gits] = await Promise.all([
+      liveSessions(), openTerminals(), Promise.all(db.projects.map((p) => gitInfo(p.path))),
     ]);
     return {
       sessions,
       usage: usage(),
-      projects: db.projects.map((p, i) => ({ ...p, git: gits[i], stones: stones(p.id, transcriptDir(p.path)), missing: !fs.existsSync(p.path) })),
+      projects: db.projects.map((p, i) => ({ ...p, git: gits[i], terminal: terminals.has(terminalId(p)), stones: stones(p.id, transcriptDir(p.path)), missing: !fs.existsSync(p.path) })),
     };
   }],
   ['GET', '/api/system', async () => systemLoad()],
@@ -448,7 +462,7 @@ const routes = [
     return p;
   }],
   ['DELETE', '/api/projects/:pid', async ({ pid }) => { // forgets the project; never touches its folder
-    find(db.projects, pid, 'Project');
+    await stopTerminal(find(db.projects, pid, 'Project'));
     for (const s of db.sessions.filter((x) => x.projectId === pid)) await stopSession(s.id);
     db.projects = db.projects.filter((p) => p.id !== pid);
     save();
@@ -473,6 +487,8 @@ const routes = [
     save();
   }],
   ['POST', '/api/projects/:pid/sessions', async ({ pid }, b) => startSession(find(db.projects, pid, 'Project'), b)],
+  ['POST', '/api/projects/:pid/terminal', async ({ pid }) => startTerminal(find(db.projects, pid, 'Project'))],
+  ['DELETE', '/api/projects/:pid/terminal', async ({ pid }) => { await stopTerminal(find(db.projects, pid, 'Project')); }],
   ['POST', '/api/sessions/:sid/open', async ({ sid }, b) => openExternal(sid, b.mode)],
   ['GET', '/api/sessions/:sid/chat', async ({ sid }, q) => {
     if (sid.startsWith('x-')) {
@@ -595,8 +611,8 @@ const server = http.createServer(async (req, res) => {
 // Browser -> server: JSON {input} or {resize:[cols,rows]}. Server -> browser: raw terminal output.
 const wss = new WebSocketServer({ noServer: true, maxPayload: 4 * 1024 * 1024 });
 server.on('upgrade', (req, socket, head) => {
-  const id = req.url.match(/^\/term\/(s-[0-9a-f]+)$/)?.[1];
-  if (!trusted(req, true) || !db.sessions.some((s) => s.id === id)) return socket.destroy();
+  const id = req.url.match(/^\/term\/([st]-[0-9a-f]+)$/)?.[1];
+  if (!trusted(req, true) || !(db.sessions.some((s) => s.id === id) || db.projects.some((p) => terminalId(p) === id))) return socket.destroy();
   wss.handleUpgrade(req, socket, head, (ws) => {
     const term = pty.spawn('tmux', [...TMUX, 'attach-session', '-t', `=${id}`],
       { name: 'xterm-256color', cols: 120, rows: 35, cwd: ROOT, env: cleanEnv() });

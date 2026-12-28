@@ -101,6 +101,7 @@ const ICONS = { // 24x24, filled, even-odd so inner shapes are holes
   user: 'M16.5 7.5a4.5 4.5 0 1 0-9 0 4.5 4.5 0 1 0 9 0Z M3.5 21c0-4.6 3.6-7.5 8.5-7.5s8.5 2.900 8.5 7.500Z',
   // The same person in a suit: open collar with a tie.
   branch: 'M9 5.500a3 3 0 1 0-4 2.830v7.340a3 3 0 1 0 2 0V13h7a4 4 0 0 0 4-4v-.670a3 3 0 1 0-2 0V9a2 2 0 0 1-2 2H7V8.330A3 3 0 0 0 9 5.500Z',
+  terminal: 'M2.500 4h19v16h-19Z M6 8.300L9.700 12 6 15.700l1.300 1.300 5-5-5-5Z M12.500 15h5.500v1.900h-5.500Z', // a window with a prompt
   boss: 'M16.200 6.200a4.200 4.200 0 1 0-8.400 0 4.200 4.200 0 1 0 8.400 0Z M2.500 22c0-5 2.300-8.600 6-9.700L12 21l3.500-8.700c3.700 1.100 6 4.700 6 9.700Z M10.500 12h3l-.7 2 1 3.600L12 20l-1.800-2.400 1-3.600Z',
 };
 function icon(name) {
@@ -125,7 +126,8 @@ function route() {
   const project = p === 'p' ? data.projects.find((x) => x.id === pid) : null;
   const session = project && data.sessions.find((s) => s.id === sid && s.projectId === pid);
   const git = !!project && sid === 'git'; // the project's commits, in the panel a chat would use
-  return { project, session, agent: session && aid, git, panel: git || !!session };
+  const shell = sid === 'terminal' && !!project?.terminal; // a terminal in the project's folder, as long as it runs
+  return { project, session, agent: session && aid, git, shell, panel: git || shell || !!session };
 }
 const go = (pid, sid, aid) => { location.hash = pid ? `/p/${[pid, sid, aid].filter(Boolean).join('/')}` : '/'; };
 
@@ -177,6 +179,18 @@ async function end(s) {
   if (route().session?.id === s.id) go(s.projectId); // a panel that shows another session stays open
   await refresh(true);
 }
+
+const openShell = act(async (p) => {
+  if (p.demo) return toast('The demo has no real terminal');
+  await api('POST', `/projects/${p.id}/terminal`);
+  await refresh(true);
+  go(p.id, 'terminal');
+});
+const endShell = act(async (p) => {
+  if (!await ask({ title: 'End this terminal?', text: 'This stops whatever is running in it.', action: 'End terminal' })) return;
+  await api('DELETE', `/projects/${p.id}/terminal`);
+  if (route().shell && route().project.id === p.id) go(p.id);
+});
 
 // ---------- dialogs ----------
 function openDialog(title, fields, { submit, onsubmit, extra }) {
@@ -230,7 +244,7 @@ function editProject(p) {
       type: 'button', class: 'plain danger',
       onclick: act(async () => {
         if (!await ask({
-          title: `Remove ${p.name}?`, text: 'Its notes are deleted and its sessions stopped. The folder itself is not touched.', action: 'Remove project',
+          title: `Remove ${p.name}?`, text: 'Its notes are deleted, and its sessions and terminal stopped. The folder itself is not touched.', action: 'Remove project',
         })) return;
         await api('DELETE', `/projects/${p.id}`);
         $('#dialog').close();
@@ -458,12 +472,14 @@ function renderOverview() {
 function toolbar(p) {
   return h('div', { class: 'toolbar row wrap' },
     h('button', { class: 'primary', disabled: p.missing, 'data-keep': true, onclick: () => start(p) }, 'New Claude session'),
+    h('button', { class: 'withicon', disabled: p.missing, 'data-keep': true, title: p.terminal ? 'Open the terminal running in this folder' : 'Start a terminal in this folder', onclick: () => openShell(p) },
+      icon('terminal'), 'Terminal', p.terminal && h('span', { class: 'on', role: 'img', 'aria-label': 'Running' })),
     h('button', { class: 'withicon', disabled: !p.git, title: p.git ? 'Branches and commits' : 'This folder is not a git repository', onclick: () => go(p.id, 'git') }, icon('branch'), 'Git'),
     h('button', { class: 'withicon', onclick: () => editNote(p) }, icon('pencil'), 'Add note'),
     p.missing && h('span', { style: 'color:var(--bad)' }, `Folder is missing: ${p.path}`),
     p.demo ? h('span', { class: 'dim right' }, 'An example: nothing here is real') : h('button', { class: 'withicon right', onclick: () => editProject(p) }, icon('cog'), 'Settings'));
 }
-const closePanel = (s) => h('button', { class: 'closepanel', title: 'Close. The session keeps running', 'aria-label': 'Close this panel', onclick: () => go(s.projectId) }, '×');
+const closePanel = (s, title = 'Close. The session keeps running') => h('button', { class: 'closepanel', title, 'aria-label': 'Close this panel', onclick: () => go(s.projectId) }, '×');
 
 // ---------- live map: a box per session, linked to a box per agent it spawned ----------
 function duration(ms) {
@@ -608,7 +624,7 @@ function renderBoard(p) {
     h('div', { class: 'canvas' }, live, notes));
 }
 
-// ---------- terminals: one kept open per session visited ----------
+// ---------- terminals: one kept open per session or project terminal visited ----------
 const terms = new Map();
 function connect(t) {
   const ws = new WebSocket(`ws://${location.host}/term/${t.id}`);
@@ -710,6 +726,20 @@ function renderGit(p) {
   chat.show(null);
   drawGitBar(p);
   gitPanel.show(p);
+}
+/** The project's own terminal. It has no chat, so the terminal fills the panel. */
+function renderShell(p) {
+  viewed = null;
+  chat.show(null);
+  const sig = JSON.stringify(['terminal', p.id, p.name, p.path]);
+  if (termBar.dataset.sig !== sig) {
+    termBar.dataset.sig = sig;
+    barStart.replaceChildren(h('div', { class: 'titles' }, h('strong', { class: 'clip' }, `Terminal: ${p.name}`), h('div', { class: 'under' }, h('span', { class: 'clip dim', title: p.path }, p.path))));
+    barEnd.replaceChildren(h('button', { class: 'stop', onclick: () => endShell(p) }, 'End terminal'), closePanel({ projectId: p.id }, 'Close. The terminal keeps running'));
+  }
+  panes.classList.add('terminal');
+  $('#terms').hidden = false;
+  renderTerm({ id: `t-${p.id}` });
 }
 panes.append($('#terms'));
 let terminalOpen = false;
@@ -829,16 +859,16 @@ function slidePanel(on) {
 let boardOf = null;
 function render() {
   if (!loaded) return;
-  const { project, session, agent, git, panel } = route();
+  const { project, session, agent, git, shell, panel } = route();
   for (const t of [...terms.values()]) { // drop terminals whose session ended
-    if (!data.sessions.some((s) => s.id === t.id)) { terms.delete(t.id); t.ws?.close(); t.term.dispose(); t.el.remove(); }
+    if (!data.sessions.some((s) => s.id === t.id) && !data.projects.some((p) => p.terminal && t.id === `t-${p.id}`)) { terms.delete(t.id); t.ws?.close(); t.term.dispose(); t.el.remove(); }
   }
   renderBar(project);
   slidePanel(panel);
   if (panel) { // what it shows; while it slides out it keeps showing the same
     page.classList.toggle('showgit', git);
     gitPanel.el.hidden = !git;
-    page.setAttribute('aria-label', git ? 'Git' : 'Session');
+    page.setAttribute('aria-label', git ? 'Git' : shell ? 'Terminal' : 'Session');
     if (!git) gitPanel.show(null);
   }
   $('#view').inert = panel && narrow.matches; // fully covered
@@ -848,6 +878,7 @@ function render() {
     if (boardOf === project.id && notes.isConnected && notes.querySelector('.editing')) renderLive(project); else renderBoard(project);
     boardOf = project.id;
     if (git) renderGit(project);
+    if (shell) renderShell(project);
     if (session) { if (agent) renderAgent(session, agent); else renderSession(session); }
   } else renderOverview();
   renderStrip();
