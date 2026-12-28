@@ -80,7 +80,9 @@ Every illustrated theme must have all of this, at the standard of the others. `s
    at any width.
 8. **A look**: light and dark colours, a display font (bundled, never from the web), terminal colours, an ornament in the header line,
    and its own words for the count.
-9. **Its place in the docs**: the tables here and in README.md.
+9. **Card frames**: the border of a card is a thing from the theme, not a line with an ornament next to it: one for sessions (a stage with
+   its curtain), one for agents (a piano with its keys) and one for notes (sheet music). Recognisable at a glance, and simple. See below.
+10. **Its place in the docs**: the tables here and in README.md.
 
 Optional, but suggested: **a "sometimes" action**. Now and then the boss does something that is not the link, which is always there, but an
 event of its own. It can be purely visual, like a conductor's baton that flies off and comes back. Aiming it at a worker, and words, are extras.
@@ -103,8 +105,16 @@ event of its own. It can be purely visual, like a conductor's baton that flies o
 - `figure(role, state, look)` draws boss 0 to 3 or worker 0 to 11. `cast()` in `app.js` hands out the numbers, so that the sessions of a
   project and the agents of a session only repeat once all have been used; a theme never picks by id itself. `person(look)` in `orchestra.js` gives the twelve shared people (hair,
   skin, glasses, beard): dress them for the theme. Characters that are not people, like the planets of Orio, are drawn from scratch: no faces there, a companion in orbit takes the place of the tool, and light shows the state. **Default follows the same rule**, with 4 session and 12 agent icons in `app.js`.
+- Frames are CSS only: a `::after` on `.box.session`, `.box.agent` and `.box.note`, under the comment "frames" in each theme's stylesheet.
+  Most are a 60 px SVG in a `border-image`, with 1 px of nothing around it, cut at 21 px: corners stay, and the 20 px in the middle of each
+  side repeat. Without that 1 px, the outer edge shows as a faint line inside the card while it moves. There is no other
+  border, so the state shows in the colour of the card (needs you, failed), its icon and its word. Keep frames about 10 px wide, behind the
+  text, still, and in colours that work on light and dark. Shapes such as a torn edge go in a mask on the `::after`, never on a session or
+  agent itself, as that would cut off the glow of the open one. That glow is a `box-shadow`; a card with a shape needs it as a `drop-shadow`. Notes are always light, so in `light-dark()` they take the first
+  colour. Default has frames too, in `style.css`: a bar in the colour of the state, a plain line and a folded corner.
 - Portraits have no circle or background: they stand on the box itself, in light and dark, a little larger than their place in the row. So
   white must not vanish on a light page, nor black on a dark one: use `light-dark()` under `.bust`. What shows the box through is `var(--back)`.
+  They stay clear of the frame, hats and tools included, with a few pixels in between.
 - Use `[data-art]` for rules every illustrated theme shares, `[data-theme=<name>]` for one theme.
 - **All stylesheets are always loaded, and class names are global.** Scope artwork rules, and check that a new class is not used
   elsewhere: `.panes` for a glass wall once faded the whole chat.
