@@ -6,7 +6,9 @@ import { nextPlanet, onFlare } from '/orio.js';
 import { drawWhips, nextCrack, punish } from '/whip.js';
 
 const FIRST = [6000, 14000]; // ms until the first exchange once an agent is at work
-const PAUSE = [34600, 69200]; // and between exchanges
+const RATE = 20; // bubbles a minute on the board, the same in every theme, with those of the megaphone, the starbursts and the goodbyes
+const CATCH_UP = 6000; // ms of silence that are made up for
+const MOST = 15000; // ms that an exchange waits at most, however much the boss says in between
 const SHOWN = 8000;
 const BRIEF = 2800; // for a shout of a few words
 const LEAD = 1900; // the boss speaks this long before the crack, or before the answer
@@ -572,7 +574,8 @@ function offset(box, tree) {
 export function createBanter(live) {
   const working = new Set(); // agents seen at work, to notice when one finishes
   let bubbles = []; // { sid, who, text, from, script }
-  let due = null;
+  let due = null; // when the next exchange may start: every bubble moves it on by its share of a minute
+  let act = null; // the theme `due` is for
   let hush = 0; // until when an exchange still has words to come
   const bursts = new Map(); // session -> { reply, until }, while its star sends a starburst
 
@@ -644,6 +647,7 @@ export function createBanter(live) {
   });
   function say(sid, who, text, shown = SHOWN) {
     const b = { sid, who, text, shown, from: Date.now(), script: current() };
+    due = Math.min(Math.max(due ?? 0, b.from - CATCH_UP) + between([0.7, 1.2]) * 60000 / RATE, b.from + MOST);
     bubbles = [...bubbles.filter((x) => x.sid !== sid), b]; // one at a time for everybody
     place();
     setTimeout(() => { bubbles = bubbles.filter((x) => x !== b); place(); }, shown);
@@ -655,9 +659,9 @@ export function createBanter(live) {
       return [...tree.querySelectorAll(':scope > .branch > li > .box.agent')].map((box) => ({ boss: boss.dataset.sid, agent: box.dataset.sid, working: box.classList.contains('working') }));
     }).filter((s) => s.working && !(bursts.get(s.boss)?.until > Date.now()));
     if (!scenes.length) return false;
-    hush = Date.now() + 3500;
     const s = scenes[Math.floor(Math.random() * scenes.length)];
     if (Math.random() < YELLS) {
+      hush = Date.now() + 3500;
       say(s.agent, 'worker yell', script.yell());
       script.punish?.(live, s.boss, s.agent); // shouting has a price
       if (Math.random() < REPLIES) setTimeout(() => { if (ready(script)) speak(script, s.boss, script.comeback()); }, between([2200, 3200]));
@@ -675,14 +679,16 @@ export function createBanter(live) {
       setTimeout(() => { if (ready(script)) say(v.agent, 'worker', script.answer()); }, at);
       at += between([700, 1500]);
     }
+    hush = Date.now() + at;
     return true;
   }
   setInterval(() => {
     const atWork = ready() && live.querySelector('.tree > .branch > li > .box.agent.working');
     if (!atWork) return;
+    const script = current();
+    if (act !== script) { act = script; due = null; } // another theme does not wait for the last one
     due ??= Date.now() + between(FIRST);
-    if (Date.now() < due) return;
-    if (exchange()) due = Date.now() + between(PAUSE);
+    if (Date.now() >= Math.max(due, hush)) exchange();
   }, 1000);
   return { place };
 }
