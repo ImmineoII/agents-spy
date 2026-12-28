@@ -74,3 +74,7 @@ every 10 finished, and at least four.
 | `AGENTS_SPY_SOCKET` | `agents-spy` | Name of the tmux server |
 
 To work on the code, read [CLAUDE.md](CLAUDE.md).
+
+## License
+
+[MIT](LICENSE): use, change and share it freely, as long as the copyright notice stays.

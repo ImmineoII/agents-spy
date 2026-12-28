@@ -2,6 +2,7 @@
   "name": "agents-spy",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Agents Spy: runs Claude Code sessions in your project folders",
   "type": "module",
   "main": "server.js",
