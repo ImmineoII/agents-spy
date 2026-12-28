@@ -97,8 +97,8 @@ event of its own. It can be purely visual, like a conductor's baton that flies o
 | Hell's Kitchen | The chef throws his hat on the floor, with a shout |
 | Corporate Inc | The megaphone, with a shout |
 | Orio | A starburst at a planet, with words and an answer |
-| Santa's Workshop | None yet. Idea: a snowball |
-| Orchestra | None yet. Idea: the baton flies off and comes back |
+| Santa's Workshop | A snowball bursts on an elf's portrait and melts, without words |
+| Orchestra | The baton slips away, spins over the players and comes back, without words |
 
 - `figure(role, state, look)` draws boss 0 to 3 or worker 0 to 11. `cast()` in `app.js` hands out the numbers, so that the sessions of a
   project and the agents of a session only repeat once all have been used; a theme never picks by id itself. `person(look)` in `orchestra.js` gives the twelve shared people (hair,

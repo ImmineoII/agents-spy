@@ -284,21 +284,27 @@ const STROLL = [46, 66]; // px a second on average: he is in no hurry
 const VISIT = [2200, 4200]; // ms he stays with an elf
 const LAUGH = 1500; // ms, three times "ho"
 const STEP = 300; // ms
-const rounds = new Map(); // session -> { at, from, to, start, end, rest, sid: the elf he visits }, so a redraw finds him where he was
+// Now and then he throws a snowball before he moves on.
+const THROWS = 0.4; // how many of his visits end with one
+const ROLL = 700; // ms he rolls it
+const FLY = 560; // ms it is in the air
+const MELT = 2600; // ms what is left of it slides down
+const rounds = new Map(); // session -> { at, from, to, start, end, rest, ball: when he throws, sid: the elf he visits }, so a redraw finds him where he was
 function visit(santa, now, passed) {
   const { sid, node, elves, low, high } = santa;
   if (still() || !santa.row) { rounds.delete(sid); return [0, 0]; }
   let r = rounds.get(sid);
-  if (!r) rounds.set(sid, r = { at: [0, 0], from: [0, 0], to: [0, 0], start: 0, end: 0, rest: now + 900, sid: null, shown: [0, 0] });
+  if (!r) rounds.set(sid, r = { at: [0, 0], from: [0, 0], to: [0, 0], start: 0, end: 0, rest: now + 900, ball: Infinity, sid: null, shown: [0, 0] });
   if (node.matches(':hover, :has(:focus-visible)')) { // waits, so that he can be clicked, and carries on from the same spot
-    r.start += passed; r.end += passed; r.rest += passed;
+    r.start += passed; r.end += passed; r.rest += passed; r.ball += passed;
     return r.shown;
   }
   const go = (x, y, who) => {
     const to = [x, Math.min(high, Math.max(low, y))];
     const far = Math.hypot(to[0] - r.at[0], to[1] - r.at[1]);
     Object.assign(r, { from: r.at, to, sid: who, start: now, end: now + Math.max(700, (far / between(STROLL)) * 1000) });
-    r.rest = r.end + between(VISIT);
+    r.ball = who && Math.random() < THROWS ? r.end + LAUGH + ROLL + 200 : Infinity;
+    r.rest = r.ball < Infinity ? r.ball + FLY + MELT : r.end + between(VISIT);
   };
   if (!elves.length) { if (r.to[0] || r.to[1]) go(0, 0, null); } // back to his chair
   else if (now >= r.rest || (r.sid && !elves.some((e) => e.sid === r.sid))) { // time for the next one, or this one has finished
@@ -317,8 +323,17 @@ function visit(santa, now, passed) {
     const into = (now - r.end) / LAUGH;
     dy = -5 * (1 - into * 0.6) * Math.abs(Math.sin(into * 3 * Math.PI));
   }
+  const thrown = now - r.ball;
+  if (thrown > -350 && thrown < 0) dx -= 5 * Math.sin(((thrown + 350) / 350) * Math.PI / 2); // leans back
+  else if (thrown >= 0) dx += (thrown < 120 ? -5 + (thrown / 120) * 13 : 8 * Math.exp(-(thrown - 120) / 200)); // and lets go
   r.shown = [r.at[0] + dx, r.at[1] + dy];
   return r.shown;
+}
+/** ms since Santa threw his snowball: below 0 while he rolls it. Null when there is none. */
+function thrownAt(sid, now) {
+  const r = rounds.get(sid);
+  const ms = r?.sid ? now - r.ball : -Infinity;
+  return ms > -ROLL && ms < FLY + MELT ? ms : null;
 }
 // An elf hops to another spot, works there for a moment, and hops on. Follows from the clock.
 const chance = (seed, k) => { const x = Math.sin((seed + 1) * 12.9898 + (k % 9973) * 78.233) * 43758.5453; return x - Math.floor(x); };
@@ -343,6 +358,8 @@ function move(now, passed) {
       const share = was + Math.sign(goal - was) * Math.min(Math.abs(goal - was), passed / 500);
       glee.set(s.sid, share);
       s.own = share ? hop(now, s.sid).map((v) => v * share) : [0, 0];
+      const hit = rounds.get(s.lead.sid)?.sid === s.sid ? (thrownAt(s.lead.sid, now) ?? -1) - FLY : -1;
+      if (hit >= 0 && share) s.own = [s.own[0] + share * 9 * Math.exp(-hit / 160) * Math.cos(hit / 70), s.own[1] + share * 3 * Math.exp(-hit / 160) * Math.sin(hit / 40)];
       s.at = s.parent ? [s.own[0] + s.parent.at[0], s.own[1] + s.parent.at[1]] : s.own; // agents of an agent move along with it
     }
     const [x, y] = s.own;
@@ -409,7 +426,8 @@ function lights(o, owner, boxes, link, known) {
   const lead = owner.classList.contains('session');
   const a = stacked ? { x: Math.max(from.left - o.left + 8, rects[0].left - o.left - 20), y: from.bottom - o.top + 4 }
     : { x: from.right - o.left + 5, y: from.top - o.top + (lead ? from.height / 2 : link) };
-  const fan = { a, from: known.get(owner), stacked, pin: circle('sw-hook', a.x, a.y, 4.500),
+  const snow = lead && !stacked && boxes.some((b) => b.classList.contains('working')) ? snowball() : null;
+  const fan = { a, from: known.get(owner), stacked, snow, pin: circle('sw-hook', a.x, a.y, 4.500),
     runs: boxes.map((box, i) => ({ b: { x: rects[i].left - o.left - 5, y: rects[i].top - o.top + link }, to: known.get(box), working: box.classList.contains('working'), seed: pick(box.dataset.sid, 1000, 11) })) };
   fan.runs.forEach((run, i) => {
     // Enough for the longest way there is. Those that do not fit at the moment are out of sight, see glow().
@@ -423,7 +441,39 @@ function lights(o, owner, boxes, link, known) {
     run.hook = circle('sw-hook', 0, 0, 3.500);
   });
   fans.push(fan);
-  return [...fan.runs.toSorted((p, q) => p.working - q.working).map((run) => group({ class: `sw-run${run.working ? ' working' : ''}` }, ...run.wires, ...run.bulbs.map((x) => x.node), run.hook)), fan.pin]; // the lit ones in front
+  return [...fan.runs.toSorted((p, q) => p.working - q.working).map((run) => group({ class: `sw-run${run.working ? ' working' : ''}` }, ...run.wires, ...run.bulbs.map((x) => x.node), run.hook)), fan.pin, ...(snow ? [snow.splat, snow.crumbs, snow.ball] : [])]; // the lit ones in front
+}
+const snowball = () => ({
+  ball: group({ class: 'sw-ball' }, circle('sw-packed', 0, 0, 8), part('sw-shaded', 'M5.500 -5.800A8 8 0 1 1 -7 4A9 9 0 0 0 5.500 -5.800Z')),
+  splat: group({ class: 'sw-splat' }, part('sw-packed', 'M-3 -17C1 -22 5 -17 8 -14C13 -17 18 -12 15 -7C21 -5 22 2 16 4C19 10 13 15 8 12C7 19 -1 20 -3 14C-8 19 -15 15 -12 9C-19 9 -21 1 -15 -2C-20 -7 -15 -14 -9 -11C-10 -15 -6 -18 -3 -17Z'), part('sw-shaded', 'M15 -6C20 -4 21 2 15.5 4C18.5 10 12.5 14.5 8 11.5C6.5 18 -1 19.5 -3 14C1 14 4 12 5 8C9 9 12 6 11 2C14 1 15.5 -2 15 -6Z'), circle('sw-shaded', -7, -4, 2), circle('sw-shaded', -4, 5, 1.3)),
+  crumbs: part('sw-packed', 'M0 0'),
+});
+/** Rolled at the edge of Santa's box, thrown in an arc at the elf's portrait, where it bursts, slides down and melts. */
+function throwing({ ball, splat, crumbs }, sid, a, b, now) {
+  const ms = b ? thrownAt(sid, now) : null;
+  const show = (node, v) => { node.style.opacity = v.toFixed(2); };
+  const hit = ms == null ? -1 : ms - FLY;
+  show(ball, ms != null && hit < 0 ? 1 : 0);
+  show(splat, hit >= 0 ? Math.min(1, (MELT - hit) / 900) : 0);
+  show(crumbs, hit >= 0 ? Math.max(0, 1 - hit / 650) : 0);
+  if (ms == null) return;
+  const [x, y] = [b.x + 42, b.y]; // the portrait
+  if (hit < 0) {
+    const t = Math.max(0, ms / FLY);
+    const size = ms < 0 ? 0.25 + 0.75 * (1 + ms / ROLL) : 1;
+    ball.setAttribute('transform', `translate(${f1(a.x + (x - a.x) * t)} ${f1(a.y + (y - a.y) * t - 46 * sagging(t))}) rotate(${f1(ms / 1.6)}) scale(${size.toFixed(3)})`);
+    return;
+  }
+  const slid = Math.max(0, hit - 500) / (MELT - 500);
+  const pop = 0.8 * (hit < 160 ? 0.5 + 0.65 * (hit / 160) : 1 + 0.15 * Math.exp(-(hit - 160) / 90));
+  splat.setAttribute('transform', `translate(${f1(x)} ${f1(y + 34 * slid * slid)}) scale(${(pop * (1 - 0.25 * slid)).toFixed(3)} ${(pop * (1 + 0.3 * slid)).toFixed(3)})`);
+  const s = Math.min(1, hit / 650);
+  crumbs.setAttribute('d', Array.from({ length: 12 }, (_, i) => {
+    const q = (i / 12) * 2 * Math.PI + 0.4;
+    const far = 12 + (26 + 8 * (i % 3)) * (1 - (1 - s) ** 2);
+    const r = 2.6 - 0.6 * (i % 3);
+    return `M${f1(x + far * Math.cos(q) - r)} ${f1(y + far * Math.sin(q) + 26 * s * s)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+  }).join(''));
 }
 /** Two strands twisted around each other. */
 function strand(pts, side) {
@@ -460,6 +510,7 @@ function glow(now, passed) {
   for (const fan of fans) {
     const { start, ends, rows } = courses(fan);
     put(fan.pin, start);
+    if (fan.snow) throwing(fan.snow, fan.from.sid, start, ends[fan.runs.findIndex((run) => run.to.sid === rounds.get(fan.from.sid)?.sid)], now);
     fan.runs.forEach((run, i) => {
       const pts = hanging(rows[i], now, run.seed, fan.stacked, run.working);
       run.wires.forEach((w, k) => w.setAttribute('d', strand(pts, k ? -1 : 1)));

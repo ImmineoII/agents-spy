@@ -77,6 +77,7 @@
 .score .crotchet { fill: light-dark(#6d1528, #ffe3a8); } .score .stem { fill: none; stroke: light-dark(#6d1528, #ffe3a8); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .score { left: 0; }
 .wand .edge { fill: none; stroke: var(--bg); stroke-width: 2.6; stroke-linejoin: round; }
+.wand-trail { fill: none; stroke: light-dark(#d79b3a, #ffe0a0); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .wand .shaft { fill: url(#wand-ivory); stroke: light-dark(#7a4a3a, transparent); stroke-width: .5; } .ivory-a { stop-color: light-dark(#fffaf0, #fffdf6); } .ivory-b { stop-color: light-dark(#c9a27c, #dcc199); }
 .wand .grip { fill: url(#wand-wood); } .wood-a { stop-color: light-dark(#b4553c, #c9694a); } .wood-b { stop-color: light-dark(#7c2a22, #8f3529); } .wood-c { stop-color: light-dark(#451214, #541a19); }
 .wand .gold { fill: url(#wand-gold); } .gold-a { stop-color: #fff0b8; } .gold-b { stop-color: #e3aa3c; } .gold-c { stop-color: #99651b; }

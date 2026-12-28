@@ -80,6 +80,7 @@
 .sw-fur { fill: #b9793f; } .sw-fur-deep { fill: #9a6031; } .sw-lit { fill: #ffd873; } .sw-smoke { fill: light-dark(#ffffff, #dfe4ec); } .sw-glass-blue { fill: #bfe0f2; } .sw-duck-deep { fill: #dd9c22; } .sw-ginger { fill: #b9703a; } .sw-ginger-deep { fill: #8f5128; } .sw-globe { fill: light-dark(#7fb4da, #37649c); }
 
 /* the string of lights from Santa to each elf */
+.sw-packed { fill: #fdfeff; stroke: light-dark(#8fb0c9, #a9c4d8); stroke-width: 1; stroke-linejoin: round; } .sw-shaded { fill: #cfe0ec; }
 .sw-lights { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 1; fill: none; }
 .sw-wire { stroke: light-dark(#2f6b4d, #4f9470); stroke-width: 1.7; stroke-linejoin: round; } .sw-wire.second { stroke: light-dark(#4d9470, #356b51); }
 .sw-hook { fill: light-dark(#b8862a, #f0c76a); stroke: var(--bg); stroke-width: 1.5; } .sw-socket { fill: light-dark(#234a37, #2b5641); }

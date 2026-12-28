@@ -341,8 +341,27 @@ const baton = () => group({ class: 'wand' },
   el('circle', { class: 'glint', cx: 84, cy: 0, r: 1.700 }));
 // How many degrees it is up: it slows into every turn, so there is no jolt on the beat or between beats.
 const rise = (beats) => LIFT[Math.floor(beats) % 4] * (1 - Math.cos(beats * 2 * Math.PI)) / 2;
+// Now and then the baton slips out of the hand, spins round over the players and comes back.
+const PAUSE = [16000, 30000]; // ms between two flights
+const WINDUP = 420; // ms the arm goes back
+const AIRBORNE = 2600; // ms
+const CATCH = 500; // ms the hand gives way
+const SPINS = 5;
+const MIDDLE = 34; // where it balances, from the hand: it spins around that point
+const flights = new Map(); // sid -> when it leaves the hand, kept so that a redraw finds it in the air
+const soon = ([a, b]) => a + Math.random() * (b - a);
+/** ms since the baton left the hand: below 0 while the arm goes back. Null when it is held. */
+function flight(sid, now, ready) {
+  if (still()) return null;
+  let t = flights.get(sid);
+  if (t == null || now - t > AIRBORNE + CATCH) flights.set(sid, t = now + (t == null ? soon([5000, 10000]) : soon(PAUSE)));
+  else if (now < t - WINDUP && !ready) flights.set(sid, t = Math.max(t, now + 3000)); // nobody plays: later
+  return now >= t - WINDUP ? now - t : null;
+}
+/** Where its middle is on the way: out below, back above. */
+const loop = (t, far, high) => [far * (1 - Math.cos(t * 2 * Math.PI)) / 2, high * Math.sin(t * 2 * Math.PI)];
 function conduct(wand, now, passed) {
-  const { node, lead, hand, players } = wand;
+  const { node, trail, far, lead, hand, players } = wand;
   const part = swing.get(lead.sid) ?? 0;
   const x = hand.x + lead.at[0];
   const y = hand.y + lead.at[1];
@@ -357,8 +376,28 @@ function conduct(wand, now, passed) {
     aim += (ahead - aim) * share;
     aims.set(lead.sid, [aim, ahead]);
   }
-  const angle = HELD + (aim + 6 - rise(beats - TRAIL) - HELD) * part;
-  node.setAttribute('transform', `translate(${(x + 3.5 * wave(now, (BEAT * 4) / 1000) * part).toFixed(2)} ${(y - 0.32 * rise(beats) * part).toFixed(2)}) rotate(${angle.toFixed(2)})`);
+  let angle = HELD + (aim + 6 - rise(beats - TRAIL) - HELD) * part;
+  const at = [x + 3.5 * wave(now, (BEAT * 4) / 1000) * part, y - 0.32 * rise(beats) * part];
+  const ms = flight(lead.sid, now, players.length && part === 1);
+  let grip = 0; // how far the point it turns around is from the hand
+  trail.style.opacity = 0;
+  if (ms != null && ms < 0) angle -= 38 * Math.sin(((ms + WINDUP) / WINDUP) * Math.PI / 2); // the arm goes back
+  else if (ms != null && ms < AIRBORNE) {
+    const t = ms / AIRBORNE;
+    const free = Math.min(1, t / 0.08, (1 - t) / 0.08);
+    grip = MIDDLE * free;
+    angle += -38 * (1 - t) + 360 * SPINS * t;
+    // From the hand to its middle, wherever that points at the moment, so that it neither jumps off nor back.
+    const spot = (u, turned) => { const [dx, dy] = loop(u, far, 64); const k = MIDDLE * Math.min(1, u / 0.08, (1 - u) / 0.08); return [at[0] + dx + k * Math.cos(turned), at[1] + dy + k * Math.sin(turned)]; };
+    const turned = (angle * Math.PI) / 180;
+    [at[0], at[1]] = (() => { const s = spot(t, turned); trail.setAttribute('d', `M${[0, 1, 2, 3, 4, 5, 6].map((i) => spot(Math.max(0, t - i * 0.012), turned).map(f1).join(' ')).join('L')}`); return s; })();
+    trail.style.opacity = (0.55 * free).toFixed(2);
+  } else if (ms != null) { // caught, and the hand gives way a little
+    const into = (ms - AIRBORNE) / CATCH;
+    angle += 16 * Math.sin(into * 2 * Math.PI) * (1 - into);
+    at[0] -= 7 * Math.sin(into * Math.PI) * (1 - into);
+  }
+  node.setAttribute('transform', `translate(${at[0].toFixed(2)} ${at[1].toFixed(2)}) rotate(${angle.toFixed(2)})${grip ? ` translate(${-grip.toFixed(2)} 0)` : ''}`);
 }
 
 let stage = []; // what moves: { node, sid, boss, moves, parent, at: [x, y] }
@@ -398,8 +437,10 @@ export function drawStaves(live) {
     const own = edges.filter((e) => e.from === lead);
     if (row && own.length) { // where boxes are stacked (phones) there is no room beside the conductor
       const node = baton(); // last, so that it lies over the staves
-      svg.append(node);
-      wands.push({ node, lead, hand: { x: own[0].a.x - 5, y: own[0].a.y - ABOVE }, players: own.filter((e) => e.notes.length) });
+      const trail = part('wand-trail', 'M0 0');
+      const hand = { x: own[0].a.x - 5, y: own[0].a.y - ABOVE };
+      svg.append(trail, node);
+      wands.push({ node, trail, lead, hand, far: Math.min(560, Math.max(180, o.width - hand.x - 70)), players: own.filter((e) => e.notes.length) });
     }
     if (svg.childElementCount) tree.append(svg);
   }
