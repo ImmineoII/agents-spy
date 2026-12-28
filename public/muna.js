@@ -117,8 +117,6 @@ function figure(role, state, look = 0) {
   const id = `mu-cut-${++shown}`;
   // Cut off below, along a curve.
   const bust = (cls, ...kids) => el('svg', { viewBox: '0 -4 110 114', class: `bust mu-bust ${cls}`, 'aria-hidden': 'true' }, el('defs', {}, tones(), el('clipPath', { id }, el('path', { d: 'M-30 -30H140V88Q136 109.500 104 109.500H16Q-14 109.500 -18 88V-30Z' }))), ...kids);
-  // A pen that broke, in the ink it lost.
-  if (state === 'failed') return bust('mu-broken-pen', ink(INK, 'M20 92C6 92 6 80 18 79C14 68 28 64 36 71C46 60 64 66 62 76C76 70 88 80 78 88C90 92 84 104 70 101C60 110 44 106 42 99C34 106 20 102 20 92Z', L), pen('M27 80Q32 76 38 78', 3, '#8a8594'), ink(PINK, 'M12 34L26 24L54 58L49 62L46 58L43 67Z', L), ink('#fff', 'M16 38L29 28L32.500 32L19.500 41.500Z', 2.4), ink(PINK, 'M66 50L62 42L68 42L88 14L98 22L74 52Z', L), ink(STEEL, 'M88 14L104 2L98 22Z', L), pen('M54 40L50 32M61 34V25M70 34L73 29', 3, INK));
   if (role === 'boss') return bust('', group({ 'clip-path': `url(#${id})` }, ...MANGAKA[look % MANGAKA.length]()));
   const now = ['done', 'quiet'].includes(state) ? state : 'working';
   return bust('', group({ 'clip-path': `url(#${id})`, transform: 'matrix(-1 0 0 1 110 0)' }, ...assistant(now, look)), ...(now === 'quiet' ? [pen('M4 14H18L4 32H18', 4.4, 'var(--dim)'), pen('M22 2H31L22 13H31', 3.4, 'var(--dim)')] : []));
@@ -129,8 +127,6 @@ const icon = (view, cls, ...kids) => el('svg', { viewBox: view, class: `mark ${c
 const line = (cls, d, width) => el('path', { class: cls, d, fill: 'none', stroke: 'currentColor', 'stroke-width': width, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
 const solid = (d, cls = '') => el('path', { class: cls, d, fill: 'currentColor' });
 const mark = (state) => ({
-  // A bottle of ink that fell over.
-  failed: () => icon('0 0 26 22', 'mu-spilled', solid('M1.500 6.500L4 3.500H6.500V12.500H4L1.500 9.500Z'), solid('M7.500 2H15.500Q18 2 18 4.500V11.500Q18 14 15.500 14H7.500Z'), solid('M3 17.500C3 14.500 9 15.500 12 15.500C16 15.500 24.500 14 24.500 17.800C24.500 21 19 19.800 16.500 20.800S11 21.500 9.500 20.500S3 20.500 3 17.500Z')),
   // A pen that draws a line.
   working: () => icon('0 0 28 22', 'mu-drawing', line('mu-stroke', 'M2.500 18C6 11.500 8.500 12 9.500 15.500S13 20 16 16.500S21 15.500 25 18.500', 2.2), group({ class: 'mu-nib' }, solid('M2.500 18L4.500 10.500L14 1.500L19 6.500L10 16Z'))),
   // Look here!

@@ -38,7 +38,7 @@
 .or-betel-d { fill: #a5301d; } .or-betel-c { fill: #cb452a; } .or-betel-b { fill: #ee7a3a; } .or-betel-a { fill: #ffc06a; } .or-rigel-d { fill: #2f69b5; } .or-rigel-c { fill: #5c9be0; } .or-rigel-b { fill: #a9d2f5; } .or-rigel-a { fill: #f6fcff; }
 .or-bella-d { fill: #e0a13a; } .or-bella-c { fill: #f3c35c; } .or-bella-b { fill: #fbe09a; } .or-bella-a { fill: #fff8e0; } .or-saiph-d { fill: #6a4aa8; } .or-saiph-c { fill: #8d68c9; } .or-saiph-b { fill: #bb9be8; } .or-saiph-a { fill: #f0e4ff; }
 .or-grain { stroke: #0d1435; stroke-opacity: .6; } .or-betel-g { stroke: #7d1f12; } .or-rigel-g { stroke: #1f4f93; } .or-bella-g { stroke: #a86a14; } .or-saiph-g { stroke: #4a2f85; }
-.or-dusk { fill: #0d1435; fill-opacity: .58; } .or-late { fill: #0b1130; fill-opacity: .9; } .or-ash { fill: #b3a79a; } .or-ash-deep { fill: #857c7d; }
+.or-dusk { fill: #0d1435; fill-opacity: .58; } .or-late { fill: #0b1130; fill-opacity: .9; }
 .or-l-orbit { stroke: light-dark(#234a9673, #ffe9b873); } .or-l-halo { stroke: light-dark(#e0963a40, #ffe9b838); } .or-l-light { stroke: light-dark(#dd8a2c, #fff3d2); }
 .or-mercury { fill: #b09c8a; } .or-crater { fill: #7f6d60; } .or-crater-lit { fill: #cdbcab; } .or-venus { fill: #f2c46d; } .or-venus-b { fill: #dd9440; } .or-l-venus { stroke: #fbe3ad; } .or-earth { fill: #2577bd; } .or-land { fill: #3b9a78; } .or-mars { fill: #cf5b30; } .or-rust { fill: #a13a20; } .or-jupiter { fill: #f0d3a6; } .or-band { fill: #b96a42; } .or-band-pale { fill: #d99c6c; } .or-spot { fill: #9c3f26; } .or-saturn { fill: #e3b765; } .or-saturn-band { fill: #c08a3e; } .or-l-ring { stroke: light-dark(#d9a647, #f4dda0); stroke-linecap: butt; } .or-l-ring-in { stroke: #b98a48; stroke-linecap: butt; }
 .or-uranus { fill: #6fc7c4; } .or-uranus-b { fill: #4ba6ab; } .or-shine { fill: #a9e4dc; } .or-l-thin { stroke: light-dark(#5b9aa8, #e6f4ee); stroke-linecap: butt; } .or-neptune { fill: #3d63c9; } .or-neptune-b { fill: #2d4ba6; } .or-storm { fill: #1e3580; } .or-l-frost { stroke: #cfe0ff; } .or-pluto { fill: #c08f70; } .or-pluto-b { fill: #96644a; } .or-heart { fill: #f8e6cd; } .or-moon { fill: #efe6cc; } .or-moon-dark { fill: #bdb196; } .or-lava { fill: #7d4a4f; } .or-lava-b { fill: #56303a; } .or-l-lava { stroke: #ff8a2e; } .or-lava-drop { fill: #ff8a2e; } .or-jungle { fill: #93b84a; } .or-moss { fill: #5f8f3a; } .or-pond { fill: #3f9fb5; }
@@ -59,7 +59,7 @@
 .or-beacon { color: var(--needs); } .or-post { fill: color-mix(in srgb, currentColor 30%, transparent); stroke: currentColor; stroke-linejoin: round; } .or-lamp { fill: currentColor; } .or-beam { fill: none; stroke: currentColor; stroke-linecap: round; animation: or-blink 1.2s steps(1) infinite; animation-delay: var(--sync, 0s); } .mark.or-beacon path { stroke-width: 1.8; }
 @keyframes or-blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: .15; } }
 .or-crescent { color: var(--accent); } .or-sickle { fill: color-mix(in srgb, currentColor 30%, transparent); stroke: currentColor; stroke-linejoin: round; } .or-spark { fill: currentColor; } .mark.or-crescent .or-sickle { stroke-width: 1.7; }
-.or-nova { color: var(--bad); } .or-burst { fill: color-mix(in srgb, currentColor 25%, transparent); stroke: currentColor; stroke-linejoin: round; } .or-core { fill: currentColor; } .mark.or-nova path { stroke-width: 1.6; }
+
 
 /* the ornament in the header line */
 .winged.or-belt { fill: none; } .winged .or-gem { fill: light-dark(#234a96, #ffe2a3); stroke: none; } .winged .or-thread { stroke: light-dark(#8ea3cc, #6b7fc0); stroke-width: 1; }

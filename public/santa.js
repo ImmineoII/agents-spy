@@ -80,8 +80,6 @@ const elf = (state, look) => { // three caps in four colours: twelve elves
 };
 function figure(role, state, look = 0) {
   const bust = (cls, box, ...kids) => el('svg', { viewBox: box, class: `bust ${cls}`, 'aria-hidden': 'true' }, ...kids);
-  // A candy cane, snapped in two.
-  if (state === 'failed') return bust('sw-snapped', '0 0 40 40', line('sw-l-snow', 'M13 35L17 23.500', 5), line('sw-l-red', 'M12 32.500L16.800 31.500M14 27.500L18.500 26.500', 2), line('sw-l-snow', 'M20.500 18.500L22 13.500C24.500 6 34 9.500 31.500 17', 5), line('sw-l-red', 'M19.500 16.500L23.700 16M22.500 9.500L25.500 12.500M29.500 7.500L28.500 11.500', 2), line('sw-l-gold', 'M12 18L15 19.500M23.500 23L26 25M15.500 14.500L16.800 16.800', 1.400));
   if (role === 'boss') return bust('sw-santa', '-2 -8 45 48', ...BOSSES[look % BOSSES.length]());
   const shown = ['done', 'quiet'].includes(state) ? state : 'working';
   return bust('sw-elf', '-5 -6 46 46', group({ transform: 'translate(40 1.5) scale(-1 1)' }, ...elf(shown, look)), ...(shown === 'quiet' ? [part('zed', 'M0 12H6L0 19H6')] : []));
@@ -90,8 +88,6 @@ function figure(role, state, look = 0) {
 // ---------- status ----------
 const icon = (box, cls, ...kids) => el('svg', { viewBox: box, class: `mark ${cls}`, 'aria-hidden': 'true' }, ...kids);
 const mark = (state) => ({
-  // A bauble that was dropped.
-  failed: () => icon('0 0 24 24', 'sw-broken', part('sw-out', 'M14.500 6.300A8.300 8.300 0 1 1 9.500 6.300L10.500 10.500L8.300 13L12.200 15L11 18.500'), part('sw-out', 'M9.700 3.500H14.300V6H9.700Z'), part('sw-out', 'M16.500 11L13.800 12.800')),
   // A hammer, tapping a nail in.
   working: () => icon('0 0 26 22', 'sw-tapping', line('sw-l-nail', 'M7 20.500V14.500M4.300 14.500H9.700', 2), group({ class: 'sw-hammer' }, line('sw-l-grip', 'M10 9H24', 2.600), part('sw-head', 'M4.500 4.500H9.500L10.500 6.500V11.500L9.500 13.500H4.500Z'))),
   // A letter for you, and it wants an answer.

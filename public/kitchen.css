@@ -36,7 +36,7 @@
 .k-chef .k-flushed { fill: #eda98a; } .k-chef .k-seam, .k-chef .k-fold { stroke: #b9bcbd; stroke-width: 1; } .k-chef .k-button { stroke: #55595c; stroke-width: 1.8; }
 .k-chef .k-brow { stroke: #3a2016; stroke-width: 2.4; } .k-chef .k-stubble { stroke: #9a6450; stroke-width: 1; } .k-chef .k-mouth { fill: #5a1410; } .k-chef .k-shout { stroke: light-dark(#e08a00, #ffd95a); stroke-width: 1.9; }
 .k-kerchief.red { fill: #d93a28; } .k-kerchief.blue { fill: #2f78c8; } .k-cook .k-band { fill: #33383c; } .k-cook .k-red { fill: #c93527; } .k-cook .k-blue { fill: #2c5f9e; } .k-cook .k-paper-hat { fill: #f3ead2; stroke: #c9bb95; stroke-width: 1; } .k-cook .k-slot { stroke: #0000004d; stroke-width: 1.100; } .k-cook .k-claw { stroke: #d93a28; stroke-width: 2.200; } .k-cook .k-crust { fill: #c9813a; } .k-cook .k-smoke { stroke: #ddd5cc; stroke-width: 1.500; }
-.k-burnt .k-smoke { stroke: #ddd5cc; stroke-width: 1.8; }
+
 [data-theme=kitchen] .agent.quiet .bust { opacity: .65; }
 .session:not(.working) .k-shout { opacity: 0; } [data-theme=kitchen] .working .k-shout { animation: k-shout 1.6s ease-in-out infinite; animation-delay: var(--sync, 0s); }
 @keyframes k-shout { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
@@ -59,7 +59,7 @@
 .k-bell { color: var(--needs); height: 17px; } .k-bell .k-dome { fill: currentColor; } .k-bell .k-base { stroke: currentColor; stroke-width: 2.4; } .k-bell .k-ding { stroke: currentColor; stroke-width: 1.8; animation: k-shout 1.2s ease-in-out infinite; animation-delay: var(--sync, 0s); }
 .k-cloche { color: var(--accent); height: 16px; } .k-cloche .k-lid { stroke: currentColor; stroke-width: 1.8; fill: color-mix(in srgb, currentColor 20%, transparent); } .k-cloche .k-knob { fill: currentColor; } .k-cloche .k-base { stroke: currentColor; stroke-width: 2.2; }
 
-.k-broken { height: 17px; color: var(--bad); } .k-broken .k-shard { fill: color-mix(in srgb, currentColor 28%, transparent); stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+
 
 /* the banner */
 .k-wall-a { stop-color: light-dark(#f4f6f5, #131314); } .k-wall-b { stop-color: light-dark(#d3dfdd, #33291f); }

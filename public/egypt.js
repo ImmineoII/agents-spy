@@ -11,7 +11,6 @@ export function el(tag, attrs, ...kids) {
 const engrave = (box, cls, ...paths) => el('svg', { viewBox: box, class: `engraved ${cls}`, 'aria-hidden': 'true' }, ...paths.map((d) => el('path', { d })));
 
 // ---------- figures in the round badges: profiles as on a tomb wall, coloured by the theme ----------
-const BROKEN = ['M7 9.500h18v16H7Z', 'M16.500 9.500l-3 5 4.500 3.500-3.500 3.500 2 4']; // a session that failed
 const part = (cls, d) => el('path', { class: cls, d });
 const COLLAR = () => [part('gold', 'M4 40C5.500 34.500 11 32.500 19.500 32.500S32.500 34.500 34 40Z'), part('cut', 'M9 40C10.500 37 14 35.700 19.500 35.700S28 37 29.500 40')];
 const FACE = () => part('body', 'M18 10H27C28 12 27.900 13.300 28.200 14.600L31.400 19.300C31.600 20 30.300 20.200 29.400 20.300L29.900 21.800 29 22.700 29.500 23.900C29.400 25.600 28.600 26.600 27 26.800L23.500 27V33.500H16Z');
@@ -72,7 +71,6 @@ const worker = (state, look) => [
   ...(state === 'quiet' ? [part('zed', 'M11 4.500H6.500L11 9.500H6.500')] : []),
 ];
 export function figure(role, state, look = 0) {
-  if (state === 'failed') return engrave('0 0 32 32', 'broken', ...BROKEN);
   const shapes = role === 'boss' ? OVERSEERS[look % OVERSEERS.length]() : [el('g', { transform: 'translate(40 0) scale(-1 1)' }, ...worker(['done', 'quiet'].includes(state) ? state : 'working', look))];
   return el('svg', { viewBox: '0 0 40 40', class: 'glyph', 'aria-hidden': 'true' }, ...shapes);
 }
@@ -81,8 +79,6 @@ export const eye = () => engrave('0 0 28 24', 'eye',
 // What a state looks like; the others keep their dot.
 const MARKS = {
   needs: eye,
-  // A pyramid split down the middle, its golden top on the ground.
-  failed: () => engrave('0 0 28 21', 'mark ruin', 'M10.500 2.500L1 20H10.500L8.300 15.500L11.500 12L8.800 8Z', 'M14.500 5.500L22 20H13.500L11.500 15.800L14.800 12.200L12.300 8.500Z', 'M23 20L25.500 15.500L27.700 20Z'),
   // A pyramid going up, block by block, with a golden top.
   working: () => engrave('0 0 26 21', 'mark building', 'M4.500 14.500H8.500V20H1.500Z', 'M10 14.500H16V20H10Z', 'M17.500 14.500H21.500L24.500 20H17.500Z', 'M8.300 7.800H12.250V13H5.400Z', 'M13.750 7.800H17.700L20.600 13H13.750Z', 'M13 .800L16.900 6.300H9.100Z'),
   // Crook and flail, the pharaoh's own: your word is awaited.

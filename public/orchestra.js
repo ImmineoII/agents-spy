@@ -79,7 +79,6 @@ const player = (state, look, { skin, hair, face } = person(look)) => [
   part('shirt', 'M19.500 31.300L24 29.500V33.800ZM23.500 31.300L28 29.500V33.800Z'),
 ];
 function figure(role, state, look = 0) {
-  if (state === 'failed') return el('svg', { viewBox: '0 0 40 40', class: 'bust boss', 'aria-hidden': 'true' }, part('snapped', 'M9 32L18.500 21.500M22 19L31 9M18.500 21.500L20.500 24.500M22 19L19.800 16'), part('cork', 'M8 33.500L11 30'));
   if (role === 'boss') return el('svg', { viewBox: '-1 -3 43 43', class: 'bust boss', 'aria-hidden': 'true' }, ...CONDUCTORS[look % CONDUCTORS.length]());
   const shown = ['done', 'quiet'].includes(state) ? state : 'working';
   return el('svg', { viewBox: '-4 0 44 44', class: 'bust player', 'aria-hidden': 'true' }, group({ transform: 'translate(40 1.5) scale(-1 1)' }, ...player(shown, look)), ...(shown === 'quiet' ? [part('zed', 'M4 6H8.500L4 11.500H8.500')] : []));
@@ -87,8 +86,6 @@ function figure(role, state, look = 0) {
 
 // ---------- status ----------
 const mark = (state) => ({
-  // A note with its stem snapped.
-  failed: () => el('svg', { viewBox: '0 0 22 24', class: 'mark sour', 'aria-hidden': 'true' }, el('ellipse', { cx: 7, cy: 19, rx: 5, ry: 3.700, transform: 'rotate(-20 7 19)' }), part('stem', 'M11.600 17.500V11.500L9.800 9.800M13.200 8.800L16.500 2.500C16.300 6.500 21 7 19.500 11.500'), part('crack', 'M14.800 12.800L17.500 14.300M6.500 7L8 8.500M7.500 11.800H5.300')),
   // A metronome, ticking.
   working: () => el('svg', { viewBox: '0 0 22 24', class: 'mark metronome', 'aria-hidden': 'true' }, part('case', 'M7.500 2.500H14.500L19.500 21.500H2.500Z'), part('base', 'M4 16.500H18'), part('arm', 'M11 17.500V4.500'), part('weight', 'M8.900 8H13.100V11H8.900Z')),
   // A fermata: hold until the conductor says so. That is you.

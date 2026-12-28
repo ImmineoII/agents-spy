@@ -95,8 +95,6 @@ function planet(state, look) {
 }
 function figure(role, state, look = 0) {
   const bust = (cls, ...kids) => el('svg', { viewBox: '0 0 44 44', class: `bust ${cls}`, 'aria-hidden': 'true' }, ...kids);
-  // A world that broke apart.
-  if (state === 'failed') return bust('or-out', part('or-ash', 'M19 7C11 8 6 15 7 23L13 21L17 25L22 19L18 14Z'), part('or-ash', 'M25 5C33 6 38 12 38.5 19L31 23L26 18L22 13.5Z'), part('or-ash or-ash-deep', 'M37.5 25C36 33 30 38 22 38.5L24 31L21 27L26 23L31 27.5Z'), part('or-ash or-ash-deep', 'M8 27.5C9.5 33 13 36.5 18 38L20 31.5L16.5 28L12.5 25Z'), circle('or-lava-drop', 22, 22.5, 2.3), ...[[5, 11, 1.4], [40, 31, 1.6], [34, 39, 1.1], [7, 36, 1]].map(([x, y, r]) => circle('or-ash', x, y, r)));
   if (role === 'boss') return bust('or-star', ...STARS[look % STARS.length]());
   return bust('or-planet', ...planet(['done', 'quiet'].includes(state) ? state : 'working', look));
 }
@@ -104,8 +102,6 @@ function figure(role, state, look = 0) {
 // ---------- status ----------
 const icon = (box, cls, ...kids) => el('svg', { viewBox: box, class: `mark ${cls}`, 'aria-hidden': 'true' }, ...kids);
 const mark = (state) => ({
-  // A supernova.
-  failed: () => icon('0 0 24 24', 'or-nova', part('or-burst', star(12, 12, 9, 11, 5.5)), circle('or-core', 12, 12, 3)),
   // A planet with its moon going round.
   working: () => icon('0 0 24 24', 'or-orbit', circle('or-globe', 12, 12, 4.5), part('or-path', 'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12'), group({ class: 'or-round' }, circle('or-globe', 22, 12, 2.6))),
   // A beacon, blinking.

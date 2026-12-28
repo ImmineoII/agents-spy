@@ -68,7 +68,6 @@ const cook = (state, look, { skin, tint, face } = person(look), [hat, tail] = OU
 ];
 function figure(role, state, look = 0) {
   const bust = (cls, box, ...kids) => el('svg', { viewBox: box, class: `bust ${cls}`, 'aria-hidden': 'true' }, ...kids);
-  if (state === 'failed') return bust('k-burnt', '0 0 40 40', part('k-smoke', 'M13 20C9.500 16 16.500 13 13 8.500M20 19C16.500 14.500 23.500 11 20 6M27 20C23.500 16 30.500 13 27 8.500'), part('k-iron', 'M6.500 23H31.500L29 31H9Z'), part('k-handle', 'M31 25.500L37.500 23'));
   if (role === 'boss') return bust('k-chef', '-2 -8 44 48', ...CHEFS[look % CHEFS.length]());
   const shown = ['done', 'quiet'].includes(state) ? state : 'working';
   return bust('k-cook', '-6 0 44 44', group({ transform: 'translate(40 2.5) scale(-1 1)' }, ...cook(shown, look)), ...(shown === 'quiet' ? [part('zed', 'M1 12H6.500L1 18.500H6.500')] : []));
@@ -77,8 +76,6 @@ function figure(role, state, look = 0) {
 // ---------- status ----------
 const icon = (box, cls, ...kids) => el('svg', { viewBox: box, class: `mark ${cls}`, 'aria-hidden': 'true' }, ...kids);
 const mark = (state) => ({
-  // A plate in pieces.
-  failed: () => icon('0 0 26 22', 'k-broken', part('k-shard', 'M11.500 1.700A9.300 9.300 0 0 0 9.500 20L12 15.500L8.800 12L12.300 7.500Z'), part('k-shard', 'M15 2.200A9.300 9.300 0 0 1 20.500 17.500L15.500 13.800L12.700 11.800L16 7.300Z'), part('k-shard', 'M14.300 16L18.500 19.200L13 21Z')),
   working: () => icon('0 0 20 22', 'k-burner', flame(9.500, 21.500, 1.150)),
   // Service! The bell rings for you.
   needs: () => icon('0 0 26 22', 'k-bell', part('k-ding', 'M3.500 7L1 4.500M22.500 7L25 4.500M13 3V.5'), part('k-dome', 'M4 16C4 4 22 4 22 16Z'), part('k-base', 'M2 19.500H24')),

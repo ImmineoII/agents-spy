@@ -31,7 +31,7 @@ The demo is made up: it uses no tokens and touches no files.
 - **Notes.** Boxes you can write, edit and copy on the board.
 - **Overview.** A box per project. Drag one to change the order, also in the projects menu and the strip.
 - **Project strip.** All your projects at a glance, with what needs an answer from you.
-- **Sound.** One plays when a session needs an answer or fails, another when it has finished and is idle, also with the page in the
+- **Sound.** One plays when a session needs an answer, another when it has finished and is idle, also with the page in the
   background. The bell in the header has twelve to listen to and choose from for each, or none. Browsers allow it only after a first click or key press on the page.
 - **Header.** Load of the CPU, GPU (NVIDIA only) and memory, and how much of Claude's 5-hour and weekly limits is used.
 

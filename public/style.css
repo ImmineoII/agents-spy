@@ -88,8 +88,6 @@ body:has(#projects:popover-open) .picker .chevron, body:has(#themes:popover-open
 .idle .dot, .dot.idle { border-color: var(--accent); }
 .needs .dot, .dot.needs { background: var(--needs); border-color: var(--needs); }
 .state.needs { color: var(--needs); font-weight: 600; }
-.failed .dot, .dot.failed { background: var(--bad); border-color: var(--bad); }
-.state.failed { color: var(--bad); }
 @keyframes pulse { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .dot { animation: none !important; } }
 
@@ -130,13 +128,12 @@ main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .box .closebox { flex: none; align-self: flex-start; display: grid; place-items: center; width: 24px; height: 24px; margin: -4px -7px -4px -3px; padding: 0; background: none; border-color: transparent; color: var(--dim); font-size: 18px; line-height: 1; } .box .closebox:hover { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
 .box.session.working { border-color: var(--work); }
 .box.session.needs { border-color: var(--needs); background: var(--needs-bg); }
-.box.session.failed { border-color: var(--bad); }
 .box.external { border-style: dashed; }
 /* Frames: one simple ornament for sessions, one for agents and one for notes, behind what is on the card. Every theme has its own.
    Default: a bar in the colour of the state, a plain line, and a folded corner. */
 .box { position: relative; isolation: isolate; }
 .box::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
-:root:not([data-art]) .box.session { border-color: var(--line); --state: var(--dim); } :root:not([data-art]) .box.session.working { --state: var(--work); } :root:not([data-art]) .box.session.needs { --state: var(--needs); } :root:not([data-art]) .box.session.failed { --state: var(--bad); }
+:root:not([data-art]) .box.session { border-color: var(--line); --state: var(--dim); } :root:not([data-art]) .box.session.working { --state: var(--work); } :root:not([data-art]) .box.session.needs { --state: var(--needs); }
 .box.session::after { inset: -1.5px; border-left: 5px solid var(--state); }
 .box.note { --fold: 16px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--fold)), calc(100% - var(--fold)) 100%, 0 100%); }
 .box.note::after { inset: auto -1px -1px auto; width: calc(var(--fold) + 1px); height: calc(var(--fold) + 1px); border-radius: 5px 0 0; background: var(--note-line); }
@@ -378,10 +375,10 @@ button.stop { background: #b3372f; border-color: #b3372f; color: #fff; font-weig
 .tab .want { border-left: 1px solid var(--line); } .tab .want:not(:has(.clip)) { flex: none; }
 .tab[data-current] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, var(--panel)); }
 .tab.is-needs { border-color: var(--needs); } .tab.is-needs .want:not(.quiet) { background: var(--needs-bg); border-color: var(--needs); }
-.tab.is-failed { border-color: var(--bad); } .tab .quiet .state { color: var(--ink); }
-#strip.many .tab:is(.is-needs, .is-failed) { order: -1; } /* never out of sight among many projects */
+.tab .quiet .state { color: var(--ink); }
+#strip.many .tab.is-needs { order: -1; } /* never out of sight among many projects */
 [data-art] main > #strip { padding: 14px 28px 4px; }
-@media (max-width: 820px) { #strip:not([hidden]) { flex-wrap: nowrap; overflow: auto hidden; padding-inline: 14px; scrollbar-width: none; } .tab { flex: none; max-width: calc(100vw - 28px); } #strip .tab:is(.is-needs, .is-failed) { order: -1; } .tab .name { max-width: 150px; } .tab:is(.is-needs, .is-failed) .quiet { display: none; } }
+@media (max-width: 820px) { #strip:not([hidden]) { flex-wrap: nowrap; overflow: auto hidden; padding-inline: 14px; scrollbar-width: none; } .tab { flex: none; max-width: calc(100vw - 28px); } #strip .tab.is-needs { order: -1; } .tab .name { max-width: 150px; } .tab.is-needs .quiet { display: none; } }
 #session .termbar { padding-inline: 5cqw; } /* the same edges as the chat */
 
 /* skills panel: on black like the chat */

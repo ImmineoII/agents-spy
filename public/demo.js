@@ -67,7 +67,6 @@ const first = () => [
   { id: 'demo-ready', title: 'Dark mode', state: 'idle', createdAt: T0 - 155 * MIN, rate: 0, base: 231000, message: 'Dark mode is ready. It follows the system setting.', chat: [
     you('Add a dark mode'), did('Read', 'src/theme.css'), did('Edit', 'src/theme.css', '', { stat: '+38 −6', detail: '+:root { color-scheme: light dark; }', lang: 'diff' }), did('Bash', 'Take screenshots', '12 screenshots saved'),
     claude('Dark mode is ready. It follows the system setting.\n\n1. Colours are defined once in `theme.css`\n2. Every page was checked in both modes\n\nWant a switch in the header too?')] },
-  { id: 'demo-failed', title: 'Upgrade the database', state: 'failed', createdAt: T0 - 9 * MIN, rate: 0, base: 41000, chat: [you('Upgrade the database to the new version'), did('Bash', 'Start the migration', 'Exit code 1\nconnection refused', { failed: true, detail: 'npm run migrate', lang: 'bash' })] },
   { id: 'demo-start', title: 'New session', state: 'starting', createdAt: T0, rate: 0, base: 0, chat: [] },
 ];
 let count = 0;
@@ -143,7 +142,7 @@ const routes = [
   ['GET', /^\/sessions\/(demo-[\w]+)\/chat$/, ([id], q) => {
     const s = find(id);
     const rev = `${id} ${s.chat.length}`;
-    const screen = s.state === 'needs' ? QUESTION : { mode: ['starting', 'failed'].includes(s.state) ? 'other' : 'prompt', permissionMode: s.permissionMode };
+    const screen = s.state === 'needs' ? QUESTION : { mode: s.state === 'starting' ? 'other' : 'prompt', permissionMode: s.permissionMode };
     return { rev, more: false, messages: q.get('have') === rev ? null : [...s.chat], screen, settings: s.settings };
   }],
   ['GET', /^\/sessions\/(demo-[\w]+)\/agents\/([\w-]+)\/chat$/, ([id, aid], q) => {
@@ -153,7 +152,7 @@ const routes = [
     const rev = `${aid} ${a.state} ${a.activity}`;
     return { rev, more: false, messages: q.get('have') === rev ? null : list, screen: { mode: 'prompt' }, agent: a };
   }],
-  ['POST', /^\/sessions\/(demo-[\w]+)\/input$/, ([id], q, b) => { const s = find(id); if (['starting', 'failed'].includes(s.state)) fail(NOT_HERE); answer(s, b.text); return {}; }],
+  ['POST', /^\/sessions\/(demo-[\w]+)\/input$/, ([id], q, b) => { const s = find(id); if (s.state === 'starting') fail(NOT_HERE); answer(s, b.text); return {}; }],
   ['POST', /^\/sessions\/(demo-[\w]+)\/settings$/, ([id], q, b) => { const s = find(id); if (b.mode) s.permissionMode = b.mode; if (b.model) s.settings = { ...s.settings, model: b.model }; if (b.effort) s.settings = { ...s.settings, effort: b.effort }; return {}; }],
   ['POST', /^\/sessions\/(demo-[\w]+)\/choose$/, ([id], q, b) => { choose(find(id), b.index); return {}; }],
   ['POST', /^\/sessions\/(demo-[\w]+)\/key$/, ([id], q, b) => { const s = find(id); if (b.key === 'Escape' && ['working', 'needs'].includes(s.state)) { s.then = null; settle(s, 'Interrupted'); } return {}; }],

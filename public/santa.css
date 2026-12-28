@@ -58,7 +58,7 @@
 @keyframes sw-tap { 0%, 100% { transform: rotate(32deg); } 40%, 50% { transform: none; } 60% { transform: rotate(7deg); } 66% { transform: none; } }
 .sw-letter { color: var(--needs); height: 17px; animation: sw-post 1.5s ease-in-out infinite; animation-delay: var(--sync, 0s); } .sw-envelope { fill: currentColor; } .sw-flap { fill: none; stroke: var(--needs-bg); stroke-linejoin: round; } .sw-seal { fill: light-dark(#ffb3a8, #cf2b36); stroke: var(--needs-bg); stroke-width: 1; }
 @keyframes sw-post { 0%, 40%, 100% { transform: none; } 10% { transform: translateY(-2px) rotate(-6deg); } 20% { transform: rotate(5deg); } 30% { transform: rotate(-3deg); } }
-.sw-present, .sw-broken { stroke-linecap: round; stroke-linejoin: round; } .sw-present { color: var(--accent); } .sw-broken { color: var(--bad); }
+.sw-present { stroke-linecap: round; stroke-linejoin: round; color: var(--accent); }
 .sw-out { fill: color-mix(in srgb, currentColor 18%, transparent); stroke: currentColor; }
 
 /* the ornament in the header line */

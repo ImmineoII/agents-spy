@@ -22,7 +22,7 @@ export const SOUND_NAMES = { off: 'No sound', ...Object.fromEntries(Object.entri
 
 // What there is a sound for: where the choice is kept, the first choice, and what it is called.
 export const EVENTS = {
-  needs: { key: 'sound', first: 'chime', label: 'Needs you or fails' },
+  needs: { key: 'sound', first: 'chime', label: 'Needs you' },
   idle: { key: 'sound-idle', first: 'marimba', label: 'Becomes idle' },
 };
 export const chosenSound = (event) => {
@@ -92,14 +92,14 @@ export async function playSound(name) {
 let before = null; // session -> its state the last time; null until the first look
 const resting = new Map(); // session that stopped working -> when that was seen
 const SETTLED = 1200; // ms: between two steps a session can be idle for a moment
-/** Plays the chosen sound when a session starts to need you or fails, or goes idle after work. The demo makes no sound, nor does opening the page. */
+/** Plays the chosen sound when a session starts to need you, or goes idle after work. The demo makes no sound, nor does opening the page. */
 export function ringFor(sessions) {
   const now = new Map(sessions.filter((s) => !s.demo).map((s) => [s.id, s.state]));
   const then = before;
   before = now;
   if (!then) return;
   for (const [id, state] of now) if (state === 'idle' && ['working', 'needs'].includes(then.get(id))) resting.set(id, Date.now());
-  const wanted = [...now].some(([id, state]) => ['needs', 'failed'].includes(state) && then.get(id) !== state);
+  const wanted = [...now].some(([id, state]) => state === 'needs' && then.get(id) !== state);
   let rested = false;
   for (const [id, since] of resting) {
     if (now.get(id) !== 'idle') resting.delete(id);

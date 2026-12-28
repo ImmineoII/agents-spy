@@ -53,7 +53,6 @@
 [data-art] .box:is(.session, .agent) { width: 338px; padding: 18px 20px; gap: 6px; border-color: transparent; }
 [data-art] .box.session { box-shadow: 0 1px 2px light-dark(#5a40101a, #0006), 0 10px 26px -14px light-dark(#5a401040, #000c); }
 /* The frame of the theme is the border. The state shows in the colour of the card, its icon and its word. */
-[data-art] .box.session.failed { --back: color-mix(in srgb, var(--bad) 13%, var(--panel)); background: var(--back); }
 [data-art] .box:is(.session, .agent):hover::after { filter: brightness(1.12); }
 [data-art] .box:is(.session, .agent)::after { will-change: transform; } /* drawn once and then moved whole, or gaps show between its parts */
 [data-art] .box.session::after { inset: 0; border: 0; } [data-art] .box.agent:is(.done, .quiet)::after, [data-art] .box.agent:is(.done, .quiet)::before { opacity: .5; }
@@ -182,7 +181,7 @@
 @media (min-width: 821px) and (max-width: 920px) { [data-art] .picker { min-width: 100px; } }
 .mark { width: auto; height: 18px; flex: none; overflow: visible; } .mark path { stroke-width: 1.9; }
 .mark.regalia { color: var(--accent); } .mark.regalia path:last-child { stroke-width: 1.7; stroke-dasharray: 2.6 2.3; }
-.mark.ruin { height: 16px; color: var(--bad); } .mark.ruin path { fill: currentColor; stroke: none; } .mark.ruin path:last-child { fill: var(--accent); }
+
 .mark.building { height: 16px; color: var(--work); } .mark.building path { fill: currentColor; stroke: none; animation: lay-1 3s infinite; animation-delay: var(--sync, 0s); } .mark.building path:last-child { fill: var(--accent); animation-name: lay-6; }
 .mark.building path:nth-child(1) { animation-name: lay-1; } .mark.building path:nth-child(2) { animation-name: lay-2; } .mark.building path:nth-child(3) { animation-name: lay-3; } .mark.building path:nth-child(4) { animation-name: lay-4; } .mark.building path:nth-child(5) { animation-name: lay-5; }
 @keyframes lay-1 { 0%, 4% { opacity: .18; transform: none; } 4.01% { opacity: .18; transform: translateY(-3px); } 11%, 90% { opacity: 1; transform: none; } 100% { opacity: .18; transform: none; } }

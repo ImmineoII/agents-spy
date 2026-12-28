@@ -59,8 +59,6 @@ const intern = (state, look) => {
 };
 function figure(role, state, look = 0) {
   const bust = (cls, box, ...kids) => el('svg', { viewBox: box, class: `bust ${cls}`, 'aria-hidden': 'true' }, ...kids);
-  // The best mug in the office, in two halves.
-  if (state === 'failed') return bust('co-smashed', '0 0 40 40', oval('co-puddle', 20, 33, 15, 3.5), group({ transform: 'rotate(-14 13 24)' }, part('co-white', 'M8 13H19L16.5 17.5L20 21L16.5 25.5L18.5 32H11C9 32 8 31 8 29Z'), line('co-l-white', 'M8 17C2.5 16 2.5 27 8 26', 2.2)), group({ transform: 'rotate(17 27 24)' }, part('co-white', 'M22.5 14H31V30C31 32 30 33 28 33H22L20 26.5L23.5 22L20 18.5Z')), words('co-t-red', 14, 27, 7, '#'), words('co-t-red', 26.5, 28, 7, '1'), line('co-l-white', 'M20 9V6M14.5 9.5L12.5 7M25.5 9.5L27.5 7', 1.3));
   if (role === 'boss') return bust('co-manager', '-1 -8 48 48', ...MANAGERS[look % MANAGERS.length]());
   const shown = ['done', 'quiet'].includes(state) ? state : 'working';
   return bust('co-intern', '-6 -5 46 46', group({ transform: 'translate(40 1.5) scale(-1 1)' }, ...intern(shown, look)),
@@ -70,8 +68,6 @@ function figure(role, state, look = 0) {
 // ---------- status ----------
 const icon = (box, cls, ...kids) => el('svg', { viewBox: box, class: `mark ${cls}`, 'aria-hidden': 'true' }, ...kids);
 const mark = (state) => ({
-  // The printer is on fire.
-  failed: () => icon('0 0 24 24', 'co-burning', part('co-flame', 'M7 11C5 7 9 5.5 8.5 1.5C12 3 12 5.5 12.5 6.5C13.5 5.5 13.5 4 13.3 3C17 5.5 18.5 8.5 16.5 11Z'), part('co-body', 'M2 11.5H22V19H18.5V16H5.5V19H2Z'), part('co-body', 'M7.5 18H16.5V23H7.5Z')),
   // Loading. Please do not close this window.
   working: () => icon('0 0 22 22', 'co-loading', group({ class: 'co-spin' }, ...Array.from({ length: 8 }, (_, i) => el('path', { class: 'co-line', d: 'M11 1.8V6', 'stroke-width': 2.6, transform: `rotate(${i * 45} 11 11)`, 'stroke-opacity': f1(0.2 + i * 0.115) })))),
   // An email marked urgent. They are all marked urgent.

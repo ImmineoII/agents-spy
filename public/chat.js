@@ -214,7 +214,7 @@ export function createChat(deps) {
     const agents = (session.agents || []).filter((a) => a.state === 'working').length;
     const text = session.external || screen.mode === 'prompt' || screen.mode === 'menu'
       ? session.state === 'working' ? `${session.activity || 'Thinking'}${agents ? `, ${agents} ${agents === 1 ? 'agent' : 'agents'} working` : ''}` : ''
-      : starting ? 'Starting Claude' : session.state === 'failed' ? 'Claude exited with an error. Open the terminal to see it.' : 'Claude is showing something only the terminal can display.';
+      : starting ? 'Starting Claude' : session.ended ? 'Claude has stopped. Open the terminal to see why.' : 'Claude is showing something only the terminal can display.';
     if (status.textContent !== text) status.textContent = text;
     list.classList.toggle('busy', session.state === 'working');
     status.classList.toggle('busy', session.state === 'working' || starting);

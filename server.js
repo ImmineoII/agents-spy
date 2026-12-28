@@ -130,7 +130,7 @@ async function liveSessions() {
 
   const sessions = db.sessions.filter((s) => panes.has(s.id)).map((s) => {
     const pane = panes.get(s.id);
-    if (pane.dead === '1') return { ...s, state: 'failed', agents: [] };
+    if (pane.dead === '1') return { ...s, state: 'needs', ended: true, activity: 'Claude has stopped. The terminal shows why', agents: [] };
     let state = 'starting';
     try { state = fs.readFileSync(stateFile(s.id), 'utf8').trim() || state; } catch {}
     const info = running.find((r) => r.pid === pane.pid);
@@ -168,7 +168,7 @@ async function startSession(project, { resumeId, title }, from = null) {
   if (!fs.existsSync(cwd)) throw new HttpError(400, `Folder no longer exists: ${cwd}`);
   if (resumeId && !/^[0-9a-f-]{36}$/i.test(resumeId)) throw new HttpError(400, 'Invalid conversation id');
   if (resumeId && !from) {
-    const open = (await liveSessions()).find((s) => s.claudeId === resumeId && s.state !== 'failed');
+    const open = (await liveSessions()).find((s) => s.claudeId === resumeId && !s.ended);
     if (open?.external) throw new HttpError(409, 'That conversation is already open in another terminal. Open it from Running now.');
     if (open) return open;
   }

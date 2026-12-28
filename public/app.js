@@ -18,7 +18,7 @@ import { createBanter } from '/banter.js';
 import { EVENTS, SOUND_NAMES, chooseSound, chosenSound, playSound, ringFor } from '/sound.js';
 
 const $ = (s) => document.querySelector(s);
-const STATE = { starting: 'Starting', working: 'Working', needs: 'Needs you', idle: 'Idle', failed: 'Failed' };
+const STATE = { starting: 'Starting', working: 'Working', needs: 'Needs you', idle: 'Idle' };
 
 let data = { projects: [], sessions: [] };
 let loaded = false;
@@ -481,7 +481,7 @@ function renderBar(current) {
   const pick = (pid) => { menu.hidePopover(); restore(pid); go(pid); render(); };
   const item = (p) => {
     const states = data.sessions.filter((s) => s.projectId === p.id).map((s) => s.state);
-    const top = ['needs', 'failed', 'working', 'idle', 'starting'].find((x) => states.includes(x));
+    const top = ['needs', 'working', 'idle', 'starting'].find((x) => states.includes(x));
     const choose = h('button', { 'aria-current': p === current && 'page', onclick: () => pick(p.id) },
       h('span', { class: 'clip grow' }, p.name), p.demo ? demoTag() : top && stateTag({ state: top }));
     return p.demo ? choose : h('div', { class: 'item' }, choose,
@@ -513,7 +513,7 @@ function projectTab(p, current, openSession) {
   const mine = data.sessions.filter((s) => s.projectId === p.id);
   const of = (state) => mine.filter((s) => s.state === state);
   // The session on screen shows its own question, so it is not repeated here.
-  const urgent = [...of('needs'), ...of('failed')].filter((s) => s !== openSession);
+  const urgent = of('needs').filter((s) => s !== openSession);
   const yours = of('idle').filter((s) => s !== openSession);
   const working = of('working').length + of('starting').length;
   const first = urgent[0];
@@ -523,8 +523,8 @@ function projectTab(p, current, openSession) {
     h('button', { ...key(''), class: 'name', 'aria-current': p === current && 'page', title: `${p.name}: open the board`, onclick: () => go(p.id) },
       h('span', { class: 'clip' }, p.name),
       working > 0 && h('span', { class: 'state working', title: names([...of('working'), ...of('starting')]) }, stateMark('working'), `${working} working`)),
-    first && h('button', { ...key(first.id), class: 'want', title: `${first.title}\n${first.state === 'needs' ? wants(first) : 'This session failed'}`, onclick: () => open(first) },
-      stateTag(first), h('span', { class: 'clip' }, first.state === 'needs' ? wants(first) : first.title)),
+    first && h('button', { ...key(first.id), class: 'want', title: `${first.title}\n${wants(first)}`, onclick: () => open(first) },
+      stateTag(first), h('span', { class: 'clip' }, wants(first))),
     urgent.length > 1 && h('button', { ...key('more'), class: 'want', title: names(urgent.slice(1)), onclick: () => go(p.id) }, `+${urgent.length - 1} more`),
     yours.length > 0 && h('button', { ...key('yours'), class: 'want quiet', title: `Claude has finished and waits for your next message:\n${names(yours)}`, onclick: () => (yours.length > 1 ? go(p.id) : open(yours[0])) },
       h('span', { class: 'state idle' }, stateMark('idle'), yours.length > 1 ? `${yours.length} idle` : 'Idle')),
@@ -534,8 +534,8 @@ function projectTab(p, current, openSession) {
 let dismissed = {};
 try { dismissed = JSON.parse(localStorage.getItem('dismissed')) || {}; } catch {}
 const saveDismissed = () => localStorage.setItem('dismissed', JSON.stringify(dismissed));
-const questions = (p) => data.sessions.filter((s) => s.projectId === p.id && ['needs', 'failed'].includes(s.state))
-  .map((s) => `${s.id} ${s.state} ${s.state === 'needs' ? wants(s) : ''}`);
+const questions = (p) => data.sessions.filter((s) => s.projectId === p.id && s.state === 'needs')
+  .map((s) => `${s.id} ${s.state} ${wants(s)}`);
 function dismiss(p) {
   dismissed[p.id] = questions(p);
   saveDismissed();
@@ -564,7 +564,7 @@ function renderStrip() {
   const { project, session, panel } = route();
   // It sits below the banner. Where a chat covers the board, only what needs you is shown, above the chat. The overview lists everything already.
   const covered = panel && narrow.matches;
-  const asking = (p) => data.sessions.some((s) => s !== session && s.projectId === p.id && ['needs', 'failed'].includes(s.state));
+  const asking = (p) => data.sessions.some((s) => s !== session && s.projectId === p.id && s.state === 'needs');
   const kept = project ? data.projects.filter((p) => !isDismissed(p) && (!p.demo || p === project)) : [];
   const shownTabs = covered ? kept.filter(asking) : kept;
   // A project on its own says nothing new, unless it is another one that needs you.
@@ -639,7 +639,7 @@ function renderOverview() {
   $('#head').replaceChildren(h('h1', { class: 'unseen' }, 'Overview'));
   const none = data.projects.every((p) => p.demo);
   const byId = Object.fromEntries(data.projects.map((p) => [p.id, p]));
-  const waiting = data.sessions.filter((s) => !s.demo && (s.state === 'needs' || s.state === 'failed'));
+  const waiting = data.sessions.filter((s) => !s.demo && s.state === 'needs');
   const card = (p) => {
     const sessions = data.sessions.filter((s) => s.projectId === p.id);
     return h('article', { class: 'card', 'data-project': !p.demo && p.id, onpointerdown: !p.demo && ((e) => dragCard(e, e.currentTarget)) },
@@ -740,7 +740,7 @@ const branch = (list, all, s) => list.length ? h('ul', { class: 'branch' },
 function sessionNode(s) {
   const now = s.state === 'needs' ? s.activity || (s.waitingFor ? `Waiting: ${s.waitingFor}` : 'Waiting for your answer')
     : s.state === 'working' ? s.activity || (s.agents.some((a) => a.state === 'working') ? 'Waiting for its agents' : 'Thinking')
-    : s.state === 'failed' ? 'Claude exited with an error' : s.message || 'Ready for a prompt';
+    : s.message || 'Ready for a prompt';
   const kids = [
     h('span', { class: 'row' }, badge('boss', 'Claude session', s.state, s.id), h('button', { class: 'open clip grow', title: s.title }, h('strong', {}, s.title)), stateTag(s),
       !s.external && h('button', { class: 'closebox', title: 'Close session', 'aria-label': `Close session ${s.title}`, 'data-keep': true, onclick: (e) => { e.stopPropagation(); close(s); } }, '×')),

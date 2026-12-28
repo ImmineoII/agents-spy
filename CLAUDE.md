@@ -68,8 +68,8 @@ Every illustrated theme must have all of this, at the standard of the others. `s
 
 1. **4 bosses** (the sessions): four different characters in one style, none of which can be mistaken for a worker.
 2. **12 workers** (the agents), each different from the other eleven in every state, also at 42 px: hair, skin, clothes or hat, and a tool of
-   their own. Separate drawings for working, finished and no recent activity. They face the boss. A failed box shows a broken object instead of a person.
-3. **Status icons** for working, needs you, idle and failed, each a thing from the theme and clear at 18 px.
+   their own. Separate drawings for working, finished and no recent activity. They face the boss.
+3. **Status icons** for working, needs you and idle, each a thing from the theme and clear at 18 px.
 4. **Links of its own** between boss and workers, not a recoloured line: something that travels or runs along them towards whoever is
    working, still and faded for the others. They follow boxes that move, and also work stacked on a phone.
 5. **Movement with a character of its own** for both: the boss goes from worker to worker, and the workers move while they work.
@@ -111,7 +111,7 @@ event of its own. It can be purely visual, like a conductor's baton that flies o
 - Frames are CSS only: a `::after` on `.box.session`, `.box.agent` and `.box.note`, under the comment "frames" in each theme's stylesheet.
   Most are a 60 px SVG in a `border-image`, with 1 px of nothing around it, cut at 21 px: corners stay, and the 20 px in the middle of each
   side repeat. Without that 1 px, the outer edge shows as a faint line inside the card while it moves. There is no other
-  border, so the state shows in the colour of the card (needs you, failed), its icon and its word. Keep frames about 10 px wide, behind the
+  border, so the state shows in the colour of the card (needs you), its icon and its word. Keep frames about 10 px wide, behind the
   text, still, and in colours that work on light and dark. Shapes such as a torn edge go in a mask on the `::after`, never on a session or
   agent itself, as that would cut off the glow of the open one. That glow is a `box-shadow`; a card with a shape needs it as a `drop-shadow`. Notes are always light, so in `light-dark()` they take the first
   colour. Default has frames too, in `style.css`: a bar in the colour of the state, a plain line and a folded corner.

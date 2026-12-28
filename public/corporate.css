@@ -39,7 +39,7 @@
 
 .bust .co-white { fill: light-dark(#dbe1ea, #fbfcfe); } .bust .co-l-white { stroke: light-dark(#b9c3d1, #fbfcfe); } .bust .co-dark { fill: light-dark(#3a414f, #6c7587); } .bust .co-ink { fill: light-dark(#20242d, #5a6273); } .bust .co-l-dark { stroke: light-dark(#3a414f, #7c8699); }
 .agent.quiet .bust > .co-white { fill: var(--dim); }
-.co-pale { fill: #f3c4a4; } .co-tan { fill: #d99e6c; } .co-deep { fill: #9a6442; } .co-hair { fill: light-dark(#3b2a22, #6e5244); } .co-l-bags { stroke: #b98d78; } .co-l-steam { stroke: light-dark(#8a93a5, #ffffff); } .co-puddle { fill: #6b4129; } .co-drop { fill: #a5d8ff; }
+.co-pale { fill: #f3c4a4; } .co-tan { fill: #d99e6c; } .co-deep { fill: #9a6442; } .co-hair { fill: light-dark(#3b2a22, #6e5244); } .co-l-bags { stroke: #b98d78; } .co-l-steam { stroke: light-dark(#8a93a5, #ffffff); } .co-drop { fill: #a5d8ff; }
 [data-theme=corporate] .working .co-loud { transform-origin: 30px 24px; animation: co-blare 2.4s ease-in-out infinite; animation-delay: var(--sync, 0s); }
 @keyframes co-blare { 0%, 40%, 100% { transform: none; } 8%, 24% { transform: rotate(-5deg) scale(1.05); } 16%, 32% { transform: rotate(4deg) scale(1.05); } }
 [data-theme=corporate] .agent.quiet .bust { opacity: .7; }
@@ -59,7 +59,7 @@
 .co-urgent { color: var(--needs); height: 17px; animation: co-nag 1.8s ease-in-out infinite; animation-delay: var(--sync, 0s); } .co-mail { fill: currentColor; } .co-fold { fill: none; stroke: var(--needs-bg); stroke-linejoin: round; } .co-alert { fill: #d8303a; stroke: var(--panel); stroke-width: 1.4; } .co-bang { fill: none; stroke: #ffffff; stroke-linecap: round; }
 @keyframes co-nag { 0%, 50%, 100% { transform: none; } 8%, 24% { transform: translateX(-1.5px); } 16%, 32% { transform: translateX(1.5px); } }
 .co-hand { color: var(--accent); stroke-linecap: round; stroke-linejoin: round; } .co-palm { fill: color-mix(in srgb, currentColor 20%, transparent); stroke: currentColor; } .co-lines { fill: none; stroke: currentColor; } .mark.co-hand path { stroke-width: 1.7; }
-.co-burning { color: var(--bad); } .co-body { fill: color-mix(in srgb, currentColor 18%, transparent); stroke: currentColor; stroke-linejoin: round; } .mark.co-burning path { stroke-width: 1.7; } .co-flame { fill: light-dark(#e8761e, #ffb04d); }
+
 
 /* the ornament in the header line */
 .winged.co-clips { fill: none; } .winged .co-clip { stroke: light-dark(#7b869b, #a9b4ca); stroke-width: 1.3; stroke-linecap: round; } .winged .co-knot { fill: var(--accent); stroke: none; }
