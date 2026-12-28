@@ -8,7 +8,8 @@ import { promisify } from 'node:util';
 import { addTokens, noTokens, readLines, tokensOf } from './tokens.js';
 
 const run = promisify(execFile);
-const PROJECTS = path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), 'projects');
+const CONFIG = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
+const PROJECTS = path.join(CONFIG, 'projects');
 const FIRST_READ = 1024 * 1024; // for long transcripts, start near the end
 const QUIET_AFTER = 15 * 60000; // an unfinished agent silent for this long is no longer "working"
 const SHOW_FINISHED = 30000; // then they leave the board
@@ -24,10 +25,21 @@ export function runningSessions(env) {
     listing = {
       at: Date.now(),
       promise: run('claude', ['agents', '--json'], { env, timeout: 8000, maxBuffer: 8 * 1024 * 1024 })
-        .then((r) => JSON.parse(r.stdout)).then((l) => (Array.isArray(l) ? l : [])).catch(() => []),
+        .then((r) => JSON.parse(r.stdout)).then((l) => (Array.isArray(l) ? l.map(settled) : [])).catch(() => []),
     };
   }
   return listing.promise;
+}
+
+// The list calls a session busy for as long as a command it left in the background runs, such as a server, even when Claude
+// has finished. Claude's own file on the session tells them apart: there it is "shell".
+function settled(s) {
+  if (s?.status !== 'busy' || !Number.isInteger(s.pid)) return s;
+  try {
+    const own = JSON.parse(fs.readFileSync(path.join(CONFIG, 'sessions', `${s.pid}.json`), 'utf8'));
+    if (own.sessionId === s.sessionId && own.status === 'shell') return { ...s, status: 'idle' };
+  } catch {} // no such file, or it is being written
+  return s;
 }
 
 // ---------- transcripts ----------
