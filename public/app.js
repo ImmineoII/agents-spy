@@ -188,6 +188,15 @@ const LOOKS = { boss: 4, user: 12 };
 const looks = new Map(); // session or agent -> its number
 const leads = new Map(); // session -> the number of the one that has the lead in its project: a theme with a `lead` gives that one its number 0
 const places = new Map(); // agent -> its place in its session: the number for a theme that hands them out `inOrder`
+// The looks you gave them yourself, by clicking a portrait: the same number in every theme. Kept in the browser, the last 300 of them.
+let chosen = new Map(); // session or agent -> its number
+try { chosen = new Map(JSON.parse(localStorage.getItem('chosen')) || []); } catch {}
+function choose(id, look) {
+  chosen.delete(id); // so that it moves to the end
+  chosen.set(id, look);
+  chosen = new Map([...chosen].slice(-300));
+  localStorage.setItem('chosen', JSON.stringify([...chosen]));
+}
 function cast(role, ids, given = looks, first = (id, n) => pick(id, n, 7)) { // the oldest first
   const used = Array(LOOKS[role]).fill(0);
   for (const id of ids) if (given.has(id)) used[given.get(id)]++;
@@ -207,10 +216,16 @@ function castLead(ids) {
 }
 function badge(name, label, state, id) {
   const number = (name === 'user' && art()?.inOrder ? places : looks).get(id) ?? 0;
-  const look = name === 'boss' && art()?.lead ? (number - (leads.get(id) ?? number) + LOOKS.boss) % LOOKS.boss : number;
+  const look = chosen.get(id) ?? (name === 'boss' && art()?.lead ? (number - (leads.get(id) ?? number) + LOOKS.boss) % LOOKS.boss : number);
   const drawn = art() && name !== 'pencil';
-  return h('span', { class: `badge ${drawn ? 'figure' : name}`, title: label, role: 'img', 'aria-label': label },
+  const next = LOOKS[name] && ((e) => { // the box around it opens the session or agent: not now
+    e.stopPropagation();
+    choose(id, (look + 1) % LOOKS[name]);
+    el.replaceWith(badge(name, label, state, id));
+  });
+  const el = h('span', { class: `badge ${drawn ? 'figure' : name}${next ? ' recast' : ''}`, title: next ? `${label}. Click for another look` : label, role: 'img', 'aria-label': label, onclick: next },
     drawn ? art().figure(name, state, look) : LOOKS[name] ? plainFigure(name, look) : icon(name));
+  return el;
 }
 
 // ---------- routing: #/  #/p/<project>  #/p/<project>/<session> ----------

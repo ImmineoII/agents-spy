@@ -20,6 +20,7 @@ The demo is made up: it uses no tokens and touches no files.
 
 - **Board.** Every Claude session in the project's folder with its agents, live: state, current activity, time and tokens.
   Sessions started in another terminal appear too, with a dashed border: read along, copy them, or move them here.
+- **Portraits.** Click the picture of a session or an agent to give it another look. Your browser remembers it.
 - **Claude's terminal.** Click a session to open its real terminal in a panel over the board. An agent opens the terminal of its
   session, because it has none of its own.
 - **Chat.** **Show chat** replaces the terminal with a chat, and **Show agent chat** with the agent's conversation, read only.

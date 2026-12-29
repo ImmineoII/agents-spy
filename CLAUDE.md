@@ -116,7 +116,7 @@ event of its own. It can be purely visual, like a conductor's baton that flies o
 | Neon Grid | The boss throws a disc of light, which bounces off another card and hits a program, with words and an answer |
 
 - `figure(role, state, look)` draws boss 0 to 3 or worker 0 to 11. `cast()` in `app.js` hands out the numbers, so that the sessions of a
-  project and the agents of a session only repeat once all have been used; a theme never picks by id itself. A theme with `lead: true`
+  project and the agents of a session only repeat once all have been used; a theme never picks by id itself. A click on a portrait gives the next number, which `chosen` keeps over all of this, in every theme. A theme with `lead: true`
   has a main character: boss 0 is the session on top when the page opens, as Muna is. With `inOrder: true` the agents of
   every session start at worker 0: so Pepper, Leon and Micky are always there first. `{cat}` in a phrase becomes the name in `data-name` of the portrait. `person(look)` in `orchestra.js` gives the twelve shared people (hair,
   skin, glasses, beard): dress them for the theme. Characters that are not people, like the planets of Orio, are drawn from scratch: no faces there, a companion in orbit takes the place of the tool, and light shows the state. **Default follows the same rule**, with 4 session and 12 agent icons in `app.js`.

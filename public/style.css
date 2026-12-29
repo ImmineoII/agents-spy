@@ -172,6 +172,7 @@ svg { width: 16px; height: 16px; fill: currentColor; flex: none; display: block;
 .box { --back: var(--panel); } .box.session.needs { --back: var(--needs-bg); } .box.agent:is(.done, .quiet) { --back: var(--bg); }
 .badge:is(.boss, .user) { color: var(--accent); }
 .badge:is(.boss, .user) svg { width: 32px; height: 32px; margin: -3px; }
+.badge.recast { cursor: pointer; } .badge.recast:hover { filter: brightness(1.12); }
 .badge .hole { fill: var(--back); }
 .badge.pencil { background: var(--note-line); color: var(--note-ink); }
 
