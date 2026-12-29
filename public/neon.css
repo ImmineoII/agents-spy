@@ -34,6 +34,11 @@
 @media (prefers-color-scheme: light) { .ne-line.ne-aura { stroke-opacity: .1; } }
 
 /* portraits */
+.ne-l-blue { stroke: light-dark(#3f6fe0, #8fb2ff); } .ne-l-violet { stroke: light-dark(#7a55d8, #c0a6ff); } .ne-l-ink { stroke: light-dark(#1d4f6b, #ffffff); } .ne-cloth { fill: #e9f2f6; } .ne-l-dark { stroke: light-dark(#16262f, #4a6472); }
+.ne-blue { fill: light-dark(#3f6fe0, #8fb2ff); } .ne-violet { fill: light-dark(#8f6bea, #b697ff); } .ne-violet-deep { fill: light-dark(#4b3591, #6f55c4); } .ne-mint { fill: light-dark(#14a97f, #7dffcf); } .ne-mint-deep { fill: light-dark(#0e8a68, #37b98d); } .ne-crown { fill: light-dark(#17a9c8, #a8f1ff); } .ne-lips { fill: #7a2f45; }
+.ne-hood { fill: light-dark(#23343f, #3d5969); } .ne-helmet { fill: light-dark(#7fd3e6, #a5e6f5); } .ne-straw { fill: light-dark(#8fb8a8, #b5d6c8); } .ne-dark-cup { fill: light-dark(#16262f, #4a6472); } .ne-keys { fill: light-dark(#eef3f5, #f2f9fc); }
+.ne-screen { fill: light-dark(#d8e8f3, #123042); } .ne-net { fill: light-dark(#14a97f26, #7dffcf26); } .ne-check { fill: #14262f; }
+.ne-ball { fill: light-dark(#a9c0cc, #c3d6df); } .ne-facet { fill: light-dark(#e4eff4, #f6fcff); } .ne-record { fill: light-dark(#16262f, #2b4350); stroke: light-dark(#3f6fe0, #8fb2ff); stroke-width: 1.2; } .ne-groove { fill: none; stroke: light-dark(#5b7482, #7d98a6); stroke-width: .8; } .ne-label { fill: light-dark(#7fa2f5, #8fb2ff); }
 [data-theme=neon] .badge.figure { width: 50px; height: 48px; } [data-theme=neon] .agent .badge.figure { width: 44px; height: 42px; }
 .ne-suit { fill: light-dark(#1d2f39, #2b4350); } .ne-suit-lit { fill: light-dark(#2d4552, #3a5767); } .ne-silver { fill: light-dark(#b9c8d0, #dfe9ee); } .ne-l-seam { stroke: light-dark(#8fa3ad, #a9bbc4); }
 .bust .ne-l-lit { stroke: light-dark(#10a9c9, #8deeff); } .bust .ne-l-mint { stroke: light-dark(#14a97f, #7dffcf); }
