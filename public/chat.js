@@ -61,6 +61,7 @@ export function createChat(deps) {
   const pending = new Map(); // session id -> messages sent but not yet in the transcript
   const turned = new Set(); // folds the user has opened, or closed when they start open
   let drawnDiffs = null;
+  const diffs = () => !!session?.agent || deps.diffs(); // an agent looks like a terminal, which always shows them
 
   // ---------- messages ----------
   const fold = (id, cls, starts, ...kids) => {
@@ -71,7 +72,7 @@ export function createChat(deps) {
   };
   // Edits whose changes are shown right in the chat, as the terminal does.
   const edits = (m) => /^(Edit|Write)$/.test(m.label);
-  const showsDiff = (m) => deps.diffs() && !m.failed && (!!m.changed || (edits(m) && !!m.detail));
+  const showsDiff = (m) => diffs() && !m.failed && (!!m.changed || (edits(m) && !!m.detail));
   // The files a command changed: each with its own name, to fold away.
   const filesOf = (m, starts) => [...m.changed.files.map((f, i) => fold(`${m.id} file ${i}`, 'changedfile', starts && f.note !== 'deleted',
     h('summary', {}, h('span', { class: 'clip' }, f.path), h('span', { class: 'stat' }, f.stat), f.note ? h('span', { class: 'stat' }, f.note) : null),
@@ -89,9 +90,9 @@ export function createChat(deps) {
         first ? h('span', { class: 'came' }, h('span', { class: 'clip' }, first), more ? h('span', { class: 'stat' }, more) : null) : null),
       own ? diffBlock(m.changed.files[0]) : m.detail ? codeBlock(m.detail, m.lang || '') : null,
       m.result ? codeBlock(m.result, 'output') : null,
-      beside && !deps.diffs() ? filesOf(m, false) : null,
+      beside && !diffs() ? filesOf(m, false) : null,
       !m.detail && !m.result ? h('p', { class: 'dim' }, m.done ? 'No output' : 'Still running') : null);
-    return beside && deps.diffs() ? h('div', { class: 'withfiles' }, box, h('div', { class: 'files' }, filesOf(m, true))) : box;
+    return beside && diffs() ? h('div', { class: 'withfiles' }, box, h('div', { class: 'files' }, filesOf(m, true))) : box;
   }
   const RECENT = 3;
   // What a run of steps came to, as the terminal puts it: "Ran 3 commands, edited 2 files".
@@ -129,15 +130,15 @@ export function createChat(deps) {
   }
   function drawMessages() {
     const waiting = pending.get(session.id) || [];
-    const next = session.id + JSON.stringify([deps.diffs(), loading, rev, waiting.map((p) => p.text)]);
+    const next = session.id + JSON.stringify([diffs(), loading, rev, waiting.map((p) => p.text)]);
     if (next === sig.list) return;
     const follow = !sig.list.startsWith(session.id) || scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 80;
     const height = scroller.scrollHeight;
     // Showing or hiding the changes moves everything, so what is at the top of the view is put back there.
     const edge = scroller.getBoundingClientRect().top;
-    const held = drawnDiffs !== null && drawnDiffs !== deps.diffs() ? [...list.children].find((n) => n.dataset.mid && n.getBoundingClientRect().bottom > edge) : null;
+    const held = drawnDiffs !== null && drawnDiffs !== diffs() ? [...list.children].find((n) => n.dataset.mid && n.getBoundingClientRect().bottom > edge) : null;
     const heldAt = held?.getBoundingClientRect().top;
-    drawnDiffs = deps.diffs();
+    drawnDiffs = diffs();
     const top = scroller.scrollTop;
     const looking = find.query && find.inView();
     const older = drawnFirst && messages[0]?.id !== drawnFirst && messages.some((m) => m.id === drawnFirst);

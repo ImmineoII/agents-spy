@@ -114,7 +114,8 @@ function withActivity(session, info) {
   const seen = inspect(info);
   // Claude counts as idle while background agents work, but it is not your turn yet.
   const state = session.state === 'idle' && seen.agents.some((a) => a.state === 'working') ? 'working' : session.state;
-  return { ...session, ...seen, state, waitingFor: info.waitingFor || null };
+  const { model, effort } = settingsOf(session.id); // the status line knows of a change before the next reply
+  return { ...session, ...seen, ...(model && { model, effort: effort || null }), state, waitingFor: info.waitingFor || null };
 }
 
 async function liveSessions() {
@@ -638,6 +639,9 @@ const STATIC = {
   '/neon.js': [path.join(ROOT, 'public/neon.js'), 'text/javascript'],
   '/neon.css': [path.join(ROOT, 'public/neon.css'), 'text/css'],
   '/fonts/oxanium.woff2': [path.join(ROOT, 'node_modules/@fontsource-variable/oxanium/files/oxanium-latin-wght-normal.woff2'), 'font/woff2'],
+  '/bus.js': [path.join(ROOT, 'public/bus.js'), 'text/javascript'],
+  '/bus.css': [path.join(ROOT, 'public/bus.css'), 'text/css'],
+  '/fonts/lilita.woff2': [path.join(ROOT, 'node_modules/@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2'), 'font/woff2'],
   '/egypt.js': [path.join(ROOT, 'public/egypt.js'), 'text/javascript'],
   '/egypt.css': [path.join(ROOT, 'public/egypt.css'), 'text/css'],
   '/style.css': [path.join(ROOT, 'public/style.css'), 'text/css'],

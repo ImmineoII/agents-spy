@@ -28,15 +28,15 @@ function fromPlace({ key, run, shift }) {
   const startedAt = Date.now() - into;
   const over = into > run;
   const n = Math.min(into, run) / 1000;
-  return { id: `${key}-${round}`, title, type: 'general-purpose', state: over ? 'done' : 'working', startedAt, endedAt: over ? startedAt + run : null,
+  return { id: `${key}-${round}`, title, type: 'general-purpose', model: 'Sonnet 5.6', effort: 'medium', state: over ? 'done' : 'working', startedAt, endedAt: over ? startedAt + run : null,
     activity: over ? '' : doing[Math.floor(into / 9000) % doing.length], tools: Math.floor(n / 6), tokens: use(900, Math.round(n * 520), Math.round(n * 210), Math.round(n * 6000), 30000), parent: null };
 }
 function agentsOf(id) {
   if (id === 'demo-build') {
-    return [{ id: 'lead', title: 'Connect the payment provider', type: 'general-purpose', state: 'working', startedAt: T0 - 23 * MIN, activity: ['Editing payments.js', 'Running npm test -- payments', 'Waiting for its agent'][Math.floor(Date.now() / 11000) % 3], tools: 41, tokens: grown(T0, 300, 212000), parent: null },
-      { id: 'helper', title: 'Read the provider documentation', type: 'Explore', state: 'working', startedAt: T0 - 4 * MIN, activity: 'Reading webhooks.md', tools: 9, tokens: grown(T0, 120, 38000), parent: 'lead' },
+    return [{ id: 'lead', title: 'Connect the payment provider', type: 'general-purpose', model: 'Opus 5.6', effort: 'xhigh', state: 'working', startedAt: T0 - 23 * MIN, activity: ['Editing payments.js', 'Running npm test -- payments', 'Waiting for its agent'][Math.floor(Date.now() / 11000) % 3], tools: 41, tokens: grown(T0, 300, 212000), parent: null },
+      { id: 'helper', title: 'Read the provider documentation', type: 'Explore', model: 'Haiku 5.5', effort: 'low', state: 'working', startedAt: T0 - 4 * MIN, activity: 'Reading webhooks.md', tools: 9, tokens: grown(T0, 120, 38000), parent: 'lead' },
       ...PLACES[id].map(fromPlace),
-      { id: 'silent', title: 'Watch the build server', type: 'general-purpose', state: 'quiet', startedAt: T0 - 48 * MIN, activity: '', tools: 6, tokens: use(800, 21000, 4100, 90000, 25000), parent: null }];
+      { id: 'silent', title: 'Watch the build server', type: 'shop:contract-reviewer', model: 'Haiku 5.5', effort: 'low', state: 'quiet', startedAt: T0 - 48 * MIN, activity: '', tools: 6, tokens: use(800, 21000, 4100, 90000, 25000), parent: null }];
   }
   return (PLACES[id] || []).map(fromPlace);
 }
@@ -100,7 +100,7 @@ const shown = (s) => {
   const agents = agentsOf(s.id);
   const all = agents.reduce((t, a) => { for (const k of ['input', 'cacheWrite', 'output', 'cacheRead']) t[k] += a.tokens[k]; return t; }, { ...use(0, 0, 0, 0), count: agents.length });
   const { chat, then, home, rate, base, settings, permissionMode, ...rest } = s;
-  return { ...rest, projectId: DEMO, demo: true, agents, tokens: base ? grown(T0, rate, base) : null, agentTokens: agents.length ? all : null };
+  return { ...rest, ...settings, projectId: DEMO, demo: true, agents, tokens: base ? grown(T0, rate, base) : null, agentTokens: agents.length ? all : null };
 };
 
 // ---------- git ----------

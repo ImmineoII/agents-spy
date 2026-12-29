@@ -474,7 +474,12 @@ button.stop { background: #b3372f; border-color: #b3372f; color: #fff; font-weig
 .soundpick + .restart { margin-left: 0; } .restart.busy svg { animation: turning 1s linear infinite; } @keyframes turning { to { rotate: 360deg; } } @media (prefers-reduced-motion: reduce) { .restart.busy svg { animation: none; } }
 .soundpick.off svg { fill: var(--dim); opacity: .55; }
 #themes { width: 170px; } .themepick { display: flex; align-items: center; gap: 9px; }
+.facts { display: flex; flex-wrap: wrap; min-width: 0; color: var(--dim); } .facts > * { white-space: nowrap; } .facts > :not(:last-child)::after { content: "·"; margin: 0 5px; } .facts > .kind { max-width: 100%; color: var(--ink); }
 .foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+@container board (max-width: 1250px) { .foot { gap: 8px; } .foot .facts > :not(:last-child)::after { margin: 0 3px; } } @container board (max-width: 770px) { .foot { gap: 6px; } .foot .unit { display: none; } }
+/* An agent's card grows until that line fits, but not for its title or activity, which only ask for the usual width. Without room to grow, the line wraps. */
+#view .box.agent { width: max-content; } .box.agent > :is(.row, .now) { contain: inline-size; contain-intrinsic-inline-size: var(--usual, 296px); }
+@container board (max-width: 1190px) { .box.agent { --usual: 258px; } } @container board (max-width: 770px) { .box.agent { --usual: 198px; } }
 /* One size and one rhythm, as in the terminal: a blank line between blocks, none inside a list; colour instead of boxes. */
 #chat .messages { --gutter: 2ch; font-size: 14px; line-height: 1.42; gap: 1.3em; padding-top: 18px; } #chat :is(.msg, .steps) { font-size: 14px; line-height: 1.42; }
 #chat .msg.claude > * { margin-bottom: 1.3em; } #chat .msg.claude > :last-child { margin-bottom: 0; } #chat .msg.claude strong { color: #fff; }
@@ -501,3 +506,12 @@ button.stop { background: #b3372f; border-color: #b3372f; color: #fff; font-weig
 .numbered .line::before { content: attr(data-n); display: inline-block; width: 4ch; margin-right: 1ch; text-align: right; color: var(--dim); opacity: .8; } .numbered .gap { color: var(--dim); } #chat .numbered pre { padding-inline: 0 13px; }
 #chat .steps .numbered pre { max-height: 420px; } .withfiles, .files { display: grid; grid-template-columns: minmax(0, 1fr); gap: .35em; min-width: 0; } .files { padding-left: var(--gutter); } .files p { margin: 0; }
 .changedfile > summary { display: flex; gap: 9px; align-items: baseline; min-width: 0; font-weight: 600; } .changedfile > summary:hover .clip { text-decoration: underline; text-underline-offset: 3px; } .changedfile .stat { font-weight: 400; } .changedfile > .code { margin: 5px 0 3px; }
+/* An agent has no terminal, so its conversation is drawn as one: over the whole panel, without a search, as Claude's terminal writes it. */
+#session.agentterm { --chat: none; } .agentterm .find, .agentterm .msg .from { display: none; }
+.agentterm #chat .scroller { scrollbar-gutter: auto; padding: 0 12px; } .agentterm #chat .messages { padding-top: 10px; } .agentterm #chat .footer { padding: 0; }
+.agentterm #chat .msg.you { border-radius: 0; max-height: none; }
+.agentterm .does { gap: 0; } .agentterm .does .what:not(:empty)::before { content: "("; } .agentterm .does .what:not(:empty)::after { content: ")"; } .agentterm .does .stat { margin-left: 1ch; }
+.agentterm #chat .came { font-size: inherit; line-height: inherit; padding-left: 3ch; } .agentterm .came::before { content: "⎿"; left: 0; top: 0; width: auto; height: auto; border: 0; opacity: 1; }
+.agentterm #chat .steps { gap: 1.3em; } .agentterm #chat .code { border: 0; border-radius: 0; background: none; }
+.agentterm #chat .nowline.busy { color: #e08a6b; } .agentterm #chat .nowline.busy::before { content: "✻"; width: auto; height: auto; border-radius: 0; background: none; } .agentterm #chat .nowline.busy::after { content: "…"; }
+.agentterm #chat .codehead { display: none; } .agentterm #chat .code pre { padding: 0; } .agentterm #chat .step > .code { margin: 0; } .agentterm #chat .step > .code:not(:has(.line)) { padding-left: 3ch; color: var(--dim); }

@@ -23,7 +23,7 @@ A second copy that leaves the user's projects and sessions alone:
 |---|---|
 | `start.js` | What `npm start` runs: keeps `server.js` running through a restart. A change here needs a new `npm start` |
 | `server.js` | HTTP API, storage (`data/agents-spy.json`), tmux sessions, terminal sockets |
-| `activity.js` | Finds running sessions (`claude agents --json`) and reads Claude's transcripts: chats, agents, activity |
+| `activity.js` | Finds running sessions (`claude agents --json`) and reads Claude's transcripts: chats, agents, activity, model and effort |
 | `screen.js` | Reads Claude's terminal screen, to turn its questions and menus into buttons |
 | `git.js` | Read-only git: graph, commit, changes, state of each file |
 | `skills.js`, `tokens.js`, `stones.js`, `system.js` | Skills list, token counts, tokens per project for the banner, CPU/GPU/memory |
@@ -60,11 +60,12 @@ Session state comes from hooks that write one word to `data/state/<session>`, co
 | `muna.js`, `muna-plans.js`, `muna.css` | Muna the Mangaka: artwork, traced outlines of its pictures, ink lines, motion and look. Its class names start with `mu-` |
 | `cats.js`, `cats-plans.js`, `cats.css` | Crazy and cats: artwork, traced outlines of its pictures, yarn, motion and look. Its class names start with `cc-` |
 | `neon.js`, `neon.css` | Neon Grid: artwork, light bikes, disc, motion and look. Its class names start with `ne-` |
+| `bus.js`, `bus.css` | Bus Prime Noctis: artwork, roads, the bus that hops, motion and look. Its class names start with `bp-` |
 | `style.css`, `egypt.css`, `orchestra.css` | Base and Default look; layout shared by illustrated themes plus Egypt; Orchestra |
 
 - The page polls `/api/state` every 1.5 s and redraws the board, so nodes do not last. Anything that moves must take its position
   from the clock or from state kept outside the DOM, or it jumps at every redraw.
-- Boxes are measured at rest: clear their `translate` first (see `drawWhips`, `drawStaves`, `drawRails`, `drawLights`, `drawChart`, `drawStars`, `drawInk`, `drawYarn`, `drawTracks`).
+- Boxes are measured at rest: clear their `translate` first (see `drawWhips`, `drawStaves`, `drawRails`, `drawLights`, `drawChart`, `drawStars`, `drawInk`, `drawYarn`, `drawTracks`, `drawRoads`).
 
 ## Themes
 
@@ -75,7 +76,7 @@ colours under `:root[data-theme=<name>]`, give it phrases in `SCRIPTS` in `bante
 Every illustrated theme must have all of this, at the standard of the others. `santa.js` and `kitchen.js` are the ones to follow:
 
 1. **4 bosses** (the sessions): four different characters in one style, none of which can be mistaken for a worker.
-   In Crazy and cats all four are Tissam, told apart by her skincare and her robe.
+   In Crazy and cats all four are Tissam, told apart by her skincare and her robe; in Bus Prime Noctis all four are Sasha, told apart by the vehicle: buses and a camper van, never a robot. He has `CHATTER` too, so he talks three to four times as much as other bosses.
 2. **12 workers** (the agents), each different from the other eleven in every state, also at 42 px: hair, skin, clothes or hat, and a tool of
    their own. Separate drawings for working, finished and no recent activity. They face the boss.
 3. **Status icons** for working, needs you and idle, each a thing from the theme and clear at 18 px.
@@ -114,10 +115,11 @@ event of its own. It can be purely visual, like a conductor's baton that flies o
 | Muna the Mangaka | A drawn page is torn in half in front of the session, without words |
 | Crazy and cats | Tissam swings a feather on a fishing rod at a cat, with words and an answer; or a cat pushes a jar of cream off the sofa, without words |
 | Neon Grid | The boss throws a disc of light, which bounces off another card and hits a program, with words and an answer |
+| Bus Prime Noctis | The bus hops and tosses a star out of its roof to an elf, with words and an answer |
 
 - `figure(role, state, look)` draws boss 0 to 3 or worker 0 to 11. `cast()` in `app.js` hands out the numbers, so that the sessions of a
   project and the agents of a session only repeat once all have been used; a theme never picks by id itself. A click on a portrait gives the next number, which `chosen` keeps over all of this, in every theme. A theme with `lead: true`
-  has a main character: boss 0 is the session on top when the page opens, as Muna is. With `inOrder: true` the agents of
+  has a main character: boss 0 is the session on top when the page opens, as Muna and the blue night bus are. With `inOrder: true` the agents of
   every session start at worker 0: so Pepper, Leon and Micky are always there first. `{cat}` in a phrase becomes the name in `data-name` of the portrait. `person(look)` in `orchestra.js` gives the twelve shared people (hair,
   skin, glasses, beard): dress them for the theme. Characters that are not people, like the planets of Orio, are drawn from scratch: no faces there, a companion in orbit takes the place of the tool, and light shows the state. **Default follows the same rule**, with 4 session and 12 agent icons in `app.js`.
 - Frames are CSS only: a `::after` on `.box.session`, `.box.agent` and `.box.note`, under the comment "frames" in each theme's stylesheet.

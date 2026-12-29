@@ -10,8 +10,10 @@ import { drawStars, orio } from '/orio.js';
 import { drawInk, muna } from '/muna.js';
 import { cats, drawYarn } from '/cats.js';
 import { drawTracks, neon } from '/neon.js';
+import { bus, drawRoads } from '/bus.js';
 import { demoAnswer, withDemo } from '/demo.js';
 import { createChat } from '/chat.js';
+import { EFFORTS } from '/controls.js';
 import { createGit } from '/git.js';
 import { copyButton } from '/markdown.js';
 import { drawWhips } from '/whip.js';
@@ -27,10 +29,10 @@ let data = { projects: [], sessions: [] };
 let loaded = false;
 
 // ---------- themes ----------
-const THEMES = { plain: 'Default', egypt: 'Egypt', orchestra: 'Orchestra', kitchen: "Hell's Kitchen", santa: "Santa's Workshop", corporate: 'Corporate Inc', orio: 'Orio', muna: 'Muna the Mangaka', cats: 'Crazy and cats', neon: 'Neon Grid' }; // data-theme in the styles -> its name in the menu
+const THEMES = { plain: 'Default', egypt: 'Egypt', orchestra: 'Orchestra', kitchen: "Hell's Kitchen", santa: "Santa's Workshop", corporate: 'Corporate Inc', orio: 'Orio', muna: 'Muna the Mangaka', cats: 'Crazy and cats', neon: 'Neon Grid', bus: 'Bus Prime Noctis' }; // data-theme in the styles -> its name in the menu
 const root = document.documentElement;
 root.dataset.theme = Object.hasOwn(THEMES, localStorage.getItem('theme')) ? localStorage.getItem('theme') : 'egypt';
-const ART = { egypt, orchestra, kitchen, santa, corporate, orio, muna, cats, neon }; // the illustrated themes: their pictures and words
+const ART = { egypt, orchestra, kitchen, santa, corporate, orio, muna, cats, neon, bus }; // the illustrated themes: their pictures and words
 const art = () => ART[root.dataset.theme];
 const showTheme = () => { root.toggleAttribute('data-art', !!art()); };
 showTheme();
@@ -44,6 +46,7 @@ const TERMINAL = {
   muna: { background: '#191622', foreground: '#f6f1ea', cursor: '#ff7fa9', selectionBackground: '#4a3a5c' },
   cats: { background: '#231a2b', foreground: '#fbeee4', cursor: '#ff8fb3', selectionBackground: '#5a3f5f' },
   neon: { background: '#05090d', foreground: '#e4f3f8', cursor: '#72dcf5', selectionBackground: '#1f4656' },
+  bus: { background: '#171433', foreground: '#f3f0ff', cursor: '#ffdc5e', selectionBackground: '#443c7c' },
 };
 /** Claude Code puts two greys behind text: 236 for the messages you sent, 237 for a section you expanded. Here both are a lighter shade of the theme's background. */
 const GREYS = [236, 237];
@@ -776,16 +779,18 @@ const tokenDetail = (t) => `${compact(t.input + t.cacheWrite)} read, ${compact(t
 const tokenTag = (t) => t && h('span', { class: 'tokens', title: `Tokens: ${tokenDetail(t)}` }, `${compact(fresh(t))} tokens`);
 const agentTokenTag = (t) => t?.count > 0 && h('span', { class: 'tokens', title: `Tokens used by its agents: ${tokenDetail(t)}` }, `+ ${compact(fresh(t))} by ${plural(t.count, 'agent')}`);
 
-// The bottom of a card: how long it has been open on the left, tokens on the right. The rest is in the tooltips.
-const foot = (ms, about, tokens, detail) => h('span', { class: 'foot small' }, h('span', { class: 'dim', title: about }, duration(ms)),
-  tokens != null && h('span', { class: 'tokens', title: detail }, `${compact(tokens)} tokens`));
+// The bottom of a card: the type of an agent, how long it has been open, its model and effort on the left, tokens on the right. The rest is in the tooltips.
+const foot = (ms, about, { type, model, effort }, tokens, detail) => h('span', { class: 'foot small' },
+  h('span', { class: 'facts' }, type && h('span', { class: 'kind clip', title: `Type of agent: ${type}` }, type), h('span', { title: about }, duration(ms)), model && h('span', { title: `Model: ${model}` }, model),
+    effort && h('span', { title: 'Effort' }, EFFORTS.find((e) => e[0] === effort)?.[1] ?? effort)),
+  tokens != null && h('span', { class: 'tokens', title: `${compact(tokens)} tokens. ${detail}` }, compact(tokens), h('span', { class: 'unit' }, ' tokens')));
 const AGENT_STATE = { working: 'Working', done: 'Finished', quiet: 'No recent activity' };
 function agentNode(a, all, s) {
   const box = h('button', { class: `box agent ${a.state}`, 'data-sid': `${s.id}/${a.id}`, onclick: () => go(s.projectId, s.id, a.id) },
     h('span', { class: 'row' }, badge('user', 'Agent', a.state, `${s.id}/${a.id}`), h('strong', { class: 'clip grow', title: a.title }, a.title),
       h('span', { class: `state ${a.state}` }, stateMark(a.state), AGENT_STATE[a.state])),
     h('span', { class: 'now', title: a.activity || null }, a.activity || ''),
-    foot((a.endedAt || Date.now()) - a.startedAt, `${a.endedAt ? 'Time it took' : 'Time since it started'}. ${a.type}, ${plural(a.tools, 'tool call')}`,
+    foot((a.endedAt || Date.now()) - a.startedAt, `${a.endedAt ? 'Time it took' : 'Time since it started'}. ${plural(a.tools, 'tool call')}`, a,
       a.tokens && fresh(a.tokens), a.tokens && tokenDetail(a.tokens)));
   return h('li', { class: a.state }, box, branch(all.filter((x) => x.parent === a.id), all, s));
 }
@@ -800,7 +805,7 @@ function sessionNode(s) {
     h('span', { class: 'row' }, badge('boss', 'Claude session', s.state, s.id), h('button', { class: 'open clip grow', title: s.title }, h('strong', {}, s.title)), stateTag(s),
       !s.external && h('button', { class: 'closebox', title: 'Close session', 'aria-label': `Close session ${s.title}`, 'data-keep': true, onclick: (e) => { e.stopPropagation(); close(s); } }, '×')),
     h('span', { class: 'now', title: now }, now),
-    foot(Date.now() - s.createdAt, `Time since it was opened${s.external ? (s.background ? ', as a background session' : ', in another terminal') : ''}`,
+    foot(Date.now() - s.createdAt, `Time since it was opened${s.external ? (s.background ? ', as a background session' : ', in another terminal') : ''}`, s,
       s.tokens && fresh(s.tokens) + (s.agentTokens?.count ? fresh(s.agentTokens) : 0),
       s.tokens && `Session: ${tokenDetail(s.tokens)}${s.agentTokens?.count ? `\n${plural(s.agentTokens.count, 'agent')}: ${tokenDetail(s.agentTokens)}` : ''}`),
   ];
@@ -832,7 +837,7 @@ function renderLive(p) {
   queueMicrotask(decorate); // once the board is on the page, before it is painted
 }
 const banter = createBanter(live);
-function decorate() { drawWhips(live); drawStaves(live); drawRails(live); drawLights(live); drawChart(live); drawStars(live); drawInk(live); drawYarn(live); drawTracks(live); banter.place(); }
+function decorate() { drawWhips(live); drawStaves(live); drawRails(live); drawLights(live); drawChart(live); drawStars(live); drawInk(live); drawYarn(live); drawTracks(live); drawRoads(live); banter.place(); }
 new ResizeObserver(() => decorate()).observe($('#view')); // the boxes move when the board gets wider or narrower
 new ResizeObserver(decorate).observe(live);
 
@@ -1062,7 +1067,7 @@ function renderShell(p) {
   renderTerm({ id: `t-${p.id}` });
 }
 panes.append($('#terms'));
-let terminalOpen = true; // what a session or agent opens with. "Show chat" lasts until something else is opened
+let terminalOpen = true; // a session opens with its terminal, an agent with its own chat. Switching lasts until something else is opened
 let openedAt = null;
 const hasTerminal = (s) => !s.external && !s.demo;
 function showTerminal(on) { if (on && route().session?.demo) return toast('The demo has no real terminal'); terminalOpen = on; render(); }
@@ -1080,12 +1085,12 @@ let viewed = null;
 function drawAgentBar(a) {
   if (a !== viewed || !route().agent) return;
   drawTokens(a);
-  const sig = JSON.stringify([a.id, a.state, a.title, a.parentTitle, diffs]);
+  const sig = JSON.stringify([a.id, a.state, a.title, a.parentTitle]);
   if (termBar.dataset.sig === sig) return;
   termBar.dataset.sig = sig;
   barStart.replaceChildren(barTitle(a.title, `${a.title}, agent of ${a.parentTitle}`, a.state && h('span', { class: `state ${a.state}` }, stateMark(a.state), AGENT_STATE[a.state])));
   const s = route().session;
-  barEnd.replaceChildren(diffsButton(), ...(hasTerminal(s) ? [h('button', { onclick: () => showTerminal(true) }, 'Show terminal')] : []), closePanel(a));
+  barEnd.replaceChildren(...(hasTerminal(s) ? [h('button', { title: 'The terminal of the session this agent runs in', onclick: () => showTerminal(true) }, 'Show session terminal')] : []), closePanel(a));
 }
 function renderAgent(s, aid) {
   const id = `${s.id}/agents/${aid}`;
@@ -1098,7 +1103,7 @@ function renderAgent(s, aid) {
   drawAgentBar(viewed);
   chat.show(viewed);
 }
-/** An agent has no terminal of its own: it runs in the one of its session, so that is what `agent` opens too. */
+/** A session. With `agent`, the terminal of its session was asked for from the agent's chat, as an agent has none of its own. */
 function renderSession(s, agent) {
   viewed = null;
   delete termBar.dataset.sig;
@@ -1211,7 +1216,8 @@ function render() {
     if (files) renderFiles(project);
     if (tools) renderTools(project);
     if (shell) renderShell(project);
-    if (openedAt !== location.hash) { openedAt = location.hash; terminalOpen = true; }
+    if (openedAt !== location.hash) { openedAt = location.hash; terminalOpen = !agent; }
+    if (panel) page.classList.toggle('agentterm', !!agent && !(terminalOpen && hasTerminal(session)));
     if (session) { if (agent && !(terminalOpen && hasTerminal(session))) renderAgent(session, agent); else renderSession(session, agent); }
   } else renderOverview();
   renderStrip();

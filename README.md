@@ -3,7 +3,7 @@
 # Agents Spy
 
 A local web page that shows what Claude Code is doing in all your projects, and lets you start, watch and answer
-sessions from the browser. Each session and each agent it starts is a box on the project's board.
+sessions from the browser. Each session and each agent it starts is a box on the project's board, with its model and effort, and for an agent its type.
 
 ## Start
 
@@ -21,9 +21,9 @@ The demo is made up: it uses no tokens and touches no files.
 - **Board.** Every Claude session in the project's folder with its agents, live: state, current activity, time and tokens.
   Sessions started in another terminal appear too, with a dashed border: read along, copy them, or move them here.
 - **Portraits.** Click the picture of a session or an agent to give it another look. Your browser remembers it.
-- **Claude's terminal.** Click a session to open its real terminal in a panel over the board. An agent opens the terminal of its
-  session, because it has none of its own.
-- **Chat.** **Show chat** replaces the terminal with a chat, and **Show agent chat** with the agent's conversation, read only.
+- **Claude's terminal.** Click a session to open its real terminal in a panel over the board.
+- **Chat.** **Show chat** replaces the terminal with a chat.
+  Click an agent to read its own conversation, read only and drawn like Claude's terminal. It has no terminal of its own: **Show session terminal** opens the one it runs in.
   Permission questions become buttons, `/` lists the skills and commands, and buttons under the message change the mode,
   model and effort for that session only.
   Sessions from another terminal and the demo always open as a chat.
@@ -59,6 +59,7 @@ Choose one at the top right.
 | Muna the Mangaka | A manga studio on deadline: Muna and three other mangaka with their assistants, linked by ink lines that carry pages | Scenes from the pages, from a giant robot to a whale in the clouds |
 | Crazy and cats | Tissam runs everything from the sofa: her cats do the work, linked by balls of yarn | What a cat has always wanted, from a cat tree to a bath with far too many bubbles |
 | Neon Grid | A city made of light: an architect, a racer, a DJ or an arcade queen and their programs, linked by light bikes that leave a wall of light behind them | Buildings drawn in light, from an arcade to a gate to somewhere else |
+| Bus Prime Noctis | The last bus of the night: Sasha at the wheel of three buses and a camper van, and small elf girls, linked by roads with little yellow buses on the way to whoever is at work | Stops of the night line, from a tree house to a sleeping dragon |
 | Default | Plain boxes and lines | Nothing |
 
 Every theme has 4 different sessions and 12 different agents. The sessions of a project, and the agents of a session, only look alike once all

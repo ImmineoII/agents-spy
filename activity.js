@@ -65,6 +65,15 @@ function describe(name, i = {}) {
   }
 }
 
+/** 'claude-opus-5-6', 'claude-haiku-5-5-20260101' or 'sonnet', as people say it: 'Opus 5.6', 'Haiku 5.5', 'Sonnet'. Null when it says nothing. */
+export function modelName(id) {
+  if (typeof id !== 'string' || !id || /^(<.*>|inherit|default)$/.test(id)) return null; // '<synthetic>' is Claude Code itself
+  const words = id.replace(/^.*claude-/, '').replace(/\[.*$|@.*$|-v\d+(:\d+)?$/g, '').split('-').filter((w) => !/^(\d{6,}|latest)$/.test(w));
+  const name = words.filter((w) => !/^\d+$/.test(w)).join(' ');
+  if (!name) return short(id, 40);
+  return short(`${name[0].toUpperCase()}${name.slice(1)} ${words.filter((w) => /^\d+$/.test(w)).join('.')}`, 40);
+}
+
 const readers = new Map(); // file -> parsed progress
 function follow(file) {
   let stat;
@@ -95,6 +104,8 @@ function follow(file) {
     try { j = JSON.parse(line); } catch { continue; }
     const content = j.message?.content;
     if (j.type === 'assistant' && Array.isArray(content)) {
+      const model = modelName(j.message.model);
+      if (model) { r.model = model; r.effort = typeof j.effort === 'string' ? j.effort : null; } // of the latest reply
       for (const c of content) {
         if (c.type === 'text' && c.text?.trim()) r.text = short(c.text, 200);
         if (c.type !== 'tool_use') continue;
@@ -354,6 +365,9 @@ function agentsOf(file, startedAt) {
       title: titleOf(a.meta),
       tokens: tokensOf(a.log),
       type: a.meta.agentType,
+      // Until its first reply, what it was started with.
+      model: a.r?.model || modelName(a.meta.model),
+      effort: a.r?.model ? a.r.effort : a.meta.effort || null,
       state: a.state,
       activity: a.state === 'working' ? doing(a.r) || 'Thinking' : null,
       tools: a.r?.tools || 0,
@@ -371,5 +385,5 @@ export function inspect(s) {
   if (!file) return { activity: null, message: '', agents: [] };
   const r = follow(file);
   const { list, tokens } = agentsOf(file, s.startedAt || 0);
-  return { activity: doing(r), message: r?.text || '', agents: list, tokens: tokensOf(file), agentTokens: tokens };
+  return { activity: doing(r), message: r?.text || '', model: r?.model || null, effort: r?.effort || null, agents: list, tokens: tokensOf(file), agentTokens: tokens };
 }

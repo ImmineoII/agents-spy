@@ -1,0 +1,99 @@
+/* Bus Prime Noctis look: the last bus on a clear night (dark: indigo, head lamps and a red stripe) and the first light of the morning (light).
+   The layout comes from egypt.css, which all illustrated themes share. Portraits share the size rules of orchestra.css (.bust).
+   States are traffic lights: green drives, orange needs you. */
+@font-face { font-family: "Lilita One"; src: url(/fonts/lilita.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+:root[data-theme=bus] {
+  --bg: light-dark(#f5f3fb, #171433);
+  --panel: light-dark(#ffffff, #221e47);
+  --sunk: light-dark(#e8e4f5, #1c183d);
+  --line: light-dark(#cfc8e6, #403a70);
+  --ink: light-dark(#221d42, #f3f0ff);
+  --dim: light-dark(#5d5780, #b0a9d3);
+  --accent: light-dark(#4a35b0, #ffdc5e);
+  --on-accent: light-dark(#ffffff, #2a2200);
+  --work: light-dark(#1b6f3c, #7fe3a0);
+  --needs: light-dark(#a04200, #ffa45c);
+  --needs-bg: light-dark(#ffeedd, #3a2438);
+  --bad: light-dark(#b3203a, #ff93a4);
+  --note: light-dark(#fffef8, #f6f1e2); --note-line: light-dark(#d8d2bd, #c9c1a6); --note-ink: #3c3a8c;
+  --urgent: #ff9d94; --urgent-ink: #7a0f16; /* the stop button */
+  --term: #171433;
+  --link-y: 36px;
+  --display: "Lilita One", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+}
+/* The display font has one weight. */
+[data-theme=bus] :is(h2, .picker, .card h3, .termbar strong, .choices > strong, .note .row strong) { font-weight: 400; letter-spacing: .012em; }
+[data-theme=bus] .welcome strong { font-weight: 400; font-size: 32px; }
+[data-theme=bus] .site strong { color: light-dark(#33238c, #fff1b8); font-weight: 400; font-size: 32px; }
+[data-theme=bus] .site p { color: light-dark(#534d78, #c9c3e6); max-width: 380px; }
+[data-theme=bus] .meter { background: light-dark(#d9d3ec, #37315f); }
+
+/* used in several places */
+.bp-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.bp-night { fill: light-dark(#2b3d8f, #3b50b4); } .bp-night-deep { fill: #1d2450; } .bp-red { fill: #d93a3f; } .bp-blue { fill: light-dark(#3565cf, #4b7fe8); } .bp-yellow { fill: #ffc933; } .bp-yellow-deep { fill: #e0a017; } .bp-orange { fill: #f08a35; } .bp-orange-deep { fill: #cf6a1f; } .bp-orange-light { fill: #f7a253; }
+.bp-green { fill: #46a35f; } .bp-green-deep { fill: #2f7f49; } .bp-mint { fill: #a5dcb8; } .bp-pink { fill: #f295b0; } .bp-plum { fill: #7a55b8; } .bp-plum-deep { fill: #5f3f98; } .bp-cream { fill: #fbeed3; } .bp-white { fill: #fdfcf8; } .bp-dim { fill: #c3bfd4; } .bp-dark { fill: #2a2740; } .bp-steel { fill: #8f97b3; } .bp-chrome { fill: light-dark(#aab3cb, #d3daeb); }
+.bp-wood { fill: #a9713f; } .bp-wood-deep { fill: #7d4f2a; } .bp-bear { fill: #b98250; } .bp-leaf { fill: light-dark(#4f9a63, #3c8560); } .bp-leaf-light { fill: light-dark(#6fb87e, #57a578); } .bp-ice { fill: light-dark(#d3e9f7, #c4e0f4); } .bp-ice-deep { fill: #9cc6e4; } .bp-smoke { fill: light-dark(#ffffff, #dcd8ef); } .bp-shade { fill: #0000001f; }
+.bp-stone { fill: light-dark(#a7a5bd, #9b98bb); } .bp-stone-deep { fill: light-dark(#8886a3, #7a77a0); } .bp-stone-light { fill: light-dark(#bebcd1, #b5b2d0); } .bp-sail { fill: #fbeed3; } .bp-glass { fill: light-dark(#a9c4e8b0, #7f9fd880); }
+.bp-lit { fill: #ffe48a; } .bp-lamp { fill: #fff3bf; } .bp-tyre { fill: light-dark(#26233a, #0d0b1f); } .bp-beam { fill: light-dark(#ffc93366, #ffe99055); }
+.bp-l-dark { stroke: #2a2740; } .bp-l-night { stroke: light-dark(#2b3d8f, #3b50b4); } .bp-l-glint { stroke: #ffffffb0; } .bp-l-chrome { stroke: light-dark(#98a2bd, #d3daeb); } .bp-l-steel { stroke: #8f97b3; } .bp-l-cream { stroke: #fbeed3; } .bp-l-white { stroke: #fdfcf8; } .bp-l-blue { stroke: light-dark(#3565cf, #4b7fe8); } .bp-l-yellow { stroke: #ffc933; } .bp-l-yellow-deep { stroke: #e0a017; } .bp-l-red { stroke: #d93a3f; } .bp-l-orange { stroke: #f08a35; } .bp-l-green { stroke: #46a35f; } .bp-l-mint { stroke: #a5dcb8; } .bp-l-leaf { stroke: light-dark(#4f9a63, #57a578); } .bp-l-wood { stroke: #a9713f; } .bp-l-brass { stroke: #e0a83a; } .bp-l-black { stroke: #221e2e; } .bp-l-ginger { stroke: #d96f2f; } .bp-l-dim { stroke: #00000045; } .bp-l-ice { stroke: #7fb0d4; } .bp-l-stone { stroke: #6f6c92; } .bp-l-frame { stroke: #a9713f; }
+
+/* Sasha and the four buses. They stand on wheels, so the round shoulders of the other portraits do not apply. */
+[data-theme=bus] .badge.figure { width: 62px; height: 56px; margin: 0 -3px 0 -3px; } [data-theme=bus] .agent .badge.figure { width: 48px; height: 46px; margin: 0 5px 0 0; }
+[data-theme=bus] .session .badge.figure > svg { clip-path: none; scale: 1; }
+.bp-cabin { fill: light-dark(#ffe9a8, #ffe28c); } .bp-seat { fill: #b9803f; } .bp-stop { fill: #d93a3f; stroke: #fdfcf8; stroke-width: 1; }
+.bp-skin { fill: #eebd94; } .bp-l-skin { stroke: #eebd94; } .bp-hair, .bp-beard { fill: #3b2618; } .bp-l-curl { stroke: #75503a; } .bp-smile { fill: #fffaf2; } .bp-shades { fill: #0b0a12; } .bp-l-shades { stroke: #0b0a12; }
+.bp-leather { fill: #33313f; } .bp-l-leather { stroke: #33313f; } .bp-denim { fill: #4c74b0; } .bp-l-denim { stroke: #4c74b0; } .bp-island { fill: #1f9d95; } .bp-l-island { stroke: #1f9d95; }
+
+/* the elf children */
+.bp-tone-0 { fill: #f8d3b4; } .bp-tone-1 { fill: #e9b98c; } .bp-tone-2 { fill: #bf8357; } .bp-tone-3 { fill: #8d5a3b; }
+.bp-ginger { fill: #d96f2f; } .bp-blond { fill: #f0c65a; } .bp-brown { fill: #8a5633; } .bp-black { fill: light-dark(#2b2433, #4a4058); } .bp-frosty { fill: light-dark(#cdd3e6, #eef1fb); } .bp-blue-hair { fill: #3f9fc4; } .bust .bp-l-black { stroke: light-dark(#2b2433, #4a4058); }
+.bp-w-mustard { fill: #e2a32c; } .bp-w-blue { fill: #4b7fe8; } .bp-w-green { fill: #46a35f; } .bp-w-pink { fill: #e8709a; } .bp-w-orange { fill: #ee7f33; } .bp-w-cream { fill: light-dark(#ecd9ae, #fbeed3); } .bp-w-yellow { fill: #f7c331; } .bp-w-plum { fill: #7a55b8; } .bp-w-grey { fill: #7f88a6; } .bp-w-brown { fill: #b98250; } .bp-w-stripes { fill: light-dark(#e3e1ee, #fdfcf8); } .bp-w-space { fill: light-dark(#cfd5e6, #eef1fb); }
+.bp-l-w-mustard { stroke: #c98d1c; } .bp-l-w-blue { stroke: #3a69cb; } .bp-l-w-green { stroke: #37894d; } .bp-l-w-pink { stroke: #cf5a83; } .bp-l-w-orange { stroke: #d46a22; } .bp-l-w-cream { stroke: #dcc590; } .bp-l-w-yellow { stroke: #dda81a; } .bp-l-w-plum { stroke: #64439c; } .bp-l-w-grey { stroke: #69718f; } .bp-l-w-brown { stroke: #a06d3f; } .bp-l-w-stripes { stroke: #c6c3da; } .bp-l-w-space { stroke: #b3bbd2; }
+.bp-eye { fill: #2a1f33; } .bp-spark { fill: #ffffff; } .bp-l-face { stroke: #45222b; } .bp-mouth { fill: #8c2f3f; } .bp-blush { fill: #ff7d7d59; } .bp-nose { fill: #00000026; } .bp-l-ear { stroke: #0000003b; } .bp-button { fill: #ffffffb8; }
+.bust .bp-white { fill: light-dark(#ece8f7, #fdfcf8); } .bp-jar { fill: light-dark(#a9c4e880, #cfe0ff45); stroke: light-dark(#7d97bd, #cfe0ff); stroke-width: .9; } .bp-shine { fill: light-dark(#ffc9334d, #ffe48a4d); } .bp-ring { fill: none; stroke: light-dark(#3565cf, #6f9cf5); stroke-width: 1.7; } .bp-soap { fill: light-dark(#8fc4ee66, #bfe2ff4d); stroke: light-dark(#5b98cf, #cfe8ff); stroke-width: .9; }
+.bp-goggle { fill: #8fd0ea; stroke: #6b4a2f; stroke-width: 1.7; } .bp-bubble { fill: light-dark(#8fb6e826, #d8e8ff26); stroke: light-dark(#8a9cc4, #dfe8fb); stroke-width: 1.4; } .bp-blanket { fill: light-dark(#5a6fcf, #5468c4); }
+[data-theme=bus] .working .bp-float { animation: bp-float 3.4s ease-in-out infinite; animation-delay: var(--sync, 0s); } @keyframes bp-float { 50% { transform: translateY(-2.5px); } }
+[data-theme=bus] .working .bp-blink { animation: bp-blink 2.2s ease-in-out infinite; animation-delay: var(--sync, 0s); } [data-theme=bus] .working .bp-blink:nth-of-type(2) { animation-duration: 3s; } @keyframes bp-blink { 50% { opacity: .35; } }
+[data-theme=bus] .working .bp-spin { transform-origin: -1px 17px; animation: bp-turn 2.4s linear infinite; animation-delay: var(--sync, 0s); } @keyframes bp-turn { to { transform: rotate(360deg); } }
+[data-theme=bus] .agent.quiet .bust { opacity: .7; }
+
+/* frames: the side of the bus (its windows are lit while it drives), a road, and a page from an exercise book */
+[data-theme=bus] .box.session { border-radius: 13px; }
+[data-theme=bus] .box.session::after { inset: -2px; border: 21px solid transparent; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='62' height='62' viewBox='-1 -1 62 62'%3E%3Crect x='5' y='5' width='50' height='50' rx='7' fill='none' stroke='%2326367c' stroke-width='10'/%3E%3Crect x='.5' y='.5' width='59' height='59' rx='11.5' fill='none' stroke='%236f83d6'/%3E%3Crect x='9' y='9' width='42' height='42' rx='3' fill='none' stroke='%23d93a3f' stroke-width='2'/%3E%3Cg id='a'%3E%3Crect x='22' y='2.500' width='16' height='4.500' rx='1' fill='%2310183f'/%3E%3Ccircle cx='6.500' cy='6.500' r='2.700' fill='%238390bd' stroke='%23c9d3ee' stroke-width='.9'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(90 30 30)'/%3E%3Cuse href='%23a' transform='rotate(180 30 30)'/%3E%3Cuse href='%23a' transform='rotate(270 30 30)'/%3E%3C/svg%3E") 21 / 21px round; }
+[data-theme=bus] .box.session.working::after { border-image-source: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='62' height='62' viewBox='-1 -1 62 62'%3E%3Crect x='5' y='5' width='50' height='50' rx='7' fill='none' stroke='%2326367c' stroke-width='10'/%3E%3Crect x='.5' y='.5' width='59' height='59' rx='11.5' fill='none' stroke='%236f83d6'/%3E%3Crect x='9' y='9' width='42' height='42' rx='3' fill='none' stroke='%23d93a3f' stroke-width='2'/%3E%3Cg id='a'%3E%3Crect x='22' y='2.500' width='16' height='4.500' rx='1' fill='%23ffe48a'/%3E%3Ccircle cx='6.500' cy='6.500' r='2.700' fill='%23fff3bf' stroke='%23c9d3ee' stroke-width='.9'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(90 30 30)'/%3E%3Cuse href='%23a' transform='rotate(180 30 30)'/%3E%3Cuse href='%23a' transform='rotate(270 30 30)'/%3E%3C/svg%3E"); }
+[data-theme=bus] .box.session.needs::after { border-image-source: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='62' height='62' viewBox='-1 -1 62 62'%3E%3Crect x='5' y='5' width='50' height='50' rx='7' fill='none' stroke='%2326367c' stroke-width='10'/%3E%3Crect x='.5' y='.5' width='59' height='59' rx='11.5' fill='none' stroke='%236f83d6'/%3E%3Crect x='9' y='9' width='42' height='42' rx='3' fill='none' stroke='%23d93a3f' stroke-width='2'/%3E%3Cg id='a'%3E%3Crect x='22' y='2.500' width='16' height='4.500' rx='1' fill='%23ff9a3d'/%3E%3Ccircle cx='6.500' cy='6.500' r='2.700' fill='%23ffc27a' stroke='%23c9d3ee' stroke-width='.9'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(90 30 30)'/%3E%3Cuse href='%23a' transform='rotate(180 30 30)'/%3E%3Cuse href='%23a' transform='rotate(270 30 30)'/%3E%3C/svg%3E"); }
+[data-theme=bus] .box.agent { border-radius: 10px; }
+[data-theme=bus] .box.agent::after { inset: -2px; border: 21px solid transparent; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='62' height='62' viewBox='-1 -1 62 62'%3E%3Crect x='5' y='5' width='50' height='50' rx='5' fill='none' stroke='%234b506e' stroke-width='10'/%3E%3Crect x='.5' y='.5' width='59' height='59' rx='9.500' fill='none' stroke='%239aa0bd'/%3E%3Crect x='9.500' y='9.500' width='41' height='41' rx='2' fill='none' stroke='%239aa0bd'/%3E%3Cg id='a'%3E%3Cpath fill='none' stroke='%23ffe08a' stroke-width='1.600' d='M25 5H35M5 12V11Q5 5 11 5H12'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(90 30 30)'/%3E%3Cuse href='%23a' transform='rotate(180 30 30)'/%3E%3Cuse href='%23a' transform='rotate(270 30 30)'/%3E%3C/svg%3E") 21 / 21px round; }
+[data-theme=bus] .box.note { border-radius: 4px 4px 10px 4px; padding-top: 23px; }
+[data-theme=bus] .box.note::after { inset: -6px 6px auto; height: 17px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='17'%3E%3Ccircle cx='9' cy='13' r='2.300' fill='%23171433' fill-opacity='.45'/%3E%3Cpath fill='none' stroke='%237f86a8' stroke-width='2.200' stroke-linecap='round' d='M9 13C5.500 12 5.500 2 9 2S12 7 11 10'/%3E%3C/svg%3E") 0 0 / 18px 17px round no-repeat; background-repeat: round no-repeat; }
+
+/* status */
+.bp-steering { color: var(--work); transform-origin: 50% 50%; animation: bp-steer 3s ease-in-out infinite; animation-delay: var(--sync, 0s); } .bp-rim { fill: none; stroke: currentColor; stroke-width: 2.8; } .mark .bp-spoke { fill: none; stroke: currentColor; stroke-width: 2.4; } .bp-hub { fill: currentColor; }
+@keyframes bp-steer { 0%, 100% { transform: rotate(-38deg); } 50% { transform: rotate(44deg); } }
+.bp-press { color: var(--needs); } .bp-plate { fill: currentColor; } .bp-knob { fill: var(--needs-bg); transform-origin: 12px 14.500px; animation: bp-push 1.5s ease-in-out infinite; animation-delay: var(--sync, 0s); } .mark .bp-knob-line { fill: none; stroke: var(--needs-bg); stroke-width: 2; stroke-linecap: round; } .mark .bp-wave { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; animation: bp-ring 1.5s ease-in-out infinite; animation-delay: var(--sync, 0s); }
+@keyframes bp-push { 0%, 45%, 100% { transform: none; } 15%, 28% { transform: scale(.72); } } @keyframes bp-ring { 0%, 14%, 90%, 100% { opacity: 0; } 25%, 65% { opacity: 1; } }
+.bp-parking { color: var(--accent); } .bp-sign { fill: color-mix(in srgb, currentColor 16%, transparent); stroke: currentColor; stroke-width: 2; } .mark .bp-letter { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the ornament in the header line */
+.bp-beams { fill: light-dark(#4a35b026, #ffdc5e33); } .bp-o-body { fill: #d93a3f; } .bp-o-glass { fill: light-dark(#ffe9a8, #ffe48a); } .bp-o-lamp { fill: #fff6d2; } .bp-o-tyre { fill: light-dark(#26233a, #8f97b3); }
+
+/* the banner */
+.bp-sky-a { stop-color: light-dark(#f5f3fb, #171433); } .bp-sky-b { stop-color: light-dark(#f9d9cc, #3a2f78); } .bp-calm-a { stop-color: light-dark(#f5f3fb, #171433); } .bp-calm-b { stop-color: light-dark(#f5f3fb00, #17143300); }
+.bp-star { fill: light-dark(#4a35b02e, #fff3cf); } .bp-moon { fill: light-dark(#ffffff, #ffeeb0); } .bp-hills { fill: light-dark(#d5cbe9, #262055); } .bp-roof { fill: light-dark(#b9aed6, #1c1842); } .bp-window { fill: light-dark(#fff2b8, #ffd86b); } .bp-window.late { fill: light-dark(#9a8fbf, #37306b); }
+.bp-viaduct { fill: light-dark(#a79cc8, #14112f); } .bp-rail { fill: none; stroke: light-dark(#8478b0, #55499a); stroke-width: 2.5; } .bp-meadow { fill: light-dark(#b5d3b0, #1f2a4d); }
+.bp-narrow { display: none; } @container board (min-width: 765px) and (max-width: 1234px) { .bp-narrow { display: inline; } } /* nothing behind the text here either */
+.bp-passing { animation: bp-pass 26s linear infinite; } @keyframes bp-pass { from { transform: translateX(420px); } to { transform: translateX(1740px); } }
+.bp-place { stroke-linecap: round; stroke-linejoin: round; } .bp-place .plan { stroke-width: .5; }
+
+/* the roads */
+.bp-roads { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 1; }
+.bp-kerb { stroke: light-dark(#a8a4c4, #7f79ad); stroke-linecap: butt; } .bp-asphalt { stroke: light-dark(#5a5f7d, #353a5c); stroke-linecap: butt; } .bp-dashes { stroke: #ffe08a; stroke-dasharray: 6 7; stroke-linecap: butt; }
+.bp-kerb.quiet { stroke: light-dark(#d9d5e8, #342f5c); } .bp-asphalt.quiet { stroke: light-dark(#c3bfd8, #25214a); } .bp-dashes.quiet { stroke: light-dark(#ebe8f5, #48427a); }
+.bp-kerb-dot { fill: light-dark(#a8a4c4, #7f79ad); } .bp-asphalt-dot { fill: light-dark(#5a5f7d, #353a5c); }
+.bp-shuttle-glass { fill: light-dark(#3c4370, #2b3054); } .bp-shuttle-tyre { fill: #1a1730; stroke: #d3daeb; stroke-width: .9; }
+.bp-l-post { stroke: light-dark(#6d6a8c, #b9b5d6); } .bp-post-sign { fill: #ffc933; stroke: light-dark(#8a6200, #fff0bd); stroke-width: .9; } .bp-post-bus { fill: #2a2740; } .bp-post.quiet { opacity: .5; } .bp-post.quiet .bp-post-sign { fill: light-dark(#c9c5da, #7d78a0); stroke: none; }
+@container board (min-width: 600px) { [data-theme=bus] .tree > .box.session { align-self: center; } }
+/* small talk (banter.js) */
+[data-theme=bus] .bubble { background: #ffe9a3; color: #3d2a00; border-color: #e0a017; border-radius: 12px; } [data-theme=bus] .bubble::after { border-color: inherit; }
+[data-theme=bus] .bubble.worker { background: #e6e1ff; color: #2b1f6b; border-color: #9384dd; }
+[data-theme=bus] .bubble.yell { background: #ffd3cc; color: #6d0f14; border-color: #d93a3f; }

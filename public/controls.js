@@ -11,7 +11,7 @@ const MODELS = [
   ['Sonnet', 'Efficient for simpler tasks'], ['Haiku', 'Fastest, for quick answers'],
 ];
 const SPARK = 'M12 3v18M3 12h18M5.600 5.600l12.800 12.800M18.400 5.600L5.600 18.400';
-const EFFORTS = [['low', 'Low', 'Quick answers'], ['medium', 'Medium', 'Balanced'], ['high', 'High', 'Thinks longer'], ['xhigh', 'Extra high', 'For hard problems'], ['max', 'Max', 'Slowest, uses the most of your limit']];
+export const EFFORTS = [['low', 'Low', 'Quick answers'], ['medium', 'Medium', 'Balanced'], ['high', 'High', 'Thinks longer'], ['xhigh', 'Extra high', 'For hard problems'], ['max', 'Max', 'Slowest, uses the most of your limit']];
 
 /** deps: { h, change({ mode } | { model } | { effort }) } */
 export function createControls({ h, change }) {

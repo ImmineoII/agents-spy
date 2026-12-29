@@ -1,5 +1,6 @@
 // Silly small talk on the board of every illustrated theme: now and then the boss encourages a working agent (in Egypt the whip cracks),
 // and the agent answers, sometimes with others joining in. One exchange at a time, in bubbles that fade away.
+import { nextElf, onStar } from '/bus.js';
 import { nextCat, onRod } from '/cats.js';
 import { nextShout, onShout } from '/corporate.js';
 import { throwHat } from '/kitchen.js';
@@ -8,7 +9,9 @@ import { nextPlanet, onFlare } from '/orio.js';
 import { drawWhips, nextCrack, punish } from '/whip.js';
 
 const FIRST = [6000, 14000]; // ms until the first exchange once an agent is at work
-const RATE = 20; // bubbles a minute on the board, the same in every theme, with those of the megaphone, the starbursts and the goodbyes
+const EXTRA = 5; // more lines from a boss with `chatter` for each of its others: it comes to three or four times as many as any other boss, as each has to stay long enough to be read
+const MOST_OWED = 15; // of those that still have to come
+const RATE = 20; // bubbles a minute on the board, the same in every theme but for that chatter, with those of the megaphone, the starbursts and the goodbyes
 const CATCH_UP = 6000; // ms of silence that are made up for
 const MOST = 15000; // ms that an exchange waits at most, however much the boss says in between
 const SHOWN = 8000;
@@ -716,6 +719,132 @@ const DISC = [
   ['Wake up call, extra shiny!', 'I am awake! I am so awake!'],
 ];
 
+// ---------- Bus Prime Noctis: Sasha at the wheel of the night bus, and the elf children ----------
+const DRIVER = [
+  'All aboard! Teddies ride for free!', 'Next stop: finished! Then the one with the ducks.', 'Hold on to your hats. And to hers, she let go of it.',
+  'This is your driver speaking. I have snacks.', 'Seat belts, small people! Yes, the bear too!', 'I have driven this road a thousand times. It moved once.',
+  'If anybody needs a wee, say it before the motorway!', 'My beard is not a glove compartment. Who put a biscuit in it?', 'Left foot, right foot, wheels! In that order!',
+  'We leave in two minutes. I said that ten minutes ago.', 'Sunglasses at night? The moon is in my eyes, little one.', 'No running on the bus! Skipping is allowed!',
+  'Who drew a horse on the timetable? It is a good horse.', 'Fasten your ears, it gets windy at the front!', 'The bus does not stop for bugs. It stops for snails.',
+  'You at the back! Yes, you with the pointy ears! Oh. All of you.', 'One more song and then we concentrate!', 'I count twelve heads and thirteen lollipops. Explain.',
+  'Big bus, big heart, very big turning circle.', 'Ding ding! That is bus language for well done!', 'We do not take short cuts. We take pretty ones.',
+  'Press the button once! It is not a piano!', 'Somebody small has a big idea. I can hear it rattle.', 'My arms are strong from holding hands and steering wheels.',
+  'Look left, look right, look what you made! Lovely!', 'The engine says brum. That means we believe in you.', 'I know every pothole here by its first name.',
+  'Are we there yet? I ask the questions here! Are we?', 'Shoes on the right feet, please. The other right.', 'If you find a mitten, it is mine. I knit.',
+  'Easy does it. The road is not going anywhere. We are.', 'Next to the driver is the best seat. Behind the driver is the second best.', 'I packed sandwiches for everybody and one for the moon.',
+  'Tickets, please! A drawing is also a ticket.', 'This bus runs on diesel, hugs and a bit of tape.', 'Small steps, big puddles! Off you go!',
+];
+const TINY = [
+  'I did it all by myself and also with help.', 'My teddy says it is nearly ready. He is never wrong.', 'I am six and three quarters, so I can do this.',
+  'Are we there yet? What about now?', 'I counted to a hundred but I skipped the boring ones.', 'I lost a tooth! It is in the code somewhere.',
+  'My ears are cold, so I am thinking slower.', 'I drew it first. In the drawing it already works.', 'Can we go past the ducks again? For research?',
+  'I pressed the button. It was a very good button.', 'I am not tired. My eyes are just practising.', 'When I grow up I want to be a bus.',
+  'I shared my biscuit with the keyboard.', 'It was broken and then I looked at it very hard.', 'My left shoe is on my right foot. It goes faster.',
+  'I have a stick. It is a good stick. It helps.', 'Knock knock! I forgot the rest.', 'My jacket has a secret pocket. It has a snail in it.',
+  'I asked why eleven times and now I know everything.', 'Sasha, look! Sasha, look! Sasha, you did not look!', 'I put the blue one next to the other blue one.',
+  'My favourite number is purple.', 'I can do it with one hand. The other one is sticky.', 'I made a friend. He is a pine cone.',
+  'I tidied up! Do not open the cupboard.', 'My grandma is four hundred and she can still skip.', 'I told the bug to go home and it went.',
+  'Look, no hands! Oh. I needed hands.', 'I know a song about this. It has forty verses.', 'I read the map. It was upside down, but so was I.',
+  'I saved you the green sweet. Nobody likes the green ones.', 'This is the hard bit, so I put my tongue out.', 'I found a puddle and the puddle found my socks.',
+  'I waved at the moon and it came with us!', 'I glued it. It is very glued now.', 'It is a secret, but I will tell everybody.',
+];
+const TINY_YELL = [
+  'SHE IS LOOKING OUT OF MY WINDOW!', 'I NEED A WEE! NOW! NO, NOT ANY MORE!', 'MY BALLOON WENT UP AND IT IS NOT COMING DOWN!', 'SHE GOT THE BIG HALF!',
+  'I WANTED TO PRESS THE BUTTON!', 'THERE IS SAND IN MY SOCK AND WE WERE NOT AT THE BEACH!', 'MY LOLLIPOP IS STUCK TO THE CEILING!', 'I AM NOT LITTLE! I AM SMALL!',
+  'WHO SAT ON MY SANDWICH?! OH, IT WAS ME!', 'THE SNAIL IS OVERTAKING US!', 'I SAID MOO FIRST!', 'MY HAT HAS EATEN MY HEAD!',
+  'IT IS MY TURN! IT HAS BEEN MY TURN SINCE TUESDAY!', 'THE BEAR DOES NOT HAVE A SEAT BELT!', 'I CAN SEE MY HOUSE! NO! THAT IS A COW!', 'I DROPPED MY CRAYON AND IT ROLLED TO FRANCE!',
+  'WHY IS THE MOON FOLLOWING US?!', 'I DO NOT LIKE PEAS! NOT EVEN IN CODE!', 'SOMEBODY LICKED THE WINDOW! IT TASTES OF WINTER!', 'MY SHOE IS ON THE OTHER BUS!',
+  'SHE COPIED MY DINOSAUR!', 'I SNEEZED AND NOW IT IS ALL PURPLE!', 'I WANT TO GO AGAIN! AGAIN! AGAIN!', 'THE JUICE WENT UP MY NOSE!',
+  'I WAS THE DRAGON! YOU ARE THE CARPET!', 'MY MITTENS ARE TIED TOGETHER! WHO AM I ATTACHED TO?!', 'NOBODY IS SINGING THE BUS SONG!', 'I HID SO WELL THAT I AM LOST!',
+];
+const DRIVER_BACK = [
+  'Inside voice, little fox. The bus has only one inside.', 'Deep breath. Now blow it at the window and draw a cat.', 'I hear you. The whole valley hears you.', 'Come here, I have a plaster with rockets on it.',
+  'We will fix it at the next stop. We always do.', 'That is a big feeling for a small coat.', 'All right, you may honk the horn. Once.', 'No crying over spilled juice. Mopping, yes.',
+  'I would be cross too. Have a biscuit from the beard.', 'Everybody swaps seats! Problem gone!', 'Shall we ask the bear what he thinks?', 'I will turn this bus around! Because the ducks are that way!',
+  'You are right and you are loud. Well done, both.', 'It happens to the best drivers. It happened to me at lunch.', 'Sit in front with me. You can hold the map.', 'Good shout. The windscreen is clean now.',
+  'Sorry, my beard was in my ears. What was it?', 'We wait. The bus never leaves without anybody.', 'Then we call it modern art and drive on.', 'One hug, one sip of water, and off you go.',
+  'I have a spare one in the glove box. I have a spare everything.', 'Your turn is next. I wrote it on my hand.', 'Even the engine wants to cuddle you now.', 'Shh, little drum. The moon has a headache.',
+];
+const ARRIVED = [
+  'This is my stop! Thank you, driver!', 'All done. Can I have the sticker now?', 'I finished before my juice did.', 'Bye bus! Bye wheels! Bye other wheels!', 'I am going to tell my grandma everything.', 'Finished! I only cried a little and it was onions.',
+  'Ding! Somebody wants to get off. It is me.', 'I put it back where I found it. Nearly.', 'My ticket has a hole now. It is my best hole.', 'I did my bit. Now teddy does his bit.', 'Home time! Carry me?', 'I waved until you were very small.',
+  'It works and I still have both mittens.', 'I am so finished that my socks are too.', 'Look, I tied it with a bow!', 'That was the longest short trip ever.', 'I kept the wrapper. It was that good.', 'Goodnight, Sasha. Goodnight, sunglasses.',
+  'I left you a pine cone on the seat.', 'Now I am seven. It feels like it.', 'The puddle and I are both done.', 'I hopped the last bit on one leg.', 'Can you wait until I am inside? Thank you.', 'I will dream the rest of it.',
+  'I DID IT! DID YOU SEE? I DID IT!', 'LAST STOP! EVERYBODY CHEER!', 'I AM THE FASTEST SMALL PERSON!', 'BEEP BEEP! ALL FINISHED!', 'STICKER! STICKER! STICKER!', 'PANCAKES FOR THE WHOLE BUS!',
+  'WE ARE THERE! WE ARE THERE!', 'I WON AND SO DID EVERYBODY!', 'BIGGEST JUMP IN THE WORLD!', 'AGAIN TOMORROW! PROMISE!',
+];
+// What Sasha says just like that, in between: he talks far more than any other boss. First what he likes, then what he is up to.
+const CHATTER = [
+  // Marvel Snap
+  'Snap! Wait, let me look at my cards first.', 'Six turns, three lanes, one bus. I win on the middle lane.', 'I retreat with one cube and all of my dignity.', 'He snapped on turn two. He had nothing. I also had nothing.',
+  'My deck is all big green men. It is not subtle and neither am I.', 'I drew the best card on turn seven. There is no turn seven.', 'Never trust a quiet lane. Or a quiet back seat.', 'One more game. I said that eleven games ago.',
+  'The raccoon goes left, the tree goes right, I go to bed at three.', 'I opened the new card! It is a new border for the old card.', 'I destroy my own cards on purpose. It is called strategy, look it up.', 'Infinite rank, here I come! I am at rank forty.',
+  'Eight cubes on this bend. Who is in?', 'My last card was perfect. The location was not.', 'I discard my hand, my plans and my lunch.',
+  // The Elder Scrolls
+  'I used to be an adventurer like you, then I got a bus licence.', 'I went out to save the world and picked flowers for sixty hours.', 'I am over-encumbered. It is the sandwiches.', 'The dragon can wait. There is a cheese wheel on that shelf.',
+  'I put a bucket on his head and borrowed the whole shop.', 'Every hero I start ends up as an archer who crouches.', 'Fus ro... no, the last time I said that we lost a window.', 'I own four houses in Skyrim and all of them are full of cabbages.',
+  'Never hit a chicken. The whole village remembers.', 'My horse can climb that mountain. My bus says no.', 'In Oblivion they all stare at me like that too. Then the music gets loud.', 'By the Nine! Eight? Do not start that at the dinner table.',
+  'I walked across Morrowind on foot. That is why I drive now.', 'I have two hundred hours and I have not met the main story yet.', 'Skooma? No, officer, this is herbal tea.',
+  // films
+  'I will be back. The timetable says at ten past.', 'Where we are going we do need roads. I checked.', 'Keep it above fifty, they said. Best bus film ever made.', 'You shall not pass! Without a ticket.',
+  'I am the one who honks.', 'In my film I walk away from the bus and do not look back. Then I look back, I left my keys.', 'May the horse be with you. That is how I heard it.', 'Why so serious? It is only a detour.',
+  'First rule of night bus club: tell everybody, we need passengers.', 'I cried at the robot film. And at the fish film. And at the trailer.', 'The extended edition is the short one. Bring a pillow.', 'My beard did its own stunts.',
+  'Just when I thought I was out, the depot pulled me back in.', 'I would make you an offer, but I ate it.', 'Every villain has a nice chair. I have a nice chair. Hmm.',
+  // Harry Potter
+  'A purple night bus? They copied me. Mine has better brakes.', 'The hat took one look at my curls and said Gryffindor, or a comb.', 'Accio coffee! Accio... all right, I will get up.', 'Ten points to whoever finds my other glove!',
+  'I solemnly swear that I am up to no good. And on time.', 'Expecto a parking space!', 'Nine and three quarters is not a platform, it is my shoe size.', 'My patronus is a bus. It fills the room.',
+  'I read the last book in one night and drove like an owl.', 'Hagrid and I have the same barber. Nobody.', 'Lumos! Oh, that was the wiper.', 'Slytherin has the better scarves. There, I said it.',
+  'I would have asked the dragon for directions.', 'Polyjuice? No thank you, one of me is enough. Four is the maximum.', 'The staircase moved. I know roads like that.',
+  // anime
+  'He has been charging that punch for three episodes. I could have parked twice.', 'The power of friendship is real, but it does not open the doors. This lever does.', 'Final form? This is my final form. It has a lunch box.', 'My hair does not turn gold when I shout. I checked, on a hill.',
+  'Late for school, toast in the mouth, crash at the corner. Nobody signals in anime!', 'He explained his secret attack to the enemy. In detail. With a drawing.', 'A giant robot needs five pilots. Mine needs one and a coffee.', 'I only watched one episode. It is Thursday now.',
+  'The beach episode has no story, but the watermelon was excellent.', 'I will be king of the night buses! Dramatic wind, please.', 'The ramen in anime looks better than any ramen I have eaten. It is not fair.', 'Two hundred episodes and they are still on the same tournament.',
+  // Inter
+  'Forza Inter! Even the bus is blue and black at night!', 'Inter does not win. Inter makes you suffer and then wins.', 'Pazza Inter! My heart has a season ticket at the doctor.', 'Treble in 2010. Ask me about it. No, really, please ask.',
+  'Two stars on the shirt. I counted them again this morning.', 'I named the left mirror Zanetti. It never gets tired.', 'We lead by two with five minutes left. I am terrified.', 'San Siro is my living room, just louder.',
+  'The derby is this week. If you see red and black, honk.', 'Lautaro scored and I hugged a bus stop.', 'Milito, Milito, Milito! Sorry, I was asleep.', 'My blood group is blue and black. The nurse was surprised.',
+  'Offside? OFFSIDE?! He was behind the ball, the bus and the car park!', 'We signed nobody again. For free. It is genius.', 'Who does not jump is a rossonero! Not on the stairs, please.', 'I park the bus. Mourinho showed me how.',
+  // mischief
+  'I moved the finish line a little. For the drama.', 'I ate the last biscuit and the bear is taking the blame.', 'I know who drew on the window. I sell silence for one chocolate.', 'My plan is evil, simple and has a coffee break.',
+  'I told the other driver that his road was closed. Mwahaha.', 'I let you win. Tell nobody. Tell everybody, actually.', 'Behind these glasses I am rolling my eyes.', 'I am not cheating. I am reading the rules creatively.',
+  'I have a list. You are on it. It is the good list. For now.', 'Somebody will press the red button today. I put it there on purpose.', 'Revenge is best served at a red light.', 'I set your clock ten minutes early. You are welcome.',
+  'That bug did not run away. I made it an offer.', 'I smile like this when I have hidden something.', 'I taught the parrot to say it was you.', 'The shortcut is a trap. A lovely trap, with ducks.',
+  'I never lie. I park next to the truth.', 'Trust me! That is what the fox said, and he was very well dressed.', "I put salt in my rival's sugar. He said it was his best cake.", 'The sticker on your back? No idea. It is very funny, though.',
+  'I am a good man with a terrible sense of humour.', 'They said no honking at night. They did not say no singing.', 'I swapped the signs. Everybody is lost and I sell maps.', 'If anybody asks, we were never here and the pancakes were cold.',
+  'I know a trick that is legal in three countries.', 'My villain laugh needs work. Mwa. Mwaha. No, that was a cough.', 'I could help him parallel park. I would rather watch.', 'Quiet. I am plotting. It involves whipped cream and a very nice chair.',
+  'I beat the inspector at cards. Now he has no hat.', 'Look at this innocent face. Exactly. You cannot see it.', 'I told the snail that he was winning. Look at him go.', 'I lost on purpose, so that he brings more money next time.',
+  'You blinked. I took your sweet. This is how you learn.', 'I left a one-star review for the moon. Too smug.', 'The best seat was reserved. I wrote the sign myself.', 'I am not late. I am building tension.',
+  'I put a whoopee cushion on seat four. Now we wait.', 'Never play cards with a man who wears sunglasses indoors.', 'He asked for the scenic route. He will get ALL of it.', 'My conscience is clean. I have never used it.',
+  'I gave the satnav a pirate voice and now it wants a ship.', 'I hid the remote in the fridge. Let the games begin.', 'I am planting a rumour. It needs water and two gossips.', 'Tell the depot I am sick. Cough for me. No, sadder.',
+];
+// Bus Prime hops and tosses a star out of its roof: what Sasha says before it, and what that elf answers once it was caught.
+const STAR = [
+  ['Everybody back a little. The bus wants to jump.', 'IT JUMPED! THE WHOLE BUS JUMPED!'],
+  ['Bus Prime, hop! Say hello!', 'Hello, big bus! You hop like a frog!'],
+  ['One star, for the best passenger in row three!', 'I was in row two, but I will keep it.'],
+  ['Watch this. Do not tell the bus company.', 'I will only tell everybody.'],
+  ['Hands up if you want a star!', 'I had both hands up and a foot!'],
+  ['Catch, little one! It is still warm!', 'It is warm like a pancake!'],
+  ['Doors closed, roof open, up we go!', 'Can it do a cartwheel? Please?'],
+  ['I picked this one from the sky at the last bend.', 'Does the sky know? I will say thank you.'],
+  ['Who tidied the back seat? This is for you!', 'It was teddy, but he shares.'],
+  ['Prime, show them what the springs are for!', 'It bounced! Can my bed do that?'],
+  ['This button makes the bus jump.', 'I want that button for my birthday.'],
+  ['Careful, it sparkles in all directions!', 'I have sparkles in my ears now.'],
+  ['For bravery in the big puddle!', 'My socks were brave too.'],
+  ['Open the roof, Prime, there are guests!', 'There was a star in the roof all this time?'],
+  ['A star for you, and the crumbs are for the birds.', 'I licked it. It is not a biscuit.'],
+  ['Eyes up! Special delivery from the front seat!', 'I caught it with my whole tummy!'],
+  ['The night is dark, so take a light with you.', 'Now I can see under the bed!'],
+  ['The bus only does this for people who say please.', 'Please! Please! Oh, it already came!'],
+  ['Special greetings from the big bus!', 'It said beep! That means friend!'],
+  ['Three, two, one, upsy-daisy!', 'I said upsy and the bus did the daisy!'],
+  ['This is not in the timetable. It is better.', 'I will draw it in the timetable.'],
+  ['You worked so nicely that the bus is proud.', 'I am proud of the bus as well.'],
+  ['Mind the antennas! Here it comes!', 'It landed on my head and stayed there!'],
+  ['Last star of the night! Who is still awake?', 'Me! I am so awake that I am yawning!'],
+];
+
 // `punish` is what an agent gets for shouting, and `spoke` is what the boss does after speaking: it returns how long until `slam` is said.
 const SCRIPTS = {
   egypt: { order: deck(OVERSEER), answer: deck(AGENT), yell: deck(YELL), comeback: deck(COMEBACK), goodbye: deck(CLOSING),
@@ -728,6 +857,7 @@ const SCRIPTS = {
   muna: { order: deck(MANGAKA), answer: deck(ASSISTANT), yell: deck(ASSISTANT_YELL), comeback: deck(MANGAKA_BACK), goodbye: deck(PRINTED) },
   cats: { order: deck(TISSAM), answer: deck(CAT), yell: deck(CAT_YELL), comeback: deck(TISSAM_BACK), goodbye: deck(NAPPING), next: nextCat, burst: deck(FEATHER) },
   neon: { order: deck(GRID), answer: deck(PROGRAM), yell: deck(PROGRAM_YELL), comeback: deck(GRID_BACK), goodbye: deck(OFFLINE), next: nextProgram, burst: deck(DISC) },
+  bus: { order: deck(DRIVER), answer: deck(TINY), yell: deck(TINY_YELL), comeback: deck(DRIVER_BACK), goodbye: deck(ARRIVED), next: nextElf, burst: deck(STAR), chatter: deck(CHATTER) },
 };
 /** How far a box is from its place at rest: what it moves itself, plus the lists it is in. */
 function offset(box, tree) {
@@ -746,6 +876,10 @@ export function createBanter(live) {
   let act = null; // the theme `due` is for
   let hush = 0; // until when an exchange still has words to come
   const bursts = new Map(); // session -> { reply, until }, while its star sends a starburst
+
+  let owed = 0; // how often a talkative boss still has to speak
+  const calm = new Map(); // boss -> until when it says nothing of its own accord, as an answer is due
+  const readIn = (text) => 1100 + 33 * text.length; // ms
 
   const current = () => SCRIPTS[document.documentElement.dataset.theme];
   const ready = (script = current()) => !!script && script === current() && live.isConnected && !document.hidden;
@@ -802,11 +936,11 @@ export function createBanter(live) {
     const name = live.querySelector(`.box[data-sid="${CSS.escape(sid)}"] [data-name]`)?.dataset.name ?? PETS[Math.floor(Math.random() * PETS.length)];
     return text.startsWith('{cat}') ? name : name.replace(/^(Little|Your)/, (w) => w.toLowerCase());
   });
-  // A starburst, a fishing rod or a disc waits until neither of the two has anything else to say, so that its words are read in order.
+  // A starburst, a fishing rod, a disc or a star waits until neither of the two has anything else to say, so that its words are read in order.
   const throws = {
     before(sid, agent) {
       const script = current();
-      if (!script?.burst || !ready(script) || Date.now() < hush || bubbles.some((b) => b.script === script && (b.sid === sid || b.sid === agent))) return false;
+      if (!script?.burst || !ready(script) || Date.now() < hush || calm.get(sid) > Date.now() || bubbles.some((b) => b.script === script && (b.sid === sid || b.sid === agent) && !(b.chatter && Date.now() - b.from > readIn(b.text)))) return false;
       const [warning, reply] = script.burst();
       bursts.set(sid, { reply, until: Date.now() + 7000 });
       say(sid, 'boss', toCat(warning, agent), 3400);
@@ -821,9 +955,25 @@ export function createBanter(live) {
   onFlare(throws);
   onRod(throws);
   onDisc(throws);
-  function say(sid, who, text, shown = SHOWN) {
-    const b = { sid, who, text, shown, from: Date.now(), script: current() };
-    due = Math.min(Math.max(due ?? 0, b.from - CATCH_UP) + between([0.7, 1.2]) * 60000 / RATE, b.from + MOST);
+  onStar(throws);
+  /** A talkative boss goes on: about something else, once what was said can have been read. */
+  function chat() {
+    const script = current();
+    if (!owed || !script?.chatter) return;
+    const now = Date.now();
+    const free = [...live.querySelectorAll('.tree:has(> .branch > li > .box.agent.working) > .box.session')].map((box) => box.dataset.sid).filter((sid) => {
+      const last = bubbles.find((b) => b.sid === sid && b.script === script);
+      return !(calm.get(sid) > now) && !(bursts.get(sid)?.until > now) && !(last && now - last.from < readIn(last.text));
+    });
+    const waits = due != null && now >= Math.max(due, hush); // an exchange is about to start, and needs one of them
+    if (free.length <= (waits ? 1 : 0)) return;
+    owed--;
+    say(free[Math.floor(Math.random() * free.length)], 'boss', script.chatter(), SHOWN, true);
+  }
+  function say(sid, who, text, shown = SHOWN, chatter = false) {
+    const b = { sid, who, text, shown, chatter, from: Date.now(), script: current() };
+    if (b.script?.chatter && !chatter && who.startsWith('boss')) owed = Math.min(MOST_OWED, owed + EXTRA);
+    if (!chatter) due = Math.min(Math.max(due ?? 0, b.from - CATCH_UP) + between([0.7, 1.2]) * 60000 / RATE, b.from + MOST);
     bubbles = [...bubbles.filter((x) => x.sid !== sid), b]; // one at a time for everybody
     place();
     setTimeout(() => { bubbles = bubbles.filter((x) => x !== b); place(); }, shown);
@@ -833,17 +983,19 @@ export function createBanter(live) {
     const scenes = [...live.querySelectorAll('.tree')].flatMap((tree) => {
       const boss = tree.querySelector(':scope > .box.session');
       return [...tree.querySelectorAll(':scope > .branch > li > .box.agent')].map((box) => ({ boss: boss.dataset.sid, agent: box.dataset.sid, working: box.classList.contains('working') }));
-    }).filter((s) => s.working && !(bursts.get(s.boss)?.until > Date.now()));
+    }).filter((s) => s.working && !(bursts.get(s.boss)?.until > Date.now())
+      && !bubbles.some((b) => script.chatter && b.sid === s.boss && b.script === script && Date.now() - b.from < readIn(b.text))); // lets a talkative boss finish
     if (!scenes.length) return false;
     const s = scenes[Math.floor(Math.random() * scenes.length)];
     if (Math.random() < YELLS) {
       hush = Date.now() + 3500;
       say(s.agent, 'worker yell', script.yell());
+      calm.set(s.boss, Date.now() + 3300); // time for a reply
       script.punish?.(live, s.boss, s.agent); // shouting has a price
       if (Math.random() < REPLIES) setTimeout(() => { if (ready(script)) speak(script, s.boss, toCat(script.comeback(), s.agent)); }, between([2200, 3200]));
       return true;
     }
-    const crack = script.next ? script.next(s.boss, LEAD) : { wait: LEAD, agent: s.agent }; // in Egypt, whoever the whip goes for next; in Corporate Inc, whoever the megaphone points at; in Orio, whoever the star shines on; in Crazy and cats, whoever gets a pat; in Neon Grid, whoever the boss is with
+    const crack = script.next ? script.next(s.boss, LEAD) : { wait: LEAD, agent: s.agent }; // in Egypt, whoever the whip goes for next; in Corporate Inc, whoever the megaphone points at; in Orio, whoever the star shines on; in Crazy and cats, whoever gets a pat; in Neon Grid and on the night bus, whoever the boss is with
     if (!crack) return false;
     setTimeout(() => { if (ready(script)) speak(script, s.boss, toCat(script.order(), crack.agent ?? s.agent)); }, crack.wait - LEAD);
     // The one spoken to answers first, then a random number of the session's other working agents.
@@ -862,9 +1014,10 @@ export function createBanter(live) {
     const atWork = ready() && live.querySelector('.tree > .branch > li > .box.agent.working');
     if (!atWork) return;
     const script = current();
-    if (act !== script) { act = script; due = null; } // another theme does not wait for the last one
+    if (act !== script) { act = script; due = null; owed = 0; } // another theme does not wait for the last one
     due ??= Date.now() + between(FIRST);
     if (Date.now() >= Math.max(due, hush)) exchange();
   }, 1000);
+  setInterval(() => { if (ready()) chat(); }, 250);
   return { place };
 }
