@@ -127,6 +127,31 @@ const BUILDINGS = [
     draw: () => [part('ne-wall', 'M22 0V-58H30V0ZM70 0V-58H78V0Z'), rect('ne-side', 2, -14, 96, 5), line('ne-l-cool', 'M26 -56L6 -14M26 -46L13 -14M26 -56L46 -14M26 -46L38 -14M74 -56L54 -14M74 -46L62 -14M74 -56L94 -14M74 -46L87 -14', 0.9),
       ...glowing('ne-l-lit', 'M2 -14H98M22 0V-58H30V0M70 0V-58H78V0', 1.100)] },
 ];
+// The others: a dark shape with its outline lit. `side` is in the shade, `cool` are the faint lines and `mint` the green ones.
+const lit = (plan, { side, dark, cool, bright = '', mint, more = [] }) => ({ plan, draw: () => [part('ne-wall', plan), ...(side ? [part('ne-side', side)] : []), ...(dark ? [part('ne-dark', dark)] : []), ...(cool ? [line('ne-l-cool', cool, 1)] : []),
+  ...glowing('ne-l-lit', plan + bright, 1.100), ...(mint ? glowing('ne-l-mint', mint, 1.300) : []), ...more] });
+const ring = (x, y, r) => `M${x} ${y - r}A${r} ${r} 0 1 1 ${x - 0.1} ${y - r}Z`;
+BUILDINGS.push(
+  lit('M22 0L46 -44V-54H54V-44L78 0H64L50 -26L36 0Z', { cool: 'M31 -17H41M59 -17H69M39 -31H61M50 -26V-54', mint: 'M42 -56A8 8 0 0 0 42 -45M58 -56A8 8 0 0 1 58 -45M37 -59.500A14 14 0 0 0 37 -41.500M63 -59.500A14 14 0 0 1 63 -41.500' }), // a transmitter
+  lit('M5 0L50 -56L95 0Z', { side: 'M50 -56L95 0H62Z', cool: 'M16 -14H84M27 -28H73M39 -42H61M50 -56L38 0', bright: 'M50 -56L62 0', mint: 'M46 -60H54' }), // a pyramid of glass
+  lit('M12 0V-22A38 36 0 0 1 88 -22V0Z', { side: 'M62 0V-55A38 36 0 0 1 88 -22V0Z', cool: 'M12 -10H88M24 0V-10M37 0V-10M63 0V-10M76 0V-10', bright: 'M12 -22H88', mint: 'M54 -34L72 -58L79 -53L61 -29Z' }), // an observatory
+  lit('M12 0V-58H36V-38H64V-50H88V0H64V-26H36V0Z', { side: 'M27 0V-58H36V0ZM79 0V-50H88V0Z', cool: 'M17 -50H31M17 -42H31M17 -34H31M17 -26H31M17 -18H31M17 -10H31M69 -42H83M69 -34H83M69 -26H83M69 -18H83M69 -10H83', mint: 'M36 -32H64' }), // two towers with a bridge in the sky
+  { plan: `${ring(50, -32, 28)}M50 -32L68 0H32Z`, // a big wheel
+    draw: () => [line('ne-l-cool', [0, 1, 2, 3].map((i) => { const [x, y] = [28 * Math.cos(i * Math.PI / 4), 28 * Math.sin(i * Math.PI / 4)]; return `M${f1(50 - x)} ${f1(-32 - y)}L${f1(50 + x)} ${f1(-32 + y)}`; }).join('') + ring(50, -32, 20), 1), ...glowing('ne-l-lit', `${ring(50, -32, 28)}M32 0L50 -32L68 0M26 0H74`, 1.300),
+      ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => rect('ne-mint', f1(47.5 + 28 * Math.cos(i * Math.PI / 4)), f1(-34 + 28 * Math.sin(i * Math.PI / 4)), 5, 4.5, 1)), circle('ne-white', 50, -32, 3)] },
+  lit('M2 0V-20C14 -20 16 -56 30 -56S44 -14 56 -14S66 -40 78 -40S90 -16 98 -16V0Z', { cool: 'M8 0V-23M16 0V-36M23 0V-50M30 0V-55M37 0V-47M44 0V-28M56 0V-13M67 0V-28M78 0V-39M88 0V-27M2 -8H98', mint: 'M25 -58H35L37 -53' }), // a roller coaster
+  lit('M16 0V-6H40V-42C40 -52 48 -60 48 -60S56 -52 56 -42V-6H66V-50H76V-6H86V0Z', { side: 'M48 -60S56 -52 56 -42V-6H48Z', cool: 'M66 -14L76 -22M66 -22L76 -14M66 -30L76 -38M66 -38L76 -30M56 -36H66M56 -20H66', mint: 'M40 -20L32 -8V-6M48 -42V-36' }), // a rocket on its pad
+  lit('M4 0V-20C4 -48 96 -48 96 -20V0Z', { dark: 'M16 0V-16C16 -34 84 -34 84 -16V0Z', cool: 'M30 0L44 -20M70 0L56 -20M40 0L48 -20M60 0L52 -20M25 -4H75M33 -10H67M39 -15H61', bright: 'M16 0V-16C16 -34 84 -34 84 -16V0', mint: `${ring(50, -48, 7)}M50 -52V-48H53` }), // the railway station
+  lit('M26 0L34 -12L24 -24L36 -36L30 -48L50 -60L70 -48L64 -36L76 -24L66 -12L74 0Z', { side: 'M50 -60L70 -48L64 -36L76 -24L66 -12L74 0H56L52 -12L58 -24L50 -36L54 -48Z', cool: 'M34 -12H66M24 -24H76M36 -36H64M30 -48H70', bright: 'M50 -60L54 -48L50 -36L58 -24L52 -12L56 0' }), // the twisted tower
+  { plan: 'M12 0V-46H36V-58H64V-46H88V0Z', // a hotel of capsules
+    draw: () => [part('ne-wall', 'M12 0V-46H36V-58H64V-46H88V0Z'), ...[[15, -43], [15, -29], [15, -15], [39, -55], [39, -43], [39, -29], [39, -15], [63, -43], [63, -29], [63, -15]].flatMap(([x, y], i) => [rect(i % 3 === 1 ? 'ne-mint' : 'ne-side', x, y, 22, 10, 5), ...glowing('ne-l-lit', `M${x + 5} ${y}H${x + 17}A5 5 0 0 1 ${x + 17} ${y + 10}H${x + 5}A5 5 0 0 1 ${x + 5} ${y}Z`, 0.900)]), line('ne-l-cool', 'M12 0V-46H36V-58H64V-46H88V0', 1)] },
+  lit('M50 -60L78 -34L58 -6H68V0H32V-6H42L22 -34Z', { side: 'M50 -60L78 -34L58 -6H50Z', cool: 'M50 -60L36 -34L46 -6M50 -60L64 -34L54 -6', bright: 'M22 -34H78' }), // the diamond
+  lit('M4 0C13 -16 13 -28 7 -42H39C33 -28 33 -16 42 0ZM58 0C67 -16 67 -28 61 -42H93C87 -28 87 -16 96 0Z', { side: 'M28 0V-42H39C33 -28 33 -16 42 0ZM82 0V-42H93C87 -28 87 -16 96 0Z', cool: 'M12 -30H34M12 -18H35M66 -30H88M66 -18H89M42 -4H58', mint: 'M53 -34L45 -20H54L47 -8M16 -47V-54H24V-59M70 -47V-54H78V-59' }), // the power station
+  lit('M6 0V-22H20V-40H34V-56H48V-34H62V-50H76V-28H94V0Z', { cool: 'M8 -6H92M8 -12H92M8 -18H92M22 -24H92M22 -30H74M22 -36H46M36 -42H46M36 -48H46M64 -36H74M64 -42H74', mint: 'M6 -27H20M20 -45H34M34 -61H48M48 -39H62M62 -55H76M76 -33H94' }), // the club, as loud as it looks
+  lit('M18 0V-14H46V-36A12 12 0 1 1 54 -36V-14H82V0Z', { side: 'M50 -14H82V0H50Z', cool: 'M18 -7H82M40 -14V-18H60V-14', mint: `${ring(72, -10.5, 2.5)}M44 -50A8 8 0 0 1 50 -54` }), // a statue of a joystick
+  lit('M10 0V-6H37L42 -42H38V-54H62V-42H58L63 -6H90V0Z', { side: 'M50 -54H62V-42H58L63 -6H50Z', dark: 'M41 -52H59V-44H41Z', cool: 'M40 -32H60M39 -22H61M38 -12H62M44 -54L50 -60L56 -54', mint: 'M36 -48L8 -56M36 -46L8 -42M64 -48L92 -56M64 -46L92 -42' }), // the lighthouse
+  lit('M10 0V-28A40 30 0 0 1 90 -28V0H76V-27A26 19 0 0 0 24 -27V0Z', { cool: 'M31 0V-25A19 13 0 0 1 69 -25V0M39 0V-22A11 8 0 0 1 61 -22V0', mint: 'M46 0V-18H54V0M50 -62V-54' }), // a gate to somewhere else
+);
 const at = (cx, w, y) => `translate(${(cx - w / 2).toFixed(1)} ${y}) scale(${(w / 100).toFixed(4)})`;
 const building = (cx, w, y, number) => group({ class: 'ne-building', transform: at(cx, w, y) }, ...BUILDINGS[turn(number, BUILDINGS.length)].draw());
 let clips = 0;
@@ -181,20 +206,40 @@ function holds(sid, node, now) {
   else if (now - redrawn > 150) held.delete(sid);
   return held.has(sid);
 }
-const rounds = new Map(); // session -> { route, start, rest, sid, shown }, so a redraw finds the boss where it was
+const rounds = new Map(); // session -> { route, start, rest, sid, shown, plan: a disc is still to come, disc: when it goes }, so a redraw finds the boss where it was
+// Now and then the boss throws a disc of light at the program it is with. The words around it are in banter.js: `before` says whether the
+// boss could speak (if not it waits), `after` is called when the disc hits.
+const THROWS = 0.45; // how many visits come with one
+const WARN = 2100; // ms from the words to the throw, enough to read them
+const SWING = 380; // ms the boss takes to swing
+const FLY = 720; // ms until it hits, off the edge of another card if there is one
+const BACK = 620; // ms until it is back
+let words = { before: () => false, after: () => {} };
+export const onDisc = (tell) => { words = tell; };
+const struck = new Set(); // sessions whose disc has hit
+/** ms since this session let go of its disc; below 0 while the boss swings. Null when there is none. */
+function thrown(sid, now) {
+  const r = rounds.get(sid);
+  const ms = r?.sid ? now - r.disc : -Infinity;
+  return ms > -SWING && ms < FLY + BACK ? ms : null;
+}
+/** Ordinary orders go to the program the boss is with: { wait, agent }, see banter.js. */
+export const nextProgram = (sid, after) => ({ wait: after, agent: rounds.get(sid)?.sid });
 const SIDE = 13; // px that it can go to the right
 function visit(boss, now, passed) {
   const { sid, node, programs, low, high } = boss;
   if (still() || !boss.row) { rounds.delete(sid); return [0, 0]; }
   let r = rounds.get(sid);
-  if (!r) rounds.set(sid, r = { route: [[0, 0]], start: now, rest: now + 900, sid: null, shown: [0, 0] });
-  if (holds(sid, node, now)) { r.start += passed; r.rest += passed; return r.shown; } // waits, so that it can be clicked
+  if (!r) rounds.set(sid, r = { route: [[0, 0]], start: now, rest: now + 900, sid: null, shown: [0, 0], plan: false, disc: Infinity });
+  if (holds(sid, node, now)) { r.start += passed; r.rest += passed; r.disc += passed; return r.shown; } // waits, so that it can be clicked
   const go = (x, y, who) => { // out, along and in again: never diagonally
     const [x0, y0] = r.shown;
     const to = Math.min(high, Math.max(low, y));
     const back = Math.min(x0, x, 0);
     const route = [[x0, y0], [back, y0], [back, to], [x, to]];
-    Object.assign(r, { route, sid: who, start: now, rest: now + (walked(route) / GLIDE) * 1000 + between(VISIT) });
+    const there = now + (walked(route) / GLIDE) * 1000;
+    const plan = !!who && Math.random() < THROWS;
+    Object.assign(r, { route, sid: who, start: now, there, plan, disc: Infinity, rest: there + between(VISIT) + (plan ? 1500 : 0) });
   };
   if (!programs.length) { if (r.sid) go(0, 0, null); }
   else if (now >= r.rest || (r.sid && !programs.some((p) => p.sid === r.sid))) {
@@ -202,7 +247,14 @@ function visit(boss, now, passed) {
     const next = others[Math.floor(Math.random() * others.length)] ?? programs[0];
     go(between([5, SIDE]), next.y + between([-6, 6]), next.sid);
   }
-  return r.shown = along(r.route, ((now - r.start) / 1000) * GLIDE);
+  if (r.plan && now >= r.there && now < r.rest && words.before(sid, r.sid)) {
+    r.plan = false;
+    r.disc = now + WARN;
+    r.rest = r.disc + FLY + BACK + 3200; // stays for the answer
+  }
+  const [x, y] = r.shown = along(r.route, ((now - r.start) / 1000) * GLIDE);
+  const ms = thrown(sid, now);
+  return ms == null ? r.shown : [x + (ms < 0 ? -7 * (1 + ms / SWING) : 6 * Math.exp(-ms / 150) - 5 * Math.exp(-Math.abs(ms - FLY - BACK) / 60)), y]; // the swing, and the catch
 }
 const walked = (pts) => pts.reduce((n, p, i) => (i ? n + Math.abs(p[0] - pts[i - 1][0]) + Math.abs(p[1] - pts[i - 1][1]) : 0), 0);
 function along(pts, gone) { // the point after so many px; every stretch is level or upright
@@ -235,6 +287,8 @@ function move(now, passed) {
       const share = was + Math.sign(goal - was) * Math.min(Math.abs(goal - was), passed / 300);
       shares.set(s.sid, share);
       s.own = share ? step(now, s.sid).map((v) => v * share) : [0, 0];
+      const hit = share && s.lead && rounds.get(s.lead)?.sid === s.sid ? (thrown(s.lead, now) ?? -1) - FLY : -1;
+      if (hit >= 0) s.own = [s.own[0] + 9 * Math.exp(-hit / 130) * Math.cos(hit / 45), s.own[1]];
       s.at = s.parent ? [s.own[0] + s.parent.at[0], s.own[1] + s.parent.at[1]] : s.own; // agents of an agent move along with it
     }
     const [x, y] = s.own;
@@ -275,7 +329,7 @@ export function drawTracks(live) {
       if (!owner || !boxes.length) continue;
       for (const box of boxes) {
         const working = box.classList.contains('working');
-        const one = { node: box.parentElement, sid: box.dataset.sid, moves: row && working, parent: owner === session ? null : known.get(owner), at: [0, 0] };
+        const one = { node: box.parentElement, sid: box.dataset.sid, moves: row && working, lead: owner === session ? boss.sid : null, parent: owner === session ? null : known.get(owner), at: [0, 0] };
         known.set(box, one);
         stage.push(one);
         if (owner === session && working) boss.programs.push({ sid: one.sid, y: box.getBoundingClientRect().top - r.top });
@@ -297,8 +351,35 @@ function tracks(o, owner, boxes, link, known) {
   const fan = { a, from: known.get(owner), stacked, pin: rect('ne-port', -4, -4, 8, 8),
     runs: boxes.map((box, i) => ({ b: { x: rects[i].left - o.left - 5, y: rects[i].top - o.top + link }, to: known.get(box), working: box.classList.contains('working'), seed: pick(box.dataset.sid, 1000, 11),
       track: line('ne-track', 'M0 0', 1.500), wall: part('ne-wall-of-light', 'M0 0'), aura: line('ne-trail ne-aura', 'M0 0', 6), foot: line('ne-trail', 'M0 0', 2), top: line('ne-trail ne-top', 'M0 0', 1), bike: bike(), port: rect('ne-port', -3, -3, 6, 6) })) };
+  if (fan.from.boss && !stacked && fan.runs.some((run) => run.working)) fan.disc = { trail: [line('ne-trail ne-aura', 'M0 0', 6), line('ne-trail ne-top', 'M0 0', 1.8)], bits: part('ne-bits', 'M0 0'), node: group({ class: 'ne-thrown' }, circle('ne-disc-body', 0, 0, 10), circle('ne-disc-edge', 0, 0, 10), circle('ne-disc-hole', 0, 0, 4), line('ne-l-white', 'M0 -7A7 7 0 0 1 7 0', 1.6)) };
   fans.push(fan);
-  return [...fan.runs.toSorted((p, q) => p.working - q.working).map((run) => group({ class: `ne-run${run.working ? ' working' : ''}` }, run.track, ...(run.working ? [run.aura, run.wall, run.foot, run.top] : []), run.port, ...(run.working ? [run.bike] : []))), fan.pin];
+  return [...fan.runs.toSorted((p, q) => p.working - q.working).map((run) => group({ class: `ne-run${run.working ? ' working' : ''}` }, run.track, ...(run.working ? [run.aura, run.wall, run.foot, run.top] : []), run.port, ...(run.working ? [run.bike] : []))), fan.pin, ...(fan.disc ? [...fan.disc.trail, fan.disc.bits, fan.disc.node] : [])];
+}
+/** The disc on its way: off the edge of another card, against the portrait of the program, and straight back to the boss. */
+function fly({ trail, bits, node }, sid, a, runs, ends, now) {
+  const i = runs.findIndex((run) => run.to.sid === rounds.get(sid)?.sid);
+  const ms = i < 0 ? null : thrown(sid, now);
+  for (const n of [...trail, bits, node]) n.style.display = ms == null ? 'none' : '';
+  if (ms == null) { struck.delete(sid); return; }
+  const goal = [ends[i].x + 40, ends[i].y];
+  const from = [a.x, a.y];
+  const others = ends.filter((_, k) => k !== i).sort((p, q) => Math.abs(p.y - goal[1]) - Math.abs(q.y - goal[1]));
+  const wall = others[0] && [others[0].x + 2, others[0].y + (others[0].y < goal[1] ? 62 : -22)]; // the edge of the card next to it
+  const out = wall ? [from, wall, goal] : [from, goal];
+  const long = (pts) => pts.reduce((n, p, k) => (k ? n + Math.hypot(p[0] - pts[k - 1][0], p[1] - pts[k - 1][1]) : 0), 0);
+  const spot = (pts, share) => { let left = long(pts) * Math.min(1, Math.max(0, share)); for (let k = 1; k < pts.length; k++) { const [p, q] = [pts[k - 1], pts[k]]; const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (left <= d && d) return [[p[0] + ((q[0] - p[0]) * left) / d, p[1] + ((q[1] - p[1]) * left) / d], k]; left -= d; } return [pts.at(-1), pts.length - 1]; };
+  const [pts, t] = ms < FLY ? [out, ms / FLY] : [[goal, from], (ms - FLY) / BACK];
+  const [[x, y], leg] = spot(pts, t);
+  const [tail, start] = spot(pts, t - (ms < FLY ? 0.28 : 0.35));
+  const grown = ms < 0 ? 0.3 + 0.7 * (1 + ms / SWING) : 1;
+  node.setAttribute('transform', `translate(${f1(x)} ${f1(y)}) scale(${grown.toFixed(2)}) rotate(${f1((now / 1.4) % 360)})`);
+  for (const l of trail) l.setAttribute('d', path([tail, ...pts.slice(start, leg), [x, y]]));
+  const hit = ms - FLY;
+  const [knock, w] = hit >= 0 ? [hit, goal] : wall ? [ms - (FLY * long(out.slice(0, 2))) / long(out), wall] : [-1, goal]; // pixels fly off where it touches something
+  const life = hit >= 0 ? 560 : 240;
+  bits.style.opacity = knock >= 0 ? Math.max(0, 1 - knock / life).toFixed(2) : 0;
+  if (knock >= 0) bits.setAttribute('d', Array.from({ length: hit >= 0 ? 14 : 6 }, (_, k) => { const q = k * 2.4; const far = (hit >= 0 ? 12 + 30 * (0.5 + (k % 4) / 6) : 14) * (1 - (1 - Math.min(1, knock / life)) ** 2); const r = 2.6 - (k % 3) * 0.6; return `M${f1(w[0] + far * Math.cos(q) - r)} ${f1(w[1] + far * Math.sin(q) - r)}h${2 * r}v${2 * r}h${-2 * r}Z`; }).join(''));
+  if (hit >= 0 && !struck.has(sid)) { struck.add(sid); words.after(sid, runs[i].to.sid); }
 }
 /** From the boss to a program with square corners. The farther away it is, the sooner the track turns, so that tracks do not cross. */
 const route = (a, b, reach, stacked) => {
@@ -319,10 +400,11 @@ const path = (pts) => `M${pts.map(([x, y]) => `${f1(x)} ${f1(y)}`).join('L')}`;
 /** Puts everybody and the bikes where they belong at this moment. */
 function race(now, passed) {
   move(now, passed);
-  for (const { a, from, stacked, pin, runs } of fans) {
+  for (const { a, from, stacked, pin, runs, disc } of fans) {
     const start = { x: a.x + from.at[0], y: a.y + from.at[1] };
     const ends = runs.map(({ b, to }) => ({ x: b.x + to.at[0], y: b.y + to.at[1] }));
     const reach = Math.max(60, ...ends.map((b) => Math.abs(b.y - start.y)));
+    if (disc) fly(disc, from.sid, start, runs, ends, now);
     pin.setAttribute('transform', `translate(${f1(start.x)} ${f1(start.y)}) rotate(45)`);
     runs.forEach((run, i) => {
       const pts = route(start, ends[i], reach, stacked);

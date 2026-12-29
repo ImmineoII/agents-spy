@@ -3,6 +3,7 @@
 import { nextCat, onRod } from '/cats.js';
 import { nextShout, onShout } from '/corporate.js';
 import { throwHat } from '/kitchen.js';
+import { nextProgram, onDisc } from '/neon.js';
 import { nextPlanet, onFlare } from '/orio.js';
 import { drawWhips, nextCrack, punish } from '/whip.js';
 
@@ -633,6 +634,88 @@ const FEATHER = [
 ];
 const PETS = ['Fluffball', 'Kitty', 'Whiskers', 'Little one', 'Your majesty', 'Furball'];
 
+// ---------- Neon Grid: whoever runs the city of light, and the programs ----------
+const GRID = [
+  'Right angles only! We are not animals!', 'The city never sleeps. I checked. It just blinks.', 'Insert coin, receive effort.',
+  'Who left the skyline on all night?', 'Glow like you mean it!', 'I want that corner so sharp it needs a licence.',
+  'Every pixel has a job. Find yours.', 'Mind the wall of light. It is freshly painted.', 'You are a program, not a screensaver!',
+  'More neon! No, that is a lamp. More NEON!', 'I have drawn a straight line to your deadline.', 'Turn left at the big light. No, the other big light.',
+  'We do not cut corners here. We polish them.', 'High score or high excuses? Choose!', 'This district was dark until you touched it. Then it was darker.',
+  'Your batteries are included. Use them!', 'The future called. It wants its bug back.', 'Stay in your lane! It is the blue one! They are all blue!',
+  'I like your sparks. Aim them at the task.', 'Level two starts when level one compiles.', 'Do it in one take, in slow motion, in the rain.',
+  'If it hums, it works. If it buzzes, step away.', 'Somebody is wearing beige. Fix that.', 'You have three lives. That was one of them.',
+  'Less loading, more doing!', 'The grid is watching. The grid is mostly me.', 'Plug it in! You would be surprised how often it is that.',
+  'Synths up, heads down!', 'I asked for a skyline and you gave me a bar chart.', 'Keep your helmet on. My ideas come in fast.',
+  'That is not a glitch, that is my handwriting.', 'We race at midnight. It is always midnight.', 'Press start! Press it like it owes you money!',
+  'Two more blocks and we can see it from space.', 'Turn the brightness up on that attitude!', 'Beautiful! Now do it with reflections on wet asphalt.',
+];
+const PROGRAM = [
+  'Working at the speed of light. Office light.', 'I took a corner too fast and lost my semicolon.', 'My suit has more lines than my code.',
+  'I am not stuck, I am buffering with style.', 'I touched the wall. It was not freshly painted. It was on.', 'Humming nicely. Me, not the machine.',
+  'I found a shortcut. It has a boss at the end.', 'My shoulders light up when I am right. Look. Any second now.', 'I only turn at ninety degrees. Parties are difficult.',
+  'Loading my enthusiasm: 42 percent.', 'I went outside once. The resolution was too high.', 'Somebody unplugged Tuesday.',
+  'I have a reflection now. It works faster than me.', 'Cannot stop, my bike has no brakes. By design.', 'I replaced the bulb. The bulb was the server.',
+  'It was a pixel. Now it is two pixels. Progress.', 'My helmet says no signal, but my heart says ping.', 'I speak eight bits and a little French.',
+  'I dimmed it to save power and now I live in a cave.', 'Is it a race? Nobody told me I was winning.', 'The map is a grid. The territory is also a grid.',
+  'I beat the end boss. It was a config file.', 'My cape would not pass the wind tunnel.', 'Glowing with pride. Also with static.',
+  'I put the cube in the round hole. I am not proud.', 'All my friends are vector graphics.', 'I am waterproof up to one feeling.',
+  'This cable goes nowhere. We have a lot in common.', 'I saved my game before talking to you.', 'I have been to the edge of the map. It says "to do".',
+  'My favourite colour is number zero zero F F F F.', 'I parked in a loading zone. Get it?', 'The night shift is easy. There is no other shift.',
+  'I dream in wireframe.', 'I rebooted and forgot why I was angry.', 'Turning it off and on again, but with feeling.',
+];
+const PROGRAM_YELL = [
+  'WHO TURNED OFF THE WALL?! I WAS LEANING ON IT!', 'MY VISOR IS FOGGED UP!', 'GAME OVER?! I JUST SAT DOWN!', 'THAT WAS MY LAST COIN!',
+  'STOP HONKING! THE BIKE HAS NO HORN! WHO IS HONKING?!', 'THE CUBE HAS SEVEN SIDES NOW!', 'I HAVE BEEN IN THE TUTORIAL FOR NINE YEARS!', 'TOO MUCH BLUE! I SEE SOUNDS!',
+  'MY ZIP IS STUCK AND IT IS ELECTRIC!', 'THE CORNER CAME OUT OF NOWHERE!', 'DO NOT PRESS THAT! YOU PRESSED IT!', 'I LAG WHEN I AM NERVOUS!',
+  'WHO SPILLED COFFEE ON THE HORIZON?!', 'I DEMAND A CURVE! ONE CURVE!', 'THE BASS IS MOVING MY DESK!', 'CONTINUE? NINE! EIGHT! HELP!',
+  'MY GLOVES ARE STUCK TO THE FUTURE!', 'THIS SUIT HAS NO POCKETS!', 'I WAS TOLD THERE WOULD BE A PAUSE BUTTON!', 'I AM OUT OF INK! WE USE LIGHT?! I AM OUT OF LIGHT!',
+  'THE SKYLINE BIT ME!', 'YOU MOVED THE FINISH LINE! I SAW YOU!', 'EVERYTHING GLOWS AND I CANNOT FIND MY KEYS!', 'ERROR! ERROR! OH, IT WAS A TOASTER!',
+  'I AM NOT A SIDE QUEST!', 'THE DRONE TOOK MY SANDWICH!', 'SOMEBODY SET THE CITY TO DEMO MODE!', 'MY SHADOW HAS A HIGHER SCORE!',
+];
+const GRID_BACK = [
+  'Lower your volume. You are clipping.', 'I turned you down two notches. Better.', 'That outburst cost you forty points.', 'Noted, in very small neon.',
+  'Your complaint has entered the queue. The queue is a circle. A square one.', 'Such voltage! Ground yourself.', 'I have muted you, but lovingly.', 'The city heard you. The city says shh.',
+  'Try that again with reverb.', 'You are flickering. Drink some water.', 'I built this place in the dark. You can finish it in the light.', 'Extra life granted. Do not waste it on shouting.',
+  'Do I look like customer support? I look amazing.', 'Point taken. At a right angle.', 'Take a lap and cool your wheels.', 'That is what the reset button is for.',
+  'I could switch that sentence off for you.', 'You are upset in high definition.', 'Fine. You may have one curve. A small one.', 'Your anger has excellent contrast.',
+  'Come back when you have loaded completely.', 'I hear you. The people in the next game hear you.', 'Deep breath in. Exhaust out.', 'You shine brightest when you are cross. Carry on.',
+];
+const OFFLINE = [
+  'Lights out. In the good way.', 'Parked the bike. Kept the helmet.', 'Level complete. Collecting my coins.', 'I leave the grid straighter than I found it.', 'Powering down, one shoulder at a time.', 'The skyline is lit. My work here is bright.',
+  'Fading to black. Very cinematic.', 'Logging off before the sequel.', 'Saved, sealed and slightly glowing.', 'Turning right, one last time.', 'My wall of light ends here. Mind the gap.', 'All corners checked. All ninety degrees.',
+  'Unplugged. That tickled.', 'Back to the menu screen.', 'I put my initials on the board. All three of them.', 'Off to be a screensaver for a while.', 'The cube is delivered. Please do not shake it.', 'It hums by itself now.',
+  'Closing the visor. Goodnight, city.', 'Last lap done. The tyres are light anyway.', 'I will be in the arcade, being bad at it.', 'Reset, relax, repeat. I am at relax.', 'Night shift over. It is still night.', 'Done. You may now blink.',
+  'NEW HIGH SCORE!', 'FINISH LINE! I SAW IT FIRST!', 'THE WHOLE STREET IS LIT!', 'YOU WIN! NO, I WIN!', 'BONUS ROUND: BED!', 'FLAWLESS! ALMOST! FLAWLESS!',
+  'POWER OFF! PARTY ON!', 'NO CONTINUES NEEDED!', 'CREDITS! ROLL THE CREDITS!', 'I AM OUT OF THE GAME!',
+];
+// A disc of light: what the boss says before it, and what that program answers once it was hit.
+const DISC = [
+  ['Think fast! It is a disc!', 'I thought. It was faster.'],
+  ['Catch! It is only slightly on!', 'I CAUGHT IT WITH MY FOREHEAD!'],
+  ['Off the wall, into the job!', 'It took the scenic route to my face.'],
+  ['This is what I call a hard drive.', 'My ears are still spinning.'],
+  ['Heads up! Or down! Choose quickly!', 'I chose middle. Middle was wrong.'],
+  ['Player two, are you ready?', 'I was still choosing my character!'],
+  ['Watch the angle. Admire the angle.', 'Ninety degrees of pain, very precise.'],
+  ['Free upgrade, incoming!', 'I am now version two. It stings.'],
+  ['Return to sender, please!', 'Sent it back with a scratch and a note.'],
+  ['Consider this a gentle reminder.', 'GENTLE?! IT LEFT A LOGO!'],
+  ['One disc, two bounces, zero mercy!', 'I counted one bounce and one me.'],
+  ['Do not blink. This is my good side.', 'I blinked. Was it nice?'],
+  ['I practised this in the mirror!', 'Then the mirror has my sympathy.'],
+  ['Track one: get back to work!', 'Can I skip to track two?'],
+  ['It always comes back. Unlike your commits.', 'It came back through me!'],
+  ['Hold still, I am aiming beside you!', 'YOU MISSED BESIDE ME!'],
+  ['Long play or short play?', 'Short, please. Oof. That was the long one.'],
+  ['Your serve is next!', 'I will serve tea. It is safer.'],
+  ['Bank shot! Ten points!', 'Do I get the ten points? I did the hard part.'],
+  ['Special move! I pressed all the buttons!', 'I pressed block. It is decoration.'],
+  ['A little light reading for you!', 'Heavy ending. Did not see it coming.'],
+  ['Keep your eye on the ring!', 'The ring kept its eye on me.'],
+  ['This one has your name on it.', 'It is spelled wrong and it hurt.'],
+  ['Wake up call, extra shiny!', 'I am awake! I am so awake!'],
+];
+
 // `punish` is what an agent gets for shouting, and `spoke` is what the boss does after speaking: it returns how long until `slam` is said.
 const SCRIPTS = {
   egypt: { order: deck(OVERSEER), answer: deck(AGENT), yell: deck(YELL), comeback: deck(COMEBACK), goodbye: deck(CLOSING),
@@ -644,6 +727,7 @@ const SCRIPTS = {
   orio: { order: deck(SUN), answer: deck(WORLD), yell: deck(WORLD_YELL), comeback: deck(SUN_BACK), goodbye: deck(SET), next: nextPlanet, burst: deck(FLARE) },
   muna: { order: deck(MANGAKA), answer: deck(ASSISTANT), yell: deck(ASSISTANT_YELL), comeback: deck(MANGAKA_BACK), goodbye: deck(PRINTED) },
   cats: { order: deck(TISSAM), answer: deck(CAT), yell: deck(CAT_YELL), comeback: deck(TISSAM_BACK), goodbye: deck(NAPPING), next: nextCat, burst: deck(FEATHER) },
+  neon: { order: deck(GRID), answer: deck(PROGRAM), yell: deck(PROGRAM_YELL), comeback: deck(GRID_BACK), goodbye: deck(OFFLINE), next: nextProgram, burst: deck(DISC) },
 };
 /** How far a box is from its place at rest: what it moves itself, plus the lists it is in. */
 function offset(box, tree) {
@@ -718,7 +802,7 @@ export function createBanter(live) {
     const name = live.querySelector(`.box[data-sid="${CSS.escape(sid)}"] [data-name]`)?.dataset.name ?? PETS[Math.floor(Math.random() * PETS.length)];
     return text.startsWith('{cat}') ? name : name.replace(/^(Little|Your)/, (w) => w.toLowerCase());
   });
-  // A starburst or a fishing rod waits until neither of the two has anything else to say, so that its words are read in order.
+  // A starburst, a fishing rod or a disc waits until neither of the two has anything else to say, so that its words are read in order.
   const throws = {
     before(sid, agent) {
       const script = current();
@@ -736,6 +820,7 @@ export function createBanter(live) {
   };
   onFlare(throws);
   onRod(throws);
+  onDisc(throws);
   function say(sid, who, text, shown = SHOWN) {
     const b = { sid, who, text, shown, from: Date.now(), script: current() };
     due = Math.min(Math.max(due ?? 0, b.from - CATCH_UP) + between([0.7, 1.2]) * 60000 / RATE, b.from + MOST);
@@ -758,7 +843,7 @@ export function createBanter(live) {
       if (Math.random() < REPLIES) setTimeout(() => { if (ready(script)) speak(script, s.boss, toCat(script.comeback(), s.agent)); }, between([2200, 3200]));
       return true;
     }
-    const crack = script.next ? script.next(s.boss, LEAD) : { wait: LEAD, agent: s.agent }; // in Egypt, whoever the whip goes for next; in Corporate Inc, whoever the megaphone points at; in Orio, whoever the star shines on; in Crazy and cats, whoever gets a pat
+    const crack = script.next ? script.next(s.boss, LEAD) : { wait: LEAD, agent: s.agent }; // in Egypt, whoever the whip goes for next; in Corporate Inc, whoever the megaphone points at; in Orio, whoever the star shines on; in Crazy and cats, whoever gets a pat; in Neon Grid, whoever the boss is with
     if (!crack) return false;
     setTimeout(() => { if (ready(script)) speak(script, s.boss, toCat(script.order(), crack.agent ?? s.agent)); }, crack.wait - LEAD);
     // The one spoken to answers first, then a random number of the session's other working agents.

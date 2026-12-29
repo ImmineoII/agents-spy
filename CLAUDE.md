@@ -59,11 +59,12 @@ Session state comes from hooks that write one word to `data/state/<session>`, co
 | `orio.js`, `orio.css` | Orio: artwork, constellations, flares, motion and look. Its class names start with `or-` |
 | `muna.js`, `muna-plans.js`, `muna.css` | Muna the Mangaka: artwork, traced outlines of its pictures, ink lines, motion and look. Its class names start with `mu-` |
 | `cats.js`, `cats-plans.js`, `cats.css` | Crazy and cats: artwork, traced outlines of its pictures, yarn, motion and look. Its class names start with `cc-` |
+| `neon.js`, `neon.css` | Neon Grid: artwork, light bikes, disc, motion and look. Its class names start with `ne-` |
 | `style.css`, `egypt.css`, `orchestra.css` | Base and Default look; layout shared by illustrated themes plus Egypt; Orchestra |
 
 - The page polls `/api/state` every 1.5 s and redraws the board, so nodes do not last. Anything that moves must take its position
   from the clock or from state kept outside the DOM, or it jumps at every redraw.
-- Boxes are measured at rest: clear their `translate` first (see `drawWhips`, `drawStaves`, `drawRails`, `drawLights`, `drawChart`, `drawStars`, `drawInk`, `drawYarn`).
+- Boxes are measured at rest: clear their `translate` first (see `drawWhips`, `drawStaves`, `drawRails`, `drawLights`, `drawChart`, `drawStars`, `drawInk`, `drawYarn`, `drawTracks`).
 
 ## Themes
 
@@ -112,6 +113,7 @@ event of its own. It can be purely visual, like a conductor's baton that flies o
 | Orchestra | The baton slips away, spins over the players and comes back, without words |
 | Muna the Mangaka | A drawn page is torn in half in front of the session, without words |
 | Crazy and cats | Tissam swings a feather on a fishing rod at a cat, with words and an answer; or a cat pushes a jar of cream off the sofa, without words |
+| Neon Grid | The boss throws a disc of light, which bounces off another card and hits a program, with words and an answer |
 
 - `figure(role, state, look)` draws boss 0 to 3 or worker 0 to 11. `cast()` in `app.js` hands out the numbers, so that the sessions of a
   project and the agents of a session only repeat once all have been used; a theme never picks by id itself. A theme with `lead: true`

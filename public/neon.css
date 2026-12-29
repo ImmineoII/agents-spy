@@ -79,6 +79,8 @@
 .ne-port { fill: var(--bg); stroke: light-dark(#0092b0, #7fe9ff); stroke-width: 1.6; } .ne-run:not(.working) .ne-port { stroke: light-dark(#8a9da6, #5b707b); }
 .ne-hull { fill: light-dark(#14262f, #16303c); stroke: light-dark(#0092b0, #7fe9ff); stroke-width: 1; } .ne-wheel { fill: light-dark(#e8f6fa, #0a151b); stroke: light-dark(#17b9da, #c4f6ff); stroke-width: 1.8; }
 @container board (min-width: 600px) { [data-theme=neon] .tree > .box.session { align-self: center; } }
+/* the disc that the boss throws */
+.ne-disc-body { fill: light-dark(#d9f3f9, #0f2a35); } .ne-disc-edge { fill: none; stroke: light-dark(#0092b0, #7fe9ff); stroke-width: 3; } .ne-disc-hole { fill: var(--bg); stroke: light-dark(#0092b0, #7fe9ff); stroke-width: 1.2; } .ne-bits { fill: light-dark(#0fb0d2, #c4f6ff); }
 /* small talk (banter.js) */
 [data-theme=neon] .bubble { background: #0f2a35; color: #dff8ff; border-color: #4fcbe4; border-radius: 4px; } [data-theme=neon] .bubble::after { border-color: inherit; }
 [data-theme=neon] .bubble.worker { background: #e0f4f0; color: #0c3029; border-color: #3fa88a; }
