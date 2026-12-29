@@ -16,6 +16,7 @@
   --note: light-dark(#fdf8dd, #2a281b);
   --note-line: light-dark(#e9dfae, #4b4628);
   --note-ink: light-dark(#6b5a10, #e6d483);
+  --urgent: light-dark(#ffcfc7, #56231d); --urgent-ink: light-dark(#a01f13, #ffb5a9); /* an urgent note */
   --term: #101312;
   --terminal: "Cascadia Mono", ui-monospace, Menlo, Consolas, monospace;
   --mono: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
@@ -185,6 +186,8 @@ svg { width: 16px; height: 16px; fill: currentColor; flex: none; display: block;
 .note .icon:hover { background: var(--note-line); }
 .note .text { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow-y: auto; }
 .note button.small { padding: 3px 10px; }
+:root .box.note.urgent { --note: var(--urgent); --note-ink: var(--urgent-ink); --note-line: color-mix(in srgb, var(--urgent-ink) 28%, var(--urgent)); --dim: color-mix(in srgb, var(--ink) 82%, var(--urgent)); }
+.note.urgent .row strong, .note.urgent .icon[title^=Not] { color: var(--urgent-ink); opacity: 1; }
 .empty { max-width: 46ch; padding: 40px 0; display: grid; gap: 12px; justify-items: start; }
 
 /* terminals */

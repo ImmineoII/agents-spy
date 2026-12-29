@@ -15,6 +15,7 @@
   --needs-bg: light-dark(#fff3cf, #37301f);
   --bad: light-dark(#6a3fb0, #c3a2ff);
   --note: light-dark(#ffffff, #ffffff); --note-line: light-dark(#d9d5e2, #d9d5e2); --note-ink: #c91c5b;
+  --urgent: #ff9dbd; --urgent-ink: #800a36; /* the magenta ink */
   --term: #191622;
   --link-y: 38px;
   --display: "Bangers", Impact, "Arial Black", sans-serif;
@@ -41,6 +42,7 @@
 [data-theme=muna] .box.agent::after { inset: -2px; border: 21px solid transparent; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='62' height='62' viewBox='-1 -1 62 62'%3E%3Crect x='.5' y='.5' width='59' height='59' fill='none' stroke='%238a8594'/%3E%3Crect x='7' y='7' width='46' height='46' fill='none' stroke='%235fa5dc' stroke-width='1.400'/%3E%3Cg id='a'%3E%3Cpath fill='none' stroke='%235fa5dc' stroke-width='1.400' d='M1 11.500h6M11.500 1v6M1 3.500h2.500v-2.500'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(90 30 30)'/%3E%3Cuse href='%23a' transform='rotate(180 30 30)'/%3E%3Cuse href='%23a' transform='rotate(270 30 30)'/%3E%3C/svg%3E") 21 / 21px round; }
 [data-theme=muna] .box.note { border: 3px solid #16141a; border-radius: 40px 48px 44px 50px / 44px 38px 48px 40px; padding: 18px 20px 22px 26px; background: var(--note); box-shadow: 0 0 0 1.500px light-dark(#0000, #f6f1ea); margin-bottom: 22px; }
 [data-theme=muna] .box.note::after { inset: auto auto -26px 46px; width: 36px; height: 27px; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='27'%3E%3Cpath d='M4 0Q9 14 2 24Q24 19 32 0Z' fill='%23fff'/%3E%3Cpath d='M4 2.500Q9 14 2 24Q24 19 32 2.500' fill='none' stroke='%2316141a' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat; }
+[data-theme=muna] .box.note.urgent::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='27'%3E%3Cpath d='M4 0Q9 14 2 24Q24 19 32 0Z' fill='%23ff9dbd'/%3E%3Cpath d='M4 2.500Q9 14 2 24Q24 19 32 2.500' fill='none' stroke='%2316141a' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 
 /* status */
 .mark.mu-drawing { height: 19px; } .mu-drawing .mu-stroke { color: var(--ink); stroke-dasharray: 34; animation: mu-write 2.400s linear infinite; animation-delay: var(--sync, 0s); } .mu-nib { color: var(--accent); animation: mu-hand 2.400s linear infinite; animation-delay: var(--sync, 0s); }

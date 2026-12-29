@@ -15,6 +15,7 @@
   --needs-bg: light-dark(#fdf1d6, #2e2616);
   --bad: light-dark(#a3174f, #ff93a8);
   --note: light-dark(#fbf6e4, #efe9d8); --note-line: light-dark(#ddd3b2, #c9bf9f); --note-ink: #7a3220;
+  --urgent: #ff9f78; --urgent-ink: #7d1c06; /* a hot flame */
   --term: #131314;
   --link-y: 34px;
   --display: Oswald, "Arial Narrow", Impact, system-ui, sans-serif;

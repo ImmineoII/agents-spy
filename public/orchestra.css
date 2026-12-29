@@ -15,6 +15,7 @@
   --needs-bg: light-dark(#fdeadd, #371b17);
   --bad: light-dark(#a3174f, #ff93a8);
   --note: light-dark(#fbf3df, #f1e4cf); --note-line: light-dark(#e2cfa8, #cfb894); --note-ink: #7a3a2e;
+  --urgent: #eda2a6; --urgent-ink: #74102a; /* the velvet of the curtain */
   --term: #150c10;
   --link-y: 34px;
   --display: Playfair, "Playfair Display", Didot, "Bodoni MT", Georgia, serif;

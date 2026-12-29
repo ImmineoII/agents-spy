@@ -15,6 +15,7 @@
   --needs-bg: light-dark(#fdf2d8, #2a2720);
   --bad: light-dark(#8d2a86, #f0a0e0);
   --note: light-dark(#fbf3df, #f0e6cf); --note-line: light-dark(#dccfa9, #c9b88f); --note-ink: #8a2a22;
+  --urgent: #f5a19a; --urgent-ink: #821010; /* ribbon red */
   --term: #0f1524;
   --link-y: 34px;
   --display: "Mountains of Christmas", "Palatino Linotype", Georgia, serif;

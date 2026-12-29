@@ -15,6 +15,7 @@
   --needs-bg: light-dark(#fdf0d6, #2f2a20);
   --bad: light-dark(#b3242e, #ff9296);
   --note: light-dark(#ffef9e, #f4e28c); --note-line: light-dark(#dcc658, #c4ae4d); --note-ink: #6b5608;
+  --urgent: #ff9fc2; --urgent-ink: #7f0c3d; /* the pink sticky note */
   --term: #17181d;
   --link-y: 34px;
   --display: "Comic Neue", "Comic Sans MS", "Trebuchet MS", sans-serif;
@@ -51,7 +52,7 @@
 [data-theme=corporate] .box.agent::after { inset: -2px; border: 21px solid transparent; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='62' height='62' viewBox='-1 -1 62 62'%3E%3Crect x='1.25' y='1.25' width='57.5' height='57.5' rx='10.75' fill='none' stroke='%233c6fd1' stroke-width='2.5'/%3E%3Cpath fill='%233c6fd1' d='M0 14V12A12 12 0 0 1 12 0H48A12 12 0 0 1 60 12V14Z'/%3E%3C/svg%3E") 21 / 21px round; }
 [data-theme=corporate] .box.agent::before { content: ""; position: absolute; inset: 3px auto auto calc(50% - 18px); width: 36px; height: 6px; border-radius: 4px; background: var(--bg); }
 [data-theme=corporate] .box.note { border-radius: 2px; }
-[data-theme=corporate] .box.note::after { inset: -9px auto auto 58%; width: 11px; height: 30px; border: 2px solid #7f8b9d; border-radius: 6px; rotate: 6deg; background: linear-gradient(#7f8b9d 0 0) 50% 100% / 2px 17px no-repeat; }
+[data-theme=corporate] .box.note::after { inset: -9px auto auto 44%; width: 11px; height: 30px; border: 2px solid #7f8b9d; border-radius: 6px; rotate: 6deg; background: linear-gradient(#7f8b9d 0 0) 50% 100% / 2px 17px no-repeat; }
 
 /* status */
 .co-loading { color: var(--work); height: 17px; } .mark.co-loading path { stroke: currentColor; stroke-width: 2.6; } .co-spin { transform-origin: 11px 11px; animation: co-turn 1s steps(8) infinite; animation-delay: var(--sync, 0s); }

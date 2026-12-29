@@ -43,13 +43,13 @@ const TERMINAL = {
   muna: { background: '#191622', foreground: '#f6f1ea', cursor: '#ff7fa9', selectionBackground: '#4a3a5c' },
   cats: { background: '#231a2b', foreground: '#fbeee4', cursor: '#ff8fb3', selectionBackground: '#5a3f5f' },
 };
-/** Claude Code puts colour 236, a grey, behind the messages you sent. Here it is a lighter shade of the theme's background. */
-const SENT = 236;
+/** Claude Code puts two greys behind text: 236 for the messages you sent, 237 for a section you expanded. Here both are a lighter shade of the theme's background. */
+const GREYS = [236, 237];
 const lighter = (back, front, part) => `#${[1, 3, 5].map((i) => { const [a, b] = [back, front].map((c) => parseInt(c.slice(i, i + 2), 16)); return Math.round(a + (b - a) * part).toString(16).padStart(2, '0'); }).join('')}`;
 function termTheme() {
   const theme = TERMINAL[root.dataset.theme] ?? { background: '#101312', foreground: '#e4eae7', cursor: '#63bda6', selectionBackground: '#35544c' };
   const extendedAnsi = []; // colours 16 to 255; the ones left out stay as they are
-  extendedAnsi[SENT - 16] = lighter(theme.background, theme.foreground, 0.15);
+  for (const n of GREYS) extendedAnsi[n - 16] = lighter(theme.background, theme.foreground, 0.15);
   return { ...theme, extendedAnsi };
 }
 function setTheme(name) {
@@ -121,6 +121,7 @@ const ICONS = { // 24x24, filled, even-odd so inner shapes are holes
   bell: 'M12 2a1.500 1.500 0 0 1 1.500 1.500v.700A6 6 0 0 1 18 10v5l2 2.500V19H4v-1.500L6 15v-5a6 6 0 0 1 4.500-5.800v-.700A1.500 1.500 0 0 1 12 2Z M9.500 20.300h5a2.500 2.500 0 0 1-5 0Z',
   again: 'M12 4.500a7.500 7.500 0 0 1 5.600 2.500L20.500 4v7h-7l2.700-2.700A5.500 5.500 0 1 0 17.300 13.500h2.100A7.500 7.500 0 1 1 12 4.500Z',
   play: 'M7 4.500L19.500 12 7 19.500Z',
+  flag: 'M5 2h2v1.2h12.5L16.3 8l3.2 4.800H7V22H5Z',
   trash: 'M9 3h6l1 2h4v2H4V5h4Z M5.5 8.5h13L17.6 21H6.4Z M9 11v7.5h1.6V11Z M13.4 11v7.5H15V11Z',
   user: 'M16.5 7.5a4.5 4.5 0 1 0-9 0 4.5 4.5 0 1 0 9 0Z M3.5 21c0-4.6 3.6-7.5 8.5-7.5s8.5 2.900 8.5 7.500Z',
   // The same person in a suit: open collar with a tie.
@@ -824,8 +825,9 @@ const iconButton = (name, label, onclick, props = {}) =>
   h('button', { class: 'icon', title: label, 'aria-label': label, onclick, ...props }, icon(name));
 
 function noteBox(p, n) {
-  const el = h('article', { class: 'box note' },
-    h('div', { class: 'row' }, badge('pencil', 'Note'), h('strong', { class: 'grow' }, 'Note'),
+  const el = h('article', { class: `box note${n.urgent ? ' urgent' : ''}`, 'data-keep': '' },
+    h('div', { class: 'row' }, badge('pencil', 'Note'), h('strong', { class: 'grow' }, n.urgent ? 'Urgent' : 'Note'),
+      iconButton('flag', n.urgent ? 'Not urgent any more' : 'Mark as urgent', act(() => api('PATCH', `/projects/${p.id}/notes/${n.id}`, { urgent: !n.urgent }))),
       copyButton(n.text, 'Copy note', 'icon'),
       iconButton('edit', 'Edit note', () => editNote(p, n, el)),
       iconButton('trash', 'Delete note', act(async () => {
@@ -866,7 +868,7 @@ function editNote(p, n, el) {
     if (e.key === 'Escape') close();
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) finish();
   });
-  const editor = h('article', { class: 'box note editing' },
+  const editor = h('article', { class: `box note editing${n?.urgent ? ' urgent' : ''}`, 'data-keep': '' },
     h('div', { class: 'row' }, badge('pencil', 'Note'), h('strong', { class: 'grow' }, n ? 'Edit note' : 'Add note'),
       h('button', { class: 'primary small', onmousedown: (e) => e.preventDefault(), onclick: finish }, 'Save')),
     input,
@@ -1136,7 +1138,7 @@ grip.addEventListener('keydown', (e) => {
   setShare(share + step, true);
 });
 
-// Clicking outside the panel closes it, unless that click opens another chat.
+// Clicking outside the panel closes it, unless that click opens another chat or is on something with data-keep, such as a note.
 let pressedAt = null; // { outside, hash } when the button went down, so selecting text out of the chat does not count
 const isOutside = (e) => !e.composedPath().some((n) => n === page || n.matches?.('dialog, [popover], #bar button, [data-keep]'));
 addEventListener('pointerdown', (e) => { pressedAt = { outside: isOutside(e), hash: location.hash }; }, true);

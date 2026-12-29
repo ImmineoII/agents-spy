@@ -15,6 +15,7 @@
   --needs-bg: light-dark(#fde2b4, #38304a);
   --bad: light-dark(#b3263c, #ff929c);
   --note: light-dark(#fdf0b8, #f1e19b); --note-line: light-dark(#dcc668, #bfa950); --note-ink: #655209;
+  --urgent: #ff9c6e; --urgent-ink: #742004; /* a red giant */
   --term: #10183a;
   --link-y: 34px;
   --display: Orbitron, "Eurostile", "Trebuchet MS", sans-serif;

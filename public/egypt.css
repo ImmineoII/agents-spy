@@ -15,6 +15,7 @@
   --needs-bg: light-dark(#fcebe0, #2a1f1d);
   --bad: light-dark(#9b2f3f, #ee9aa4);
   --note: light-dark(#f3e6c8, #e8dcc0); --note-line: light-dark(#dcc798, #cbb88f); --note-ink: #6d5222;
+  --urgent: #f0a07c; --urgent-ink: #74200c; /* carnelian */
   --term: #0c1417;
   --link-y: 34px;
   --display: Marcellus, "Palatino Linotype", Palatino, Georgia, serif;

@@ -538,7 +538,8 @@ const routes = [
   }],
   ['PATCH', '/api/projects/:pid/notes/:nid', async ({ pid, nid }, b) => {
     const note = find(find(db.projects, pid, 'Project').notes, nid, 'Note');
-    note.text = noteText(b.text);
+    if (b.text !== undefined || b.urgent === undefined) note.text = noteText(b.text);
+    if (b.urgent !== undefined) note.urgent = b.urgent === true;
     save();
     return note;
   }],

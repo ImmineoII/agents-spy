@@ -36,7 +36,7 @@ The demo is made up: it uses no tokens and touches no files.
 - **Restart.** The round arrow at the top restarts Agents Spy itself, for example after an update. Sessions keep running.
 - **Skills.** The skills, MCP servers, plugins and agents Claude can use in the project, and which are off or need you to sign in.
   It only reads: servers are not started, and their keys and commands are not shown.
-- **Notes.** Boxes you can write, edit and copy on the board.
+- **Notes.** Boxes you can write, edit and copy on the board. The flag marks one as urgent, in a colour from the theme.
 - **Overview.** A box per project. Drag one to change the order, also in the projects menu and the strip.
 - **Project strip.** All your projects at a glance, with what needs an answer from you.
 - **Sound.** One plays when a session needs an answer, another when it has finished and is idle, also with the page in the

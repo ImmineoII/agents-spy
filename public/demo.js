@@ -121,7 +121,7 @@ function history(all) {
 
 // ---------- the answers ----------
 const project = { id: DEMO, name: 'Demo', path: 'Made up, no folder', demo: true, createdAt: T0, missing: false, git: { branch: 'main', changes: 2, lastCommit: { at: LOG[0].at, subject: LOG[0].subject } }, notes: [
-  { id: 'demo-n1', text: 'This project is made up. Click anything: nothing here is real, and it costs no tokens.' }, { id: 'demo-n2', text: 'Before the release:\n- test the card form on a phone\n- ask Grace about refunds' }] };
+  { id: 'demo-n1', text: 'This project is made up. Click anything: nothing here is real, and it costs no tokens.' }, { id: 'demo-n2', text: 'Before the release:\n- test the card form on a phone\n- ask Grace about refunds', urgent: true }] };
 const fail = (m) => { throw new Error(m); };
 const TOOLBOX = { seen: true,
   skills: [{ name: 'review', about: 'Review the latest changes', from: 'project' }, { name: 'release-notes', about: 'Write the notes for a release from its commits', from: 'user' }, { name: 'design:critique', about: 'Look at a page the way a designer would', from: 'plugin' }, { name: 'init', about: 'Write a CLAUDE.md for this folder', from: 'builtin' }],
@@ -167,7 +167,7 @@ const routes = [
   ['GET', /^\/projects\/demo\/git\/changes$/, (_, q) => ({ text: q.get('file') === FILES[0].path ? `@@ -3,3 +3,3 @@\n${DIFF}` : '@@ -0,0 +1,3 @@\n+export function Checkout() {\n+  return <Summary cart={useCart()} />;\n+}' })],
   ['POST', /^\/projects\/demo\/sessions$/, () => { const s = { id: `demo-new${++count}`, title: 'New session', state: 'starting', home: 'idle', createdAt: Date.now(), rate: 0, base: 0, chat: [], settings: { model: 'Opus 5.6', effort: 'high' }, permissionMode: 'auto' }; sessions.push(s); after(s, [2500, () => settle(s, '')]); return shown(s); }],
   ['POST', /^\/projects\/demo\/notes$/, (_, q, b) => { const n = { id: `demo-n${++count}x`, text: b.text }; project.notes = [...project.notes, n]; return n; }],
-  ['PATCH', /^\/projects\/demo\/notes\/([\w-]+)$/, ([id], q, b) => { project.notes = project.notes.map((n) => (n.id === id ? { ...n, text: b.text } : n)); return { id, text: b.text }; }],
+  ['PATCH', /^\/projects\/demo\/notes\/([\w-]+)$/, ([id], q, b) => { project.notes = project.notes.map((n) => (n.id === id ? { ...n, ...b } : n)); return project.notes.find((n) => n.id === id); }],
   ['DELETE', /^\/projects\/demo\/notes\/([\w-]+)$/, ([id]) => { project.notes = project.notes.filter((n) => n.id !== id); return {}; }],
   ['GET', /^\/sessions\/(demo-[\w]+)\/chat$/, ([id], q) => {
     const s = find(id);

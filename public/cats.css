@@ -15,6 +15,7 @@
   --needs-bg: light-dark(#ffedc4, #46351f);
   --bad: light-dark(#b3261e, #ff9a8c);
   --note: light-dark(#ffffff, #ffffff); --note-line: light-dark(#cfe6dd, #cfe6dd); --note-ink: #b92f64;
+  --urgent: #ff9f9a; --urgent-ink: #821030; /* coral nail polish */
   --term: #231a2b;
   --link-y: 40px;
   --display: "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif;
