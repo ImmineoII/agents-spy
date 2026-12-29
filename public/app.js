@@ -9,6 +9,7 @@ import { corporate, drawChart } from '/corporate.js';
 import { drawStars, orio } from '/orio.js';
 import { drawInk, muna } from '/muna.js';
 import { cats, drawYarn } from '/cats.js';
+import { drawTracks, neon } from '/neon.js';
 import { demoAnswer, withDemo } from '/demo.js';
 import { createChat } from '/chat.js';
 import { createGit } from '/git.js';
@@ -26,10 +27,10 @@ let data = { projects: [], sessions: [] };
 let loaded = false;
 
 // ---------- themes ----------
-const THEMES = { plain: 'Default', egypt: 'Egypt', orchestra: 'Orchestra', kitchen: "Hell's Kitchen", santa: "Santa's Workshop", corporate: 'Corporate Inc', orio: 'Orio', muna: 'Muna the Mangaka', cats: 'Crazy and cats' }; // data-theme in the styles -> its name in the menu
+const THEMES = { plain: 'Default', egypt: 'Egypt', orchestra: 'Orchestra', kitchen: "Hell's Kitchen", santa: "Santa's Workshop", corporate: 'Corporate Inc', orio: 'Orio', muna: 'Muna the Mangaka', cats: 'Crazy and cats', neon: 'Neon Grid' }; // data-theme in the styles -> its name in the menu
 const root = document.documentElement;
 root.dataset.theme = Object.hasOwn(THEMES, localStorage.getItem('theme')) ? localStorage.getItem('theme') : 'egypt';
-const ART = { egypt, orchestra, kitchen, santa, corporate, orio, muna, cats }; // the illustrated themes: their pictures and words
+const ART = { egypt, orchestra, kitchen, santa, corporate, orio, muna, cats, neon }; // the illustrated themes: their pictures and words
 const art = () => ART[root.dataset.theme];
 const showTheme = () => { root.toggleAttribute('data-art', !!art()); };
 showTheme();
@@ -42,6 +43,7 @@ const TERMINAL = {
   orio: { background: '#10183a', foreground: '#f7efdc', cursor: '#ffc06a', selectionBackground: '#3a4c8a' },
   muna: { background: '#191622', foreground: '#f6f1ea', cursor: '#ff7fa9', selectionBackground: '#4a3a5c' },
   cats: { background: '#231a2b', foreground: '#fbeee4', cursor: '#ff8fb3', selectionBackground: '#5a3f5f' },
+  neon: { background: '#05090d', foreground: '#e4f3f8', cursor: '#72dcf5', selectionBackground: '#1f4656' },
 };
 /** Claude Code puts two greys behind text: 236 for the messages you sent, 237 for a section you expanded. Here both are a lighter shade of the theme's background. */
 const GREYS = [236, 237];
@@ -815,7 +817,7 @@ function renderLive(p) {
   queueMicrotask(decorate); // once the board is on the page, before it is painted
 }
 const banter = createBanter(live);
-function decorate() { drawWhips(live); drawStaves(live); drawRails(live); drawLights(live); drawChart(live); drawStars(live); drawInk(live); drawYarn(live); banter.place(); }
+function decorate() { drawWhips(live); drawStaves(live); drawRails(live); drawLights(live); drawChart(live); drawStars(live); drawInk(live); drawYarn(live); drawTracks(live); banter.place(); }
 new ResizeObserver(() => decorate()).observe($('#view')); // the boxes move when the board gets wider or narrower
 new ResizeObserver(decorate).observe(live);
 
