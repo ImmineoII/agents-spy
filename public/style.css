@@ -472,6 +472,8 @@ button.stop { background: #b3372f; border-color: #b3372f; color: #fff; font-weig
 .dropdown .listen { flex: none; justify-content: center; width: 34px; padding: 8px 0; } .dropdown .listen svg { width: 14px; height: 14px; fill: var(--accent); }
 .soundpick { flex: none; display: inline-flex; align-items: center; padding-inline: 9px; } .soundpick svg { width: 17px; height: 17px; fill: var(--accent); }
 .soundpick + .restart { margin-left: 0; } .restart.busy svg { animation: turning 1s linear infinite; } @keyframes turning { to { rotate: 360deg; } } @media (prefers-reduced-motion: reduce) { .restart.busy svg { animation: none; } }
+.overview { flex: none; display: inline-flex; align-items: center; padding-inline: 9px; } .overview svg { width: 17px; height: 17px; fill: var(--accent); } .overview[aria-current] { background: var(--sunk); }
+@media (min-width: 821px) and (max-width: 1240px) { .addproject span { display: none; } .addproject::before { content: '+'; font-size: 18px; line-height: 1; } } /* room for the meters */
 .soundpick.off svg { fill: var(--dim); opacity: .55; }
 #themes { width: 170px; } .themepick { display: flex; align-items: center; gap: 9px; }
 .facts { display: flex; flex-wrap: wrap; min-width: 0; color: var(--dim); } .facts > * { white-space: nowrap; } .facts > :not(:last-child)::after { content: "·"; margin: 0 5px; } .facts > .kind { max-width: 100%; color: var(--ink); }

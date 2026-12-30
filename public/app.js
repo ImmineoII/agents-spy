@@ -125,6 +125,7 @@ const ICONS = { // 24x24, filled, even-odd so inner shapes are holes
   edit: 'M4 4h9v2H6v12h12v-7h2v9H4Z M9.300 14.700l.9-3.700 8.500-8.500 2.800 2.800-8.500 8.500Z', // a pencil writing on a page
   bell: 'M12 2a1.500 1.500 0 0 1 1.500 1.500v.700A6 6 0 0 1 18 10v5l2 2.500V19H4v-1.500L6 15v-5a6 6 0 0 1 4.500-5.800v-.700A1.500 1.500 0 0 1 12 2Z M9.500 20.300h5a2.500 2.500 0 0 1-5 0Z',
   again: 'M12 4.500a7.500 7.500 0 0 1 5.600 2.500L20.500 4v7h-7l2.700-2.700A5.500 5.500 0 1 0 17.300 13.500h2.100A7.500 7.500 0 1 1 12 4.500Z',
+  boxes: 'M3 3h8v8H3Z M13 3h8v8h-8Z M3 13h8v8H3Z M13 13h8v8h-8Z', // the overview: a box per project
   play: 'M7 4.500L19.500 12 7 19.500Z',
   flag: 'M5 2h2v1.2h12.5L16.3 8l3.2 4.800H7V22H5Z',
   trash: 'M9 3h6l1 2h4v2H4V5h4Z M5.5 8.5h13L17.6 21H6.4Z M9 11v7.5h1.6V11Z M13.4 11v7.5H15V11Z',
@@ -551,7 +552,8 @@ function renderBar(current) {
     h('button', { class: 'picker', popovertarget: 'projects', 'aria-label': `Projects, showing ${current?.name || 'Overview'}` },
       h('span', { class: 'clip grow' }, current?.name || 'Overview'), current?.demo && demoTag(),
       h('span', { class: 'chevron', 'aria-hidden': 'true' })),
-    h('button', { class: 'primary', onclick: addProject }, 'Add project'),
+    h('button', { class: 'overview', 'aria-current': !current && 'page', title: 'Overview of all projects', 'aria-label': 'Overview', onclick: () => go() }, icon('boxes')),
+    h('button', { class: 'primary addproject', title: 'Add project', 'aria-label': 'Add project', onclick: addProject }, h('span', {}, 'Add project')),
     h('div', { class: 'usages' },
       gauges,
       usageMeter('5h', '5-hour', data.usage?.five_hour, 5),

@@ -42,6 +42,7 @@ The demo is made up: it uses no tokens and touches no files.
   It only reads: servers are not started, and their keys and commands are not shown.
 - **Notes.** Boxes you can write, edit and copy on the board. The flag marks one as urgent, in a colour from the theme.
 - **Overview.** A box per project. Drag one to change the order, also in the projects menu and the strip.
+  The button with four squares, left of **Add project**, brings you back here.
 - **Project strip.** All your projects at a glance, with what needs an answer from you.
 - **Sound.** One plays when a session needs an answer, another when it has finished and is idle, also with the page in the
   background. The bell in the header has twelve to listen to and choose from for each, or none. Browsers allow it only after a first click or key press on the page.
