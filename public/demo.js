@@ -129,7 +129,7 @@ function history(all) {
 }
 
 // ---------- the answers ----------
-const project = { id: DEMO, name: 'Demo', path: 'Made up, no folder', demo: true, createdAt: T0, missing: false, git: { branch: 'main', changes: 2, lastCommit: { at: LOG[0].at, subject: LOG[0].subject } }, notes: [
+const project = { id: DEMO, name: 'Demo', path: 'Made up, no folder', demo: true, createdAt: T0, missing: false, backlog: { taken: YADS.batches.flatMap((b) => b.features).length, total: 12 }, git: { branch: 'main', changes: 2, lastCommit: { at: LOG[0].at, subject: LOG[0].subject } }, notes: [
   { id: 'demo-n1', text: 'This project is made up. Click anything: nothing here is real, and it costs no tokens.' }, { id: 'demo-n2', text: 'Before the release:\n- test the card form on a phone\n- ask Grace about refunds', urgent: true }] };
 const fail = (m) => { throw new Error(m); };
 const TOOLBOX = { seen: true,

@@ -24,7 +24,7 @@ A second copy that leaves the user's projects and sessions alone:
 | `start.js` | What `npm start` runs: keeps `server.js` running through a restart. A change here needs a new `npm start` |
 | `server.js` | HTTP API, storage (`data/agents-spy.json`), tmux sessions, terminal sockets |
 | `activity.js` | Finds running sessions (`claude agents --json`) and reads Claude's transcripts: chats, agents, activity, model and effort. Remote Control is on while Claude's `sessions/<pid>.json` has a `bridgeSessionId` |
-| `yads.js` | The run of `/yads:implements` in a project: its batches and features, from the Markdown records YADS keeps in `.project/worktrees`, and which session does it, from the transcript. A run lasts until its records say merged or are cleaned up, not until its claim is released. Only reads |
+| `yads.js` | The run of `/yads:implements` in a project: its batches and features, from the Markdown records YADS keeps in `.project/worktrees`, and which session does it, from the transcript. A run lasts until its records say merged or are cleaned up, not until its claim is released. Also counts the backlog: features picked up by a run, of all that are active. Only reads |
 | `screen.js` | Reads Claude's terminal screen, to turn its questions and menus into buttons |
 | `git.js` | Read-only git: graph, commit, changes, state of each file |
 | `skills.js`, `tokens.js`, `stones.js`, `system.js` | Skills list, token counts, tokens per project for the banner, CPU/GPU/memory |

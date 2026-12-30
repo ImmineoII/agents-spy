@@ -22,6 +22,7 @@ The demo is made up: it uses no tokens and touches no files.
   Sessions started in another terminal appear too, with a dashed border: read along, copy them, or move them here.
 - **YADS.** While a session builds features with `/yads:implements` of the YADS plugin, a card above it lists the batches of that
   run and the features in each, in three colours: waiting, ongoing and done. Click it for the name of each batch and feature, and click a feature for its description. It stays until the run is merged. It only reads the records YADS keeps in `.project/worktrees`.
+  Right of **Add note**, **Backlog: 4/7** says that runs have picked up 4 of the 7 features that are not merged yet, or that it is empty.
 - **Remote control.** A small phone on a session's card, and in its panel, shows that Claude Code's Remote Control is on for it.
 - **Portraits.** Click the picture of a session or an agent to give it another look. Your browser remembers it.
 - **Claude's terminal.** Click a session to open its real terminal in a panel over the board.

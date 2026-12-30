@@ -764,6 +764,7 @@ function toolbar(p) {
     h('button', { class: 'withicon', disabled: p.missing, title: 'The folders and files of this project', onclick: () => go(p.id, 'files') }, icon('folder'), 'Files'),
     h('button', { class: 'withicon', disabled: p.missing, title: 'Skills, MCP servers, plugins and agents Claude can use here', onclick: () => go(p.id, 'skills') }, icon('spark'), 'Skills'),
     h('button', { class: 'withicon', onclick: () => editNote(p) }, icon('pencil'), 'Add note'),
+    p.backlog && h('span', { class: 'yadscount', title: p.backlog.total ? `YADS backlog: ${p.backlog.taken} of ${plural(p.backlog.total, 'feature')} picked up by a run` : 'No features in the YADS backlog' }, 'Backlog: ', h('b', {}, p.backlog.total ? `${p.backlog.taken}/${p.backlog.total}` : 'empty')),
     p.missing && h('span', { style: 'color:var(--bad)' }, `Folder is missing: ${p.path}`),
     p.demo ? h('span', { class: 'dim right' }, 'An example: nothing here is real') : h('button', { class: 'withicon right', onclick: () => editProject(p) }, icon('cog'), 'Settings'),
     art() && bannerButton(p));

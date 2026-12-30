@@ -178,6 +178,7 @@ svg { width: 16px; height: 16px; fill: currentColor; flex: none; display: block;
 
 /* board */
 .toolbar { margin-bottom: 20px; }
+.yadscount { padding: 3px 0 3px 12px; margin-left: 4px; border-left: 1px solid var(--line); color: var(--dim); white-space: nowrap; } .yadscount b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .toolbar .right { margin-left: auto; }
 .canvas { display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: flex-start; }
 .live, .notes { display: contents; }

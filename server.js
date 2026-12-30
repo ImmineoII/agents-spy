@@ -16,7 +16,7 @@ import { toolbox } from './toolbox.js';
 import { create, listFolder, readFile } from './files.js';
 import { iconFile } from './icons.js';
 import { agentChat, inspect, messages, runningSessions, transcript, transcriptDir } from './activity.js';
-import { implementing } from './yads.js';
+import { backlogOf, implementing } from './yads.js';
 import * as repo from './git.js';
 import { STATE_FILE_VAR, moveData, moveSessions } from './rename.js';
 
@@ -181,6 +181,10 @@ async function liveSessions() {
     } catch (e) { console.error(`YADS records of ${project.name}: ${e.message}`); } // never a reason to lose the board
   }
   return sessions;
+}
+
+function backlog(project) {
+  try { return backlogOf(project.path); } catch (e) { console.error(`YADS backlog of ${project.name}: ${e.message}`); return null; }
 }
 
 // `from` is set only by openExternal: { copy, cwd }.
@@ -486,7 +490,7 @@ const routes = [
     return {
       sessions,
       usage: usage(),
-      projects: db.projects.map((p, i) => ({ ...p, git: gits[i], terminal: terminals.has(terminalId(p)), stones: stones(p.id, transcriptDir(p.path)), missing: !fs.existsSync(p.path) })),
+      projects: db.projects.map((p, i) => ({ ...p, git: gits[i], terminal: terminals.has(terminalId(p)), stones: stones(p.id, transcriptDir(p.path)), backlog: backlog(p), missing: !fs.existsSync(p.path) })),
     };
   }],
   ['GET', '/api/system', async () => systemLoad()],

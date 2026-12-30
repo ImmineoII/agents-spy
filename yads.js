@@ -46,7 +46,7 @@ const readClaim = (t) => {
 const readRun = (t) => { const groups = table(t, 'group', 'ids', 'state').map((r) => ({ name: cut(r.group, 80), ids: idsIn(r.ids), state: word(r.state) })); return { empty: !groups.length, state: word(field(t, 'state')), groups }; };
 const readBatch = (t) => { const features = table(t, 'feature', 'state').flatMap((r) => { const [id] = idsIn(r.feature); return id ? [{ id, state: word(r.state) }] : []; }); return { empty: !features.length, state: word(field(t, 'state')), features }; };
 const readAhead = (t) => ({ state: word(field(t, 'state')) });
-const readBacklog = (t) => new Map(table(t, 'id', 'title').map((r) => [r.id, { title: cut(r.title, 300), blocked: word(r.status) === 'blocked', slug: /\/F\d+-([\w-]+)/.exec(r.folder || '')?.[1] }]));
+const readBacklog = (t) => new Map(table(t, 'id', 'title').map((r) => [r.id, { title: cut(r.title, 300), state: word(r.status), blocked: word(r.status) === 'blocked', slug: /\/F\d+-([\w-]+)/.exec(r.folder || '')?.[1] }]));
 
 // ---------- whose run it is ----------
 // The claim does not name its session, but that session is the one that ran YADS's script for it, as its transcript shows.
@@ -90,6 +90,33 @@ function nameOf(id, dir, places) {
   return { name: name && name[0].toUpperCase() + name.slice(1), title: known?.title || '' };
 }
 const backlog = (dir, id) => ['backlog.md', 'backlog-done.md'].map((f) => parsed(path.join(dir, '.project', 'features', f), readBacklog)?.get(id)).find(Boolean);
+
+/**
+ * How many features are in the backlog, and how many of those a run has picked up, whatever became of them there: { taken, total }.
+ * Null without YADS. An approved spec waits on the spec branch, in a worktree of its own, until it is built, so that backlog counts too.
+ * The features of a run count until it is merged, also when its branch, which may be the one checked out, has them as done already.
+ */
+export function backlogOf(dir) {
+  const home = path.join(dir, '.project', 'worktrees');
+  const read = (at, file) => parsed(path.join(at, '.project', 'features', file), readBacklog);
+  const lists = [read(path.join(home, 'spec'), 'backlog.md'), read(dir, 'backlog.md')].filter(Boolean); // the project's own row wins
+  if (!lists.length) return null;
+  const over = read(dir, 'backlog-done.md') || new Map(); // the spec branch may still have the row of one that is long done
+  const active = new Map(lists.flatMap((l) => [...l]).filter(([id]) => /^F\d+$/.test(id) && !over.has(id)));
+  for (const [id, row] of active) if (row.state === 'done') active.delete(id);
+
+  let places = [];
+  try { places = fs.readdirSync(home); } catch {} // nothing was ever built
+  const records = (start, parse) => places.filter((f) => f.startsWith(start) && /^[a-z]+(-F\d+)+\.md$/.test(f)).map((f) => parsed(path.join(home, f), parse)).filter(Boolean);
+  const runs = records('run-', readRun).map((r) => ({ state: r.state, ids: r.groups.flatMap((g) => g.ids) }));
+  const merged = new Set(runs.filter((r) => r.state === 'merged').flatMap((r) => r.ids));
+  const batches = records('batch-', readBatch).map((b) => ({ state: b.state, ids: b.features.map((f) => f.id).filter((id) => !merged.has(id)) }));
+  const claim = places.includes('implement.claim') ? parsed(path.join(home, 'implement.claim'), readClaim) : null;
+  const taken = new Set([...(claim?.ids || []), ...[...runs, ...batches].filter((r) => r.state !== 'merged').flatMap((r) => r.ids)]);
+  // A feature built on its own has no record, only its state and its worktree.
+  for (const [id, row] of active) if (row.state === 'in-progress' || places.some((name) => name.startsWith(`${id}-`))) taken.add(id);
+  return { taken: taken.size, total: new Set([...active.keys(), ...taken]).size };
+}
 
 /**
  * The runs of these sessions, as a Map from session to [{ key, step, batches: [{ name, state, word, features: [{ id, name, title, state, word }] }] }].
