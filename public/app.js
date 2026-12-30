@@ -962,20 +962,25 @@ function editNote(p, n, el) {
     try { await store(); } catch (e) { return toast(`Note not saved: ${e.message}`); }
     if (closed) return;
     close();
-    refresh();
+    refresh(true).catch(() => {}); // forced: while the editor was there, a redraw left the notes as they were
   };
   input.addEventListener('blur', () => {
     // Switching to another window also blurs: save, but keep the editor open.
-    if (document.activeElement === input) store().catch((e) => toast(`Note not saved: ${e.message}`));
-    else finish();
+    if (document.activeElement === input) return store().catch((e) => toast(`Note not saved: ${e.message}`));
+    if (!pressed) return finish();
+    // Clicked away: save now, but close after the click, as that moves the notes below and the click would miss them.
+    store().catch(() => {}); // finish tries again, and says so when it fails
+    const release = new AbortController();
+    for (const e of ['pointerup', 'pointercancel']) addEventListener(e, () => { release.abort(); setTimeout(finish); }, { capture: true, signal: release.signal });
   });
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') close();
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) finish();
   });
-  const editor = h('article', { class: `box note editing${n?.urgent ? ' urgent' : ''}`, 'data-keep': '' },
+  // A click on the box around the text is not a click away: the text keeps the focus.
+  const editor = h('article', { class: `box note editing${n?.urgent ? ' urgent' : ''}`, 'data-keep': '', onmousedown: (e) => { if (e.target !== input) e.preventDefault(); } },
     h('div', { class: 'row' }, badge('pencil', 'Note'), h('strong', { class: 'grow' }, n ? 'Edit note' : 'Add note'),
-      h('button', { class: 'primary small', onmousedown: (e) => e.preventDefault(), onclick: finish }, 'Save')),
+      h('button', { class: 'primary small', onclick: finish }, 'Save')),
     input,
     h('div', { class: 'dim small' }, 'Saves when you click away. Esc cancels.'));
   if (el) el.replaceWith(editor); else notes.prepend(editor);
