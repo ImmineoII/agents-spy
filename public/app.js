@@ -987,7 +987,10 @@ function site(p) {
   const fresh = lastStones.has(p.id) && n > lastStones.get(p.id);
   if (p.stones != null) lastStones.set(p.id, n);
   const { unit, label, counting, count, finished, rule, scene } = art();
-  return h('section', { class: 'site', 'aria-label': label }, scene(n, fresh), p.stones == null ? h('p', {}, h('strong', {}, counting))
+  const hide = () => { // the arrow in the toolbar brings it back, and does the same for the keyboard
+    if (banner && !(route().panel && !narrow.matches) && getSelection().isCollapsed) $('.bannerpick')?.click(); // with a panel open, a click here closes that
+  };
+  return h('section', { class: 'site', 'aria-label': label, title: 'Click to hide the banner', onclick: hide }, scene(n, fresh), p.stones == null ? h('p', {}, h('strong', {}, counting))
     : h('p', { title: `${rule}\nThis one has ${n % unit}, so ${unit - (n % unit)} to go.` }, h('strong', {}, count(n)), finished(Math.floor(n / unit))));
 }
 

@@ -127,7 +127,7 @@
 
 /* the landscape, fading into the page */
 /* The height follows the width, so wide windows don't crop the tops of the pyramids. */
-.site { position: relative; height: var(--tall); margin: 0 calc(-1 * var(--edge, 28px)) 6px; overflow: hidden; }
+.site { cursor: pointer; position: relative; height: var(--tall); margin: 0 calc(-1 * var(--edge, 28px)) 6px; overflow: hidden; }
 /* It stays while the board scrolls under it, unless the window is so low that little of the board would be left. */
 @media (min-height: 620px) { [data-art] .site { position: sticky; top: 0; z-index: 4; background: var(--bg); } #view:has(> .site:not(.closing)) { --stuck: var(--tall); } }
 .scene { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask: linear-gradient(transparent, #000 9%, #000 72%, transparent); mask: linear-gradient(transparent, #000 9%, #000 72%, transparent); }

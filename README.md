@@ -68,7 +68,7 @@ Choose one at the top right.
 Every theme has 4 different sessions and 12 different agents. The sessions of a project, and the agents of a session, only look alike once all
 of them are in use.
 
-The arrow at the right above the board hides the banner, and brings it back.
+A click on the banner hides it. The arrow at the right above the board does that too, and brings it back.
 
 In every theme but Default, the boss and the working agents make small talk in speech bubbles.
 
