@@ -86,6 +86,8 @@
 .whip .dust { fill: light-dark(#b08a55, #e3c795); }
 /* small talk (banter.js) */
 [data-art] .tree { position: relative; }
+/* below the card of a YADS run: room for the tallest bubble, of two lines or in some themes three, and for how far boxes move up */
+[data-art] .withbuild > .tree { margin-top: 52px; } :is([data-theme=bus], [data-theme=cats], [data-theme=corporate], [data-theme=neon]) .withbuild > .tree { margin-top: 72px; }
 .bubble { position: absolute; z-index: 3; width: max-content; max-width: 250px; padding: 8px 13px; border-radius: 14px; pointer-events: none; font-size: 13.5px; line-height: 1.35; font-weight: 550;
   background: #fbf1d9; color: #33260f; border: 1px solid #c9a961; box-shadow: 0 8px 22px -8px #0008; transform-origin: 18px 100%; animation: speak linear both; }
 .bubble::after { content: ""; position: absolute; left: 15px; bottom: -6px; width: 10px; height: 10px; background: inherit; border: solid #c9a961; border-width: 0 1px 1px 0; transform: rotate(45deg); }
