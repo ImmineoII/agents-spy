@@ -146,7 +146,7 @@ event of its own. It can be purely visual, like a conductor's baton that flies o
 
 ## Rules
 
-- **Security.** The server can run commands as the user. Keep it on 127.0.0.1, keep the `trusted()` Host/Origin check and the content
+- **Security.** The server can run commands as the user. Keep it on 127.0.0.1, also with Tailscale, whose Serve passes requests on from this computer and says who sends them; keep the `trusted()` Host/Origin/user check and the content
   security policy, validate ids and pass arguments as arrays, never through a shell string. Build DOM nodes; never put text from
   Claude or a repository in `innerHTML`.
 - `git.js` must stay read-only, including `--no-optional-locks` and the options that stop a repository from running programs.

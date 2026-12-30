@@ -23,7 +23,7 @@ import { STATE_FILE_VAR, moveData, moveSessions } from './rename.js';
 const run = promisify(execFile);
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 4747);
-const HOST = '127.0.0.1'; // this server can run commands: never expose it to the network
+const HOST = '127.0.0.1'; // this server can run commands: never expose it to the network. Tailscale Serve runs here too, see trusted()
 const DATA = process.env.AGENTS_SPY_DATA || path.join(ROOT, 'data');
 const SOCKET = process.env.AGENTS_SPY_SOCKET || 'agents-spy';
 const STATE_DIR = path.join(DATA, 'state');
@@ -678,8 +678,17 @@ const STATIC = {
 // Any website you visit can send requests to localhost. The Host check stops DNS rebinding;
 // the Origin check stops other sites from calling the API or opening a terminal socket.
 const HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
+// Tailscale Serve, when it is turned on: it runs on this computer and passes on what comes to https://<this address>. It says who that is
+// in a header, which it removes from what it receives, so only this user gets in. Funnel, open to the whole internet, never says who.
+const TAILSCALE = process.env.AGENTS_SPY_TAILSCALE?.trim().toLowerCase();
+const TAILSCALE_USER = process.env.AGENTS_SPY_TAILSCALE_USER?.trim().toLowerCase();
+if ((TAILSCALE || TAILSCALE_USER) && !(/^[a-z0-9-]+(\.[a-z0-9-]+)+\.ts\.net$/.test(TAILSCALE || '') && TAILSCALE_USER)) {
+  console.error('For Tailscale, set both AGENTS_SPY_TAILSCALE, as in my-pc.tail1234.ts.net, and AGENTS_SPY_TAILSCALE_USER, the login of your account there.');
+  process.exit(1);
+}
 function trusted(req, needOrigin) {
   const { host, origin } = req.headers;
+  if (TAILSCALE && host === TAILSCALE) return req.headers['tailscale-user-login']?.toLowerCase() === TAILSCALE_USER && (origin ? origin === `https://${host}` : !needOrigin);
   if (!HOSTS.has(host)) return false;
   return origin ? origin === `http://${host}` : !needOrigin;
 }
@@ -769,4 +778,4 @@ for (const s of db.sessions) if (!alive.has(s.id)) for (const f of [stateFile(s.
 db.sessions = db.sessions.filter((s) => alive.has(s.id));
 save();
 
-server.listen(PORT, HOST, () => console.log(`Agents Spy running at http://localhost:${PORT}`));
+server.listen(PORT, HOST, () => console.log(`Agents Spy running at http://localhost:${PORT}${TAILSCALE ? ` and, for ${TAILSCALE_USER}, https://${TAILSCALE}` : ''}`));

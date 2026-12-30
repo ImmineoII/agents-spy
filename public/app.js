@@ -1015,7 +1015,7 @@ function renderBoard(p) {
 // ---------- terminals: one kept open per session or project terminal visited ----------
 const terms = new Map();
 function connect(t) {
-  const ws = new WebSocket(`ws://${location.host}/term/${t.id}`);
+  const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/term/${t.id}`);
   t.ws = ws;
   ws.binaryType = 'arraybuffer';
   ws.onopen = () => { t.term.reset(); resize(t); };

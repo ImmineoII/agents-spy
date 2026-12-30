@@ -86,7 +86,7 @@ every 10 finished, and at least four.
   conversation can cost more, because Claude has to read its history again.
 - **Your Claude settings are not changed.** Agents Spy passes its own hooks and status line when it starts a session.
 - **Security.** The server listens on 127.0.0.1 only and rejects requests from other sites. It has no login and can run
-  commands as you, so never expose it through a tunnel or proxy.
+  commands as you, so never expose it through a tunnel or proxy. The one exception is Tailscale, below.
 - **Backup.** Projects and notes are in `data/agents-spy.json`.
 - **Usage limits** cover your whole account, but only update when Claude replies in a session started from Agents Spy.
 - **Token counts** are input, cache writes and output. What was reread from the cache is in the tooltip. A session's count
@@ -103,6 +103,22 @@ every 10 finished, and at least four.
 | `PORT` | `4747` | |
 | `AGENTS_SPY_DATA` | `data/` | Folder for projects, notes and totals |
 | `AGENTS_SPY_SOCKET` | `agents-spy` | Name of the tmux server |
+| `AGENTS_SPY_TAILSCALE` | off | Address of this computer in Tailscale, see below |
+| `AGENTS_SPY_TAILSCALE_USER` | off | Your login there, the only one let in |
+
+## From your phone or another computer
+
+With [Tailscale](https://tailscale.com), only your own devices can open Agents Spy, also away from home. Whoever gets in can run commands
+as you, so protect that account and those devices well.
+
+1. Install Tailscale on this computer and on the other device, with the same account. On WSL, install it on Windows, not in Linux.
+2. On this computer, on WSL in a Windows terminal, run `tailscale serve --bg 4747`. It prints your address, `https://my-pc.tail1234.ts.net`.
+   Never use `tailscale funnel`, which is open to the whole internet. Agents Spy refuses what comes through it.
+3. Start Agents Spy with that address and your Tailscale login, then open the address on the other device:
+
+       AGENTS_SPY_TAILSCALE=my-pc.tail1234.ts.net AGENTS_SPY_TAILSCALE_USER=you@example.com npm start
+
+`tailscale serve reset` closes it again.
 
 To work on the code, read [CLAUDE.md](CLAUDE.md).
 
