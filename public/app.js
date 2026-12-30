@@ -805,7 +805,7 @@ function buildsOf(s) {
   for (const [key, b] of building) {
     if (b.s.id !== s.id || runs.some((run) => id(run) === key)) continue;
     if (!b.gone) { b.gone = now; setTimeout(() => { const p = route().project; if (p && live.isConnected) renderLive(p); }, FADE + 50); }
-    if (now - b.gone >= FADE) { building.delete(key); opened.delete(key); }
+    if (now - b.gone >= FADE) { building.delete(key); shut(key); }
   }
   return [...building.values()].filter((b) => b.s.id === s.id);
 }
@@ -825,13 +825,15 @@ function fitBuilds() {
     node.style.minWidth = `min(${width}px, 100%)`;
   }
 }
-const opened = new Set(); // session and run of the cards that show everything: a click on a card opens or closes it
+const opened = new Set(); // session and run of the cards that show everything, and with a feature behind them, the features that show their description
+const shut = (id) => { for (const x of opened) if (x === id || x.startsWith(`${id} `)) opened.delete(x); };
 function buildNode(s, { run: { key, step, batches }, gone }) {
   const all = batches.flatMap((b) => b.features);
   const done = all.filter((f) => f.state === 'done').length;
   const id = `${s.id} ${key}`;
   const open = opened.has(id);
-  const toggle = () => { if (!opened.delete(id)) opened.add(id); const p = route().project; if (p) renderLive(p); };
+  const redraw = () => { const p = route().project; if (p) renderLive(p); };
+  const toggle = () => { if (open) shut(id); else opened.add(id); redraw(); };
   const letter = (b, i) => /^[A-Z](?= )/.exec(b.name)?.[0] || i + 1;
   const now = (x) => h('span', { class: 'buildstate', title: asIs(x) }, x.state === 'ongoing' && x.word ? x.word[0].toUpperCase() + x.word.slice(1) : BUILD[x.state]);
   const short = () => batches.map((b, i) => h('span', { class: `batch build-${b.state}` },
@@ -841,9 +843,16 @@ function buildNode(s, { run: { key, step, batches }, gone }) {
     step && h('p', { class: 'buildstep' }, `Last step: ${step}`),
     h('div', { class: 'buildbatches' }, batches.map((b, i) => h('section', { class: `build-${b.state}` },
       h('h3', { class: 'buildhead' }, h('span', { class: 'batchname' }, letter(b, i)), h('span', { class: 'grow' }, b.name.replace(/^[A-Z] /, '') || `Batch ${i + 1}`), now(b)),
-      h('ul', {}, b.features.map((f) => h('li', { class: `build-${f.state}` }, buildMark(f),
-        h('div', { class: 'buildwhat' }, h('div', { class: 'buildhead' }, h('span', { class: 'buildid' }, f.id), h('strong', { class: 'grow' }, f.name || f.title), now(f)),
-          f.name && f.title && f.title !== f.name && h('p', {}, f.title)))))))));
+      h('ul', {}, b.features.map((f) => featureNode(f)))))));
+  const featureNode = (f) => { // a click anywhere on it shows or hides its description, and leaves the card open
+    const about = f.name && f.title !== f.name && f.title;
+    const key = `${id} ${f.id}`;
+    const shown = opened.has(key);
+    return h('li', { class: `build-${f.state}${about ? ' tells' : ''}`, onclick: (e) => { e.stopPropagation(); if (!about) return; if (!opened.delete(key)) opened.add(key); redraw(); } }, buildMark(f),
+      h('div', { class: 'buildwhat' }, h('div', { class: 'buildhead' }, h('span', { class: 'buildid' }, f.id),
+        about ? h('button', { class: 'buildname grow', 'data-build': key, 'aria-expanded': String(shown) }, f.name) : h('strong', { class: 'grow' }, f.name || f.title), now(f)),
+        shown && about && h('p', {}, about)));
+  };
   return h('section', { class: `build small${open ? ' open-build' : ''}${gone ? ' over' : ''}`, style: gone ? `animation-delay:-${Date.now() - gone}ms` : null, 'aria-label': `What YADS is building in ${s.title}`, 'data-keep': '', onclick: toggle },
     h('div', { class: `box session frame ${s.state}`, 'aria-hidden': 'true' }), // empty: every theme draws the border of a session on it
     h('div', { class: 'buildrow' }, // the whole card can be clicked; for the keyboard its title is the button

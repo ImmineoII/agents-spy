@@ -46,6 +46,7 @@
 [data-theme=corporate] .agent.quiet .bust { opacity: .7; }
 
 /* frames: a steel door plate held by four screws, a staff badge with a slot for the lanyard, and a sticky note with a paper clip */
+[data-theme=corporate] .build { --waiting: light-dark(#5f646e, #a6aab4); --ongoing: light-dark(#2456b8, #8ab4ff); --done: light-dark(#1c7040, #74d494); } /* a run of YADS: steel, company blue and the green of a chart */
 [data-theme=corporate] .box.session { border-radius: 7px; }
 [data-theme=corporate] .box.session::after { inset: -2px; border: 21px solid transparent; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='62' height='62' viewBox='-1 -1 62 62'%3E%3Crect x='4' y='4' width='52' height='52' rx='2' fill='none' stroke='%23a7b1c1' stroke-width='8'/%3E%3Crect x='0.75' y='0.75' width='58.5' height='58.5' rx='5.25' fill='none' stroke='%23d9e0ea' stroke-width='1.5'/%3E%3Crect x='8' y='8' width='44' height='44' rx='1.5' fill='none' stroke='%236f7b8f' stroke-width='1'/%3E%3Cg id='a'%3E%3Cpath fill='%23a7b1c1' d='M4 4h11a11 11 0 0 1-11 11z'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%23e6ebf2' stroke='%236f7b8f'/%3E%3Cpath stroke='%235b667a' stroke-width='1.500' d='M5.700 10.300l4.600-4.600'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(90 30 30)'/%3E%3Cuse href='%23a' transform='rotate(180 30 30)'/%3E%3Cuse href='%23a' transform='rotate(270 30 30)'/%3E%3C/svg%3E") 21 / 21px round; }
 [data-theme=corporate] .box.agent { border-radius: 12px; padding: 24px 20px 14px; }

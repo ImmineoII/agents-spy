@@ -110,6 +110,7 @@
 [data-art] .note .text { padding-right: 8px; line-height: 1.55; } [data-art] .note.editing { padding-right: 18px; }
 
 /* frames: inlaid gold like a pharaoh's collar, a wall of stone blocks, and a papyrus scroll on two rods */
+[data-theme=egypt] .build { --waiting: light-dark(#66645e, #a5a299); --ongoing: light-dark(#24569e, #86b4f2); --done: light-dark(#1f6f4a, #7ccf9a); } /* a run of YADS: stone, lapis and malachite */
 [data-theme=egypt] .box.session { border-radius: 5px; }
 [data-theme=egypt] .box.session::after { inset: -2px; border: 21px solid transparent; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='62' height='62' viewBox='-1 -1 62 62'%3E%3Crect x='5' y='5' width='50' height='50' rx='0' fill='none' stroke='%23d3a03c' stroke-width='10'/%3E%3Crect x='9.5' y='9.5' width='41' height='41' rx='2.5' fill='none' stroke='%238f6518' stroke-width='1'/%3E%3Cg id='a'%3E%3Cpath fill='%232b5c9e' d='M21 2h7v6h-7z'/%3E%3Cpath fill='%23c9503a' d='M29.500 2h3v6h-3z'/%3E%3Cpath fill='%232f9a8c' d='M34 2h5v6h-5z'/%3E%3Cpath fill='%232b5c9e' d='M11 2h8v6h-8zM2 11h6v8H2z'/%3E%3Ccircle cx='5.500' cy='5.500' r='3.500' fill='%23c9503a'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(90 30 30)'/%3E%3Cuse href='%23a' transform='rotate(180 30 30)'/%3E%3Cuse href='%23a' transform='rotate(270 30 30)'/%3E%3C/svg%3E") 21 / 21px round; }
 [data-theme=egypt] .box.agent { border-radius: 3px; }

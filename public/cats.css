@@ -32,6 +32,7 @@
 [data-theme=cats] .agent.quiet .cc-bust { opacity: .75; }
 
 /* frames: a sofa, a cat bed with ears, and a jar of cream with its lid */
+[data-theme=cats] .build { --waiting: light-dark(#6d6361, #b5abb1); --ongoing: light-dark(#7a3fa8, #d3a6ff); --done: light-dark(#2f7040, #98d99a); } /* a run of YADS: a grey cat, violet yarn and catnip */
 [data-theme=cats] .box.session { border-radius: 22px; padding: 22px 28px 24px; }
 [data-theme=cats] .box.box.box.session { background: none; box-shadow: none; filter: drop-shadow(0 3px 5px light-dark(#7a3b2626, #0006)); } /* the colour is on the seat, inside the sofa */
 [data-theme=cats] .build { padding: 25px 34px 27px; }

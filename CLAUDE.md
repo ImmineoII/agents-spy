@@ -91,7 +91,8 @@ Every illustrated theme must have all of this, at the standard of the others. `s
 7. **A banner**: a scene with some life in it, and 20 things the tokens build, each with an outline that fits. Nothing busy behind the text
    at any width.
 8. **A look**: light and dark colours, a display font (bundled, never from the web), terminal colours, an ornament in the header line,
-   its own words for the count, and the colour of an urgent note (`--urgent`, `--urgent-ink`).
+   its own words for the count, the colour of an urgent note (`--urgent`, `--urgent-ink`),
+   and those of a YADS run (`--waiting`, `--ongoing`, `--done` on `.build`; a grey, a colour of the theme but never red, and a green that suits it): easy to tell apart, readable as small text, and not the colour of "needs you".
 9. **Card frames**: the border of a card is a thing from the theme, not a line with an ornament next to it: one for sessions (a stage with
    its curtain), one for agents (a piano with its keys) and one for notes (sheet music). Recognisable at a glance, and simple. See below.
 10. **Its place in the docs**: the tables here and in README.md.
