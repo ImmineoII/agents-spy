@@ -15,7 +15,8 @@ import { callable } from './skills.js';
 import { toolbox } from './toolbox.js';
 import { create, listFolder, readFile } from './files.js';
 import { iconFile } from './icons.js';
-import { agentChat, inspect, messages, runningSessions, transcriptDir } from './activity.js';
+import { agentChat, inspect, messages, runningSessions, transcript, transcriptDir } from './activity.js';
+import { implementing } from './yads.js';
 import * as repo from './git.js';
 import { STATE_FILE_VAR, moveData, moveSessions } from './rename.js';
 
@@ -115,7 +116,15 @@ function withActivity(session, info) {
   // Claude counts as idle while background agents work, but it is not your turn yet.
   const state = session.state === 'idle' && seen.agents.some((a) => a.state === 'working') ? 'working' : session.state;
   const { model, effort } = settingsOf(session.id); // the status line knows of a change before the next reply
-  return { ...session, ...seen, ...(model && { model, effort: effort || null }), state, waitingFor: info.waitingFor || null };
+  return { ...session, ...seen, ...(model && { model, effort: effort || null }), state, waitingFor: info.waitingFor || null, remote: !!info.remote };
+}
+
+const talks = new Map(); // session id -> the transcripts it has had, as /clear starts a new one in the middle of a run
+function transcriptsOf(s, dir) {
+  if (!talks.has(s.id)) talks.set(s.id, new Set());
+  const file = transcript(s.claudeId, s.cwd || dir);
+  if (file) talks.get(s.id).add(file);
+  return [...talks.get(s.id)];
 }
 
 async function liveSessions() {
@@ -161,6 +170,15 @@ async function liveSessions() {
       claudeId: info.sessionId, title: info.name || 'Claude session', createdAt: info.startedAt,
       state: CLAUDE_STATES[info.status] || 'idle',
     }, info));
+  }
+  // What YADS is building, on the session that does it.
+  for (const project of db.projects) {
+    const here = sessions.filter((s) => s.projectId === project.id && s.claudeId && !s.ended);
+    if (!here.length) continue;
+    try {
+      const runs = implementing(project.path, here.map((s) => ({ key: s, transcripts: transcriptsOf(s, project.path) })));
+      for (const [s, list] of runs) s.implementing = list;
+    } catch (e) { console.error(`YADS records of ${project.name}: ${e.message}`); } // never a reason to lose the board
   }
   return sessions;
 }

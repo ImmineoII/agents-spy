@@ -133,6 +133,7 @@ const ICONS = { // 24x24, filled, even-odd so inner shapes are holes
   branch: 'M9 5.500a3 3 0 1 0-4 2.830v7.340a3 3 0 1 0 2 0V13h7a4 4 0 0 0 4-4v-.670a3 3 0 1 0-2 0V9a2 2 0 0 1-2 2H7V8.330A3 3 0 0 0 9 5.500Z',
   folder: 'M2.500 5h7l2 2.500h10v12h-19Z',
   spark: 'M10 3.500l2.300 6.200 6.200 2.300-6.200 2.300L10 20.500l-2.300-6.200L1.500 12l6.200-2.300Z M18.800 2l1 2.700 2.700 1-2.700 1-1 2.700-1-2.700-2.700-1 2.700-1Z',
+  remote: 'M3 3.500A1.500 1.500 0 0 1 4.500 2h8A1.500 1.500 0 0 1 14 3.500v17a1.500 1.500 0 0 1-1.500 1.500h-8A1.500 1.500 0 0 1 3 20.500Z M5 5v12.500h7V5Z M7.500 19h2v1.300h-2Z M16 8.500a5 5 0 0 1 0 7l1.200 1.200a6.700 6.700 0 0 0 0-9.400Z M18.500 6a8.500 8.500 0 0 1 0 12l1.200 1.200a10.200 10.200 0 0 0 0-14.400Z', // a phone that sends
   terminal: 'M2.500 4h19v16h-19Z M6 8.300L9.700 12 6 15.700l1.300 1.300 5-5-5-5Z M12.500 15h5.500v1.900h-5.500Z', // a window with a prompt
   boss: 'M16.200 6.200a4.200 4.200 0 1 0-8.400 0 4.200 4.200 0 1 0 8.400 0Z M2.500 22c0-5 2.300-8.600 6-9.700L12 21l3.500-8.700c3.700 1.100 6 4.700 6 9.700Z M10.500 12h3l-.7 2 1 3.600L12 20l-1.800-2.400 1-3.600Z',
 };
@@ -779,11 +780,78 @@ const tokenDetail = (t) => `${compact(t.input + t.cacheWrite)} read, ${compact(t
 const tokenTag = (t) => t && h('span', { class: 'tokens', title: `Tokens: ${tokenDetail(t)}` }, `${compact(fresh(t))} tokens`);
 const agentTokenTag = (t) => t?.count > 0 && h('span', { class: 'tokens', title: `Tokens used by its agents: ${tokenDetail(t)}` }, `+ ${compact(fresh(t))} by ${plural(t.count, 'agent')}`);
 
+// Claude Code's Remote Control is on: the session can be followed and steered from a phone or browser.
+const remoteTag = () => h('span', { class: 'remote', role: 'img', 'aria-label': 'Remote', title: 'Remote Control is on: this session can also be used from the Claude app or claude.ai' }, icon('remote'), h('span', { class: 'word' }, 'Remote'));
 // The bottom of a card: the type of an agent, how long it has been open, its model and effort on the left, tokens on the right. The rest is in the tooltips.
-const foot = (ms, about, { type, model, effort }, tokens, detail) => h('span', { class: 'foot small' },
+const foot = (ms, about, { type, model, effort, remote }, tokens, detail) => h('span', { class: 'foot small' },
   h('span', { class: 'facts' }, type && h('span', { class: 'kind clip', title: `Type of agent: ${type}` }, type), h('span', { title: about }, duration(ms)), model && h('span', { title: `Model: ${model}` }, model),
-    effort && h('span', { title: 'Effort' }, EFFORTS.find((e) => e[0] === effort)?.[1] ?? effort)),
+    effort && h('span', { title: 'Effort' }, EFFORTS.find((e) => e[0] === effort)?.[1] ?? effort), remote && remoteTag()),
   tokens != null && h('span', { class: 'tokens', title: `${compact(tokens)} tokens. ${detail}` }, compact(tokens), h('span', { class: 'unit' }, ' tokens')));
+// What YADS is building: a card of its own above the session, which stays where it is while the session moves. The batches and the
+// features in each; their names are in the tooltips.
+const BUILD = { waiting: 'Waiting', ongoing: 'Ongoing', done: 'Done' };
+const asIs = (x) => (x.word && x.word.toLowerCase() !== BUILD[x.state].toLowerCase() ? `${BUILD[x.state]}: ${x.word}` : BUILD[x.state]);
+const buildMark = (x) => h('i', { class: `buildmark build-${x.state}`, role: 'img', 'aria-label': BUILD[x.state] });
+// The card is as wide as the session and its agents, and never gets narrower while they come and go. Kept by the width of the board,
+// as another width is another layout. A run that is over, merged, fades away.
+const FADE = 5000;
+const widest = new Map(); // session, run and width of the board -> px
+const building = new Map(); // session and run -> { s, run, gone: when it ended }
+function buildsOf(s) {
+  const now = Date.now();
+  const id = (run) => `${s.id} ${run.key}`;
+  const runs = s.implementing || [];
+  for (const run of runs) building.set(id(run), { s, run, gone: 0 });
+  for (const [key, b] of building) {
+    if (b.s.id !== s.id || runs.some((run) => id(run) === key)) continue;
+    if (!b.gone) { b.gone = now; setTimeout(() => { const p = route().project; if (p && live.isConnected) renderLive(p); }, FADE + 50); }
+    if (now - b.gone >= FADE) { building.delete(key); opened.delete(key); }
+  }
+  return [...building.values()].filter((b) => b.s.id === s.id);
+}
+function withBuilds(s, tree) {
+  const builds = buildsOf(s);
+  if (!builds.length) return tree;
+  return h('div', { class: 'withbuild', 'data-run': `${s.id} ${builds[0].run.key}` }, builds.map((b) => buildNode(s, b)), tree);
+}
+function fitBuilds() {
+  const board = $('#view').clientWidth;
+  for (const node of live.querySelectorAll('.withbuild')) {
+    const key = `${node.dataset.run} ${board}`;
+    const known = widest.get(key) || 0;
+    node.style.minWidth = `min(${known}px, 100%)`; // not what another width of the board left there
+    const width = Math.max(known, node.offsetWidth);
+    if (width > known) widest.set(key, width);
+    node.style.minWidth = `min(${width}px, 100%)`;
+  }
+}
+const opened = new Set(); // session and run of the cards that show everything: a click on a card opens or closes it
+function buildNode(s, { run: { key, step, batches }, gone }) {
+  const all = batches.flatMap((b) => b.features);
+  const done = all.filter((f) => f.state === 'done').length;
+  const id = `${s.id} ${key}`;
+  const open = opened.has(id);
+  const toggle = () => { if (!opened.delete(id)) opened.add(id); const p = route().project; if (p) renderLive(p); };
+  const letter = (b, i) => /^[A-Z](?= )/.exec(b.name)?.[0] || i + 1;
+  const now = (x) => h('span', { class: 'buildstate', title: asIs(x) }, x.state === 'ongoing' && x.word ? x.word[0].toUpperCase() + x.word.slice(1) : BUILD[x.state]);
+  const short = () => batches.map((b, i) => h('span', { class: `batch build-${b.state}` },
+    h('b', { class: 'batchname', title: `${b.name || `Batch ${i + 1}`}. ${asIs(b)}` }, letter(b, i)),
+    b.features.map((f) => h('span', { class: `feature build-${f.state}`, title: `${f.id} ${f.title || f.name}. ${asIs(f)}` }, buildMark(f), f.id))));
+  const full = () => h('div', { class: 'buildfull' },
+    step && h('p', { class: 'buildstep' }, `Last step: ${step}`),
+    h('div', { class: 'buildbatches' }, batches.map((b, i) => h('section', { class: `build-${b.state}` },
+      h('h3', { class: 'buildhead' }, h('span', { class: 'batchname' }, letter(b, i)), h('span', { class: 'grow' }, b.name.replace(/^[A-Z] /, '') || `Batch ${i + 1}`), now(b)),
+      h('ul', {}, b.features.map((f) => h('li', { class: `build-${f.state}` }, buildMark(f),
+        h('div', { class: 'buildwhat' }, h('div', { class: 'buildhead' }, h('span', { class: 'buildid' }, f.id), h('strong', { class: 'grow' }, f.name || f.title), now(f)),
+          f.name && f.title && f.title !== f.name && h('p', {}, f.title)))))))));
+  return h('section', { class: `build small${open ? ' open-build' : ''}${gone ? ' over' : ''}`, style: gone ? `animation-delay:-${Date.now() - gone}ms` : null, 'aria-label': `What YADS is building in ${s.title}`, 'data-keep': '', onclick: toggle },
+    h('div', { class: `box session frame ${s.state}`, 'aria-hidden': 'true' }), // empty: every theme draws the border of a session on it
+    h('div', { class: 'buildrow' }, // the whole card can be clicked; for the keyboard its title is the button
+      h('button', { class: 'buildof clip', 'data-build': id, 'aria-expanded': String(open), title: `YADS is building features in ${s.title}` }, s.title),
+      !open && short(),
+      h('b', { class: 'buildcount', title: `${done} of ${plural(all.length, 'feature')} done${step ? `. Last step: ${step}` : ''}` }, `${done}/${all.length}`)),
+    open && full());
+}
 const AGENT_STATE = { working: 'Working', done: 'Finished', quiet: 'No recent activity' };
 function agentNode(a, all, s) {
   const box = h('button', { class: `box agent ${a.state}`, 'data-sid': `${s.id}/${a.id}`, onclick: () => go(s.projectId, s.id, a.id) },
@@ -809,14 +877,16 @@ function sessionNode(s) {
       s.tokens && fresh(s.tokens) + (s.agentTokens?.count ? fresh(s.agentTokens) : 0),
       s.tokens && `Session: ${tokenDetail(s.tokens)}${s.agentTokens?.count ? `\n${plural(s.agentTokens.count, 'agent')}: ${tokenDetail(s.agentTokens)}` : ''}`),
   ];
-  return h('div', { class: 'tree' }, // the whole box can be clicked; for the keyboard its title is the button
+  const tree = h('div', { class: 'tree' }, // the whole box can be clicked; for the keyboard its title is the button
     h('div', { class: `box session ${s.state}${s.external ? ' external' : ''}`, 'data-sid': s.id, onclick: () => open(s) }, kids),
     branch(s.agents.filter((a) => !a.parent), s.agents, s));
+  return withBuilds(s, tree);
 }
 const live = h('section', { class: 'live', 'aria-label': 'Running sessions' });
 function renderLive(p) {
   const active = live.contains(document.activeElement) && document.activeElement;
   const focused = active && active.closest('.box')?.dataset.sid;
+  const build = active && active.dataset.build;
   const sessions = data.sessions.filter((s) => s.projectId === p.id);
   cast('boss', [...sessions].sort((a, b) => a.createdAt - b.createdAt).map((x) => x.id));
   castLead(sessions.map((x) => x.id));
@@ -832,12 +902,13 @@ function renderLive(p) {
     const box = live.querySelector(`.box[data-sid="${CSS.escape(focused)}"]`);
     ((active.matches('.closebox') && box?.querySelector('.closebox')) || box?.querySelector('.open') || box)?.focus();
   }
+  if (build) live.querySelector(`[data-build="${CSS.escape(build)}"]`)?.focus();
   const { session, agent } = route(); // the box whose panel is open
   if (session) live.querySelector(`.box[data-sid="${CSS.escape(agent ? `${session.id}/${agent}` : session.id)}"]`)?.setAttribute('aria-current', 'true');
   queueMicrotask(decorate); // once the board is on the page, before it is painted
 }
 const banter = createBanter(live);
-function decorate() { drawWhips(live); drawStaves(live); drawRails(live); drawLights(live); drawChart(live); drawStars(live); drawInk(live); drawYarn(live); drawTracks(live); drawRoads(live); banter.place(); }
+function decorate() { fitBuilds(); drawWhips(live); drawStaves(live); drawRails(live); drawLights(live); drawChart(live); drawStars(live); drawInk(live); drawYarn(live); drawTracks(live); drawRoads(live); banter.place(); }
 new ResizeObserver(() => decorate()).observe($('#view')); // the boxes move when the board gets wider or narrower
 new ResizeObserver(decorate).observe(live);
 
@@ -977,7 +1048,7 @@ function makeTerm(id) {
 const barStart = h('div', { class: 'part start' });
 const barEnd = h('div', { class: 'part end' });
 const termBar = h('div', { class: 'termbar' }, barStart, barEnd);
-const barTitle = (title, hint, tag) => h('div', { class: 'titles' }, h('strong', { class: 'clip', title: hint }, title), h('div', { class: 'under' }, tag, tokenBar));
+const barTitle = (title, hint, ...tags) => h('div', { class: 'titles' }, h('strong', { class: 'clip', title: hint }, title), h('div', { class: 'under' }, tags, tokenBar));
 const termBox = h('div', { class: 'termbox' });
 $('#terms').append(termBox);
 new ResizeObserver(() => { if (!root.classList.contains('resizing')) for (const t of terms.values()) resize(t); }).observe(termBox); // after a drag, once
@@ -1109,7 +1180,7 @@ function renderSession(s, agent) {
   delete termBar.dataset.sig;
   drawTokens(s);
   const terminal = terminalOpen && hasTerminal(s);
-  barStart.replaceChildren(barTitle(s.title, s.title, stateTag(s)));
+  barStart.replaceChildren(barTitle(s.title, s.title, stateTag(s), s.remote && remoteTag()));
   barEnd.replaceChildren(
     ...(terminal ? [] : [diffsButton()]), // the terminal shows them its own way
     ...(s.external ? [] : [
@@ -1245,7 +1316,7 @@ async function refresh(force) {
   offline = false;
   // Activity changes constantly, so it redraws only the live map; everything else redraws on real changes.
   const minute = Math.floor(Date.now() / 60000);
-  const json = JSON.stringify([minute, next], (k, v) => (['activity', 'message', 'agents', 'tokens', 'agentTokens', 'waitingFor'].includes(k) ? undefined : v));
+  const json = JSON.stringify([minute, next], (k, v) => (['activity', 'message', 'agents', 'tokens', 'agentTokens', 'waitingFor', 'implementing'].includes(k) ? undefined : v));
   const liveJson = JSON.stringify([minute, next.sessions]);
   data = next;
   loaded = true;

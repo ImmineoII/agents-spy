@@ -31,13 +31,15 @@ export function runningSessions(env) {
   return listing.promise;
 }
 
-// The list calls a session busy for as long as a command it left in the background runs, such as a server, even when Claude
-// has finished. Claude's own file on the session tells them apart: there it is "shell".
+// What Claude's own file on the session adds to the list:
+// - The list calls a session busy for as long as a command it left in the background runs, such as a server, even when Claude
+//   has finished. There it is "shell".
+// - Whether it is connected to Remote Control. Only yes or no: the id is a link to the session, so it stays here.
 function settled(s) {
-  if (s?.status !== 'busy' || !Number.isInteger(s.pid)) return s;
+  if (!Number.isInteger(s?.pid)) return s;
   try {
     const own = JSON.parse(fs.readFileSync(path.join(CONFIG, 'sessions', `${s.pid}.json`), 'utf8'));
-    if (own.sessionId === s.sessionId && own.status === 'shell') return { ...s, status: 'idle' };
+    if (own.sessionId === s.sessionId) return { ...s, status: s.status === 'busy' && own.status === 'shell' ? 'idle' : s.status, remote: !!own.bridgeSessionId };
   } catch {} // no such file, or it is being written
   return s;
 }
@@ -124,7 +126,7 @@ function follow(file) {
 const doing = (r) => [...(r?.pending.values() || [])].at(-1) || null;
 
 const locations = new Map();
-function transcript(sessionId, cwd) {
+export function transcript(sessionId, cwd) {
   if (locations.has(sessionId)) return locations.get(sessionId);
   const name = `${sessionId}.jsonl`;
   let file = path.join(PROJECTS, slug(cwd), name);

@@ -328,7 +328,7 @@ dialog .error { color: var(--bad); }
 @container board (max-width: 770px) { #view :is(.box.session, .box.agent) { width: 240px; } }
 @container board (max-width: 599px) {
   .tree, .branch li { flex-direction: column; } .tree > .branch, .branch li > .branch { margin-top: 8px; padding-left: 0; } .branch::before { display: none; } .branch > li:first-child::after { --up: 17px; }
-  #view .box, .branch, .tree { width: 100%; } .branch { grid-template-columns: minmax(0, 1fr); }
+  #view .box, .branch, .tree, .withbuild { width: 100%; } .branch { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* search in a chat */
@@ -475,6 +475,28 @@ button.stop { background: #b3372f; border-color: #b3372f; color: #fff; font-weig
 .soundpick.off svg { fill: var(--dim); opacity: .55; }
 #themes { width: 170px; } .themepick { display: flex; align-items: center; gap: 9px; }
 .facts { display: flex; flex-wrap: wrap; min-width: 0; color: var(--dim); } .facts > * { white-space: nowrap; } .facts > :not(:last-child)::after { content: "·"; margin: 0 5px; } .facts > .kind { max-width: 100%; color: var(--ink); }
+/* a run of YADS, in a card above its session: a colour and a shape for waiting, ongoing and done */
+.withbuild { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 12px; max-width: 100%; }
+.build { --waiting: light-dark(#6a7080, #a3abbd); --ongoing: light-dark(#1b5fc2, #7ab4ff); --done: light-dark(#1d7a40, #63d48c); container: build / inline-size; justify-self: stretch; position: relative; isolation: isolate; padding: 10px 14px; } [data-art] .build { padding: 19px 22px; }
+#view .build > .frame { position: absolute; inset: 0; z-index: -1; width: auto; max-width: none; padding: 0; pointer-events: none; }
+.buildrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; } .buildrow > .buildcount { margin-left: auto; }
+.build.over { animation: build-over 5s ease-in both; } @keyframes build-over { 40% { opacity: 1; } to { opacity: 0; } }
+.build-waiting { --now: var(--waiting); } .build-ongoing { --now: var(--ongoing); } .build-done { --now: var(--done); }
+.buildof { all: unset; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .build { cursor: pointer; user-select: none; } .build:has(.buildof:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* open: every batch with its name, every feature with its title */
+.open-build .buildrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; } .open-build .buildof { max-width: none; } :where(.buildfull) :is(p, ul, h3) { margin: 0; padding: 0; }
+.buildstep { color: var(--dim); overflow-wrap: anywhere; } #view .buildbatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 16px 28px; margin-top: 12px; }
+.buildbatches ul { list-style: none; display: grid; gap: 9px; } .buildbatches li { display: flex; gap: 8px; } .buildbatches li > .buildmark { margin-top: .4em; }
+.buildhead { display: flex; align-items: baseline; gap: 7px; min-width: 0; font: inherit; } .buildhead .grow { min-width: 0; overflow-wrap: anywhere; font-weight: 600; } #view h3.buildhead { margin-bottom: 9px; padding-bottom: 6px; border-bottom: 1px solid color-mix(in srgb, var(--dim) 35%, transparent); } h3 > .batchname { font-weight: 700; }
+.buildwhat { flex: 1; min-width: 0; } .buildwhat p { color: var(--dim); overflow-wrap: anywhere; } .buildid, .buildstate { flex: none; color: var(--now); font-weight: 600; }
+ .buildcount { font-weight: 600; font-variant-numeric: tabular-nums; }
+.batch { display: flex; flex-wrap: wrap; gap: 1px 9px; min-width: 0; } .batchname { color: var(--now); }
+.buildrow > .batch { padding-left: 18px; border-left: 1px solid color-mix(in srgb, var(--dim) 35%, transparent); }
+@container build (max-width: 480px) { .buildrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; } .buildof { max-width: none; } .buildrow > .buildcount { grid-area: 1 / 2; } .buildrow > .batch { grid-column: 1 / -1; padding: 0; border: 0; } } /* a line per batch */
+.feature { display: inline-flex; align-items: center; gap: 4px; color: var(--now); font-weight: 600; font-variant-numeric: tabular-nums; }
+.buildmark { flex: none; box-sizing: border-box; width: 9px; height: 9px; border-radius: 50%; border: 1.500px solid var(--now); } .buildmark.build-ongoing { background: linear-gradient(90deg, var(--now) 50%, transparent 50%); } .buildmark.build-done { background: var(--now); }
+.remote { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 1px 6px; border-radius: 9px; white-space: nowrap; font-weight: 600; color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); } .remote svg { width: 14px; height: 14px; fill: currentColor; }
+.foot .remote { padding: 0 5px; margin-block: -1px; } .foot .remote .word { display: none; } .foot .facts > :nth-last-child(2):has(+ .remote)::after { content: none; } .foot .facts > .remote { margin-left: 6px; }
 .foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 4px; font-variant-numeric: tabular-nums; }
 @container board (max-width: 1250px) { .foot { gap: 8px; } .foot .facts > :not(:last-child)::after { margin: 0 3px; } } @container board (max-width: 770px) { .foot { gap: 6px; } .foot .unit { display: none; } }
 /* An agent's card grows until that line fits, but not for its title or activity, which only ask for the usual width. Without room to grow, the line wraps. */

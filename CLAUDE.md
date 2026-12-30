@@ -23,7 +23,8 @@ A second copy that leaves the user's projects and sessions alone:
 |---|---|
 | `start.js` | What `npm start` runs: keeps `server.js` running through a restart. A change here needs a new `npm start` |
 | `server.js` | HTTP API, storage (`data/agents-spy.json`), tmux sessions, terminal sockets |
-| `activity.js` | Finds running sessions (`claude agents --json`) and reads Claude's transcripts: chats, agents, activity, model and effort |
+| `activity.js` | Finds running sessions (`claude agents --json`) and reads Claude's transcripts: chats, agents, activity, model and effort. Remote Control is on while Claude's `sessions/<pid>.json` has a `bridgeSessionId` |
+| `yads.js` | The run of `/yads:implements` in a project: its batches and features, from the Markdown records YADS keeps in `.project/worktrees`, and which session does it, from the transcript. A run lasts until its records say merged or are cleaned up, not until its claim is released. Only reads |
 | `screen.js` | Reads Claude's terminal screen, to turn its questions and menus into buttons |
 | `git.js` | Read-only git: graph, commit, changes, state of each file |
 | `skills.js`, `tokens.js`, `stones.js`, `system.js` | Skills list, token counts, tokens per project for the banner, CPU/GPU/memory |
@@ -126,7 +127,7 @@ event of its own. It can be purely visual, like a conductor's baton that flies o
   Most are a 60 px SVG in a `border-image`, with 1 px of nothing around it, cut at 21 px: corners stay, and the 20 px in the middle of each
   side repeat. Without that 1 px, the outer edge shows as a faint line inside the card while it moves. There is no other
   border, so the state shows in the colour of the card (needs you), its icon and its word. Keep frames about 10 px wide, behind the
-  text, still, and in colours that work on light and dark. Shapes such as a torn edge go in a mask on the `::after`, never on a session or
+  text, still, and in colours that work on light and dark. The strip of a YADS run wears the session's frame too, on an empty `.box.session.frame`: it must also look right about 55 px high. Shapes such as a torn edge go in a mask on the `::after`, never on a session or
   agent itself, as that would cut off the glow of the open one. That glow is a `box-shadow`; a card with a shape needs it as a `drop-shadow`. Notes are always light, so in `light-dark()` they take the first
   colour. Default has frames too, in `style.css`: a bar in the colour of the state, a plain line and a folded corner.
 - Portraits have no circle or background: they stand on the box itself, in light and dark, a little larger than their place in the row. So

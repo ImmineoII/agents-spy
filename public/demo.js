@@ -41,6 +41,15 @@ function agentsOf(id) {
   return (PLACES[id] || []).map(fromPlace);
 }
 
+// ---------- a run of YADS ----------
+const feature = (id, name, state, word = state) => ({ id, name, title: ABOUT[id], state, word });
+const ABOUT = { F8: 'The total counts how many of each product are in the cart', F9: 'A code at the checkout takes a percentage or an amount off the total', F11: 'Address with the country first, and the fields that country needs',
+  F12: 'Pay by card through the provider, with a clear message when the bank says no', F13: 'A receipt arrives by email as soon as the payment is confirmed', F15: 'Every past order with its products, total and state', F16: 'An order can be cancelled until it is sent, and the money goes back' };
+const YADS = { key: 'F8', step: 'F12 testing, F13 building', batches: [
+  { name: 'A Cart and prices', state: 'done', word: 'joined', features: [feature('F8', 'Prices with quantities', 'done', 'joined'), feature('F9', 'Discount codes', 'done', 'joined')] },
+  { name: 'B Checkout page', state: 'ongoing', word: 'building', features: [feature('F11', 'Address form', 'done', 'joined'), feature('F12', 'Payment provider', 'ongoing', 'building'), feature('F13', 'Receipt by email', 'waiting', 'planned')] },
+  { name: 'C Orders', state: 'waiting', word: 'waiting', features: [feature('F15', 'Order history', 'ongoing', 'built ahead'), feature('F16', 'Cancel an order', 'waiting')] }] };
+
 // ---------- sessions ----------
 const you = (text) => ({ role: 'you', text });
 const claude = (text) => ({ role: 'claude', text });
@@ -62,7 +71,7 @@ const first = () => [
     did('Agent', 'Connect the payment provider', '', { done: false }), did('Agent', 'Write tests for the cart', '', { done: false })] },
   { id: 'demo-ask', title: 'Add card payments', state: 'needs', createdAt: T0 - 12 * MIN, rate: 0, base: 74000, activity: 'npm install stripe', chat: [
     you('Add card payments to the shop'), did('Read', 'package.json', '{\n  "name": "demo-shop"\n}'), claude('The shop has no payment library yet. I need to install one.')] },
-  { id: 'demo-search', title: 'Make the search forgiving', state: 'working', createdAt: T0 - 34 * MIN, rate: 150, base: 158000, activity: 'Editing search.js', chat: [
+  { id: 'demo-search', title: 'Make the search forgiving', state: 'working', remote: true, createdAt: T0 - 34 * MIN, rate: 150, base: 158000, activity: 'Editing search.js', chat: [
     you('Searching "hedphones" should find headphones'), claude('An agent is comparing libraries while I prepare the search box.'), did('Edit', 'src/search.js', '', { detail: '-const hits = names.filter((n) => n.includes(q));\n+const hits = closest(names, q, { typos: 2 });', lang: 'diff', stat: '+1 −1' })] },
   { id: 'demo-ready', title: 'Dark mode', state: 'idle', createdAt: T0 - 155 * MIN, rate: 0, base: 231000, message: 'Dark mode is ready. It follows the system setting.', chat: [
     you('Add a dark mode'), did('Read', 'src/theme.css'), did('Edit', 'src/theme.css', '', { stat: '+38 −6', detail: '+:root { color-scheme: light dark; }', lang: 'diff' }), did('Bash', 'Take screenshots', '12 screenshots saved'),
@@ -100,7 +109,7 @@ const shown = (s) => {
   const agents = agentsOf(s.id);
   const all = agents.reduce((t, a) => { for (const k of ['input', 'cacheWrite', 'output', 'cacheRead']) t[k] += a.tokens[k]; return t; }, { ...use(0, 0, 0, 0), count: agents.length });
   const { chat, then, home, rate, base, settings, permissionMode, ...rest } = s;
-  return { ...rest, ...settings, projectId: DEMO, demo: true, agents, tokens: base ? grown(T0, rate, base) : null, agentTokens: agents.length ? all : null };
+  return { ...rest, ...settings, implementing: s.id === 'demo-build' ? [YADS] : undefined, projectId: DEMO, demo: true, agents, tokens: base ? grown(T0, rate, base) : null, agentTokens: agents.length ? all : null };
 };
 
 // ---------- git ----------
