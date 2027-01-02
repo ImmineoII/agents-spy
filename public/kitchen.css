@@ -43,7 +43,7 @@
 @keyframes k-shout { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 
 /* frames: a checked tablecloth, a slip torn from the order pad under its clip, and a chopping board */
-[data-theme=kitchen] .build { --waiting: light-dark(#626665, #a6a5a2); --ongoing: light-dark(#1f62a8, #82bdff); --done: light-dark(#2c6e33, #8fd07a); } /* a run of YADS: steel, a gas flame and basil */
+[data-theme=kitchen] :is(.build, #status) { --waiting: light-dark(#626665, #a6a5a2); --ongoing: light-dark(#1f62a8, #82bdff); --done: light-dark(#2c6e33, #8fd07a); } /* a run of YADS: steel, a gas flame and basil */
 [data-theme=kitchen] .box.session { border-radius: 5px; }
 [data-theme=kitchen] .box.session::after { inset: -2px; border: 21px solid transparent; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='62' height='62' viewBox='-1 -1 62 62'%3E%3Cpattern id='p' width='10' height='10' patternUnits='userSpaceOnUse'%3E%3Cpath fill='%23fbf3ea' d='M0 0h10v10H0z'/%3E%3Cpath fill='%23e58d80' d='M0 0h10v5H0zM0 0h5v10H0z'/%3E%3Cpath fill='%23c4351f' d='M0 0h5v5H0z'/%3E%3C/pattern%3E%3Crect x='5' y='5' width='50' height='50' rx='0' fill='none' stroke='url(%23p)' stroke-width='10'/%3E%3Crect x='10' y='10' width='40' height='40' rx='0.5' fill='none' stroke='%23a32a18' stroke-width='1'/%3E%3C/svg%3E") 21 / 21px round; }
 [data-theme=kitchen] .box.agent { background: none; border-radius: 0; --edge: light-dark(#a9b4b6, #6d767b); filter: drop-shadow(1px 0 var(--edge)) drop-shadow(-1px 0 var(--edge)) drop-shadow(0 1px var(--edge)) drop-shadow(0 -1px var(--edge)); }

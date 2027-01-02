@@ -50,6 +50,32 @@ const YADS = { key: 'F8', step: 'F12 testing, F13 building', batches: [
   { name: 'B Checkout page', state: 'ongoing', word: 'building', features: [feature('F11', 'Address form', 'done', 'joined'), feature('F12', 'Payment provider', 'ongoing', 'building'), feature('F13', 'Receipt by email', 'waiting', 'planned')] },
   { name: 'C Orders', state: 'waiting', word: 'waiting', features: [feature('F15', 'Order history', 'ongoing', 'built ahead'), feature('F16', 'Cancel an order', 'waiting')] }] };
 
+// ---------- the roadmap and the backlog of YADS ----------
+const OTHERS = [['F1', 'The list of products with photos and prices', 'done'], ['F2', 'A page for every product', 'done'], ['F3', 'Search by name', 'done'], ['F10', 'Keep the cart after a reload', 'done'],
+  ['F17', 'Refund part of an order', 'blocked', ['F16']], ['F18', 'A search that forgives typing mistakes', 'waiting', ['F3']], ['F19', 'Product names in the search of the browser', 'waiting', ['F18']], ['F20', 'Gift cards', 'draft'], ['F21', 'Dark colours for the whole shop', 'draft']];
+const ITEM = { F1: 'R1', F2: 'R1', F3: 'R2', F8: 'R4', F9: 'R4', F10: 'R4', F11: 'R5', F12: 'R5', F13: 'R5', F15: 'R7', F16: 'R7', F17: 'R8', F18: 'R9', F19: 'R9' };
+const PLAN = [
+  { id: 'M1', title: 'Visitors find what they want', outcome: 'A visitor finds any product in a few seconds.', exits: [['Three people found a product without help', true]], items: [['R1', 'Product pages', 'done'], ['R2', 'Search', 'done'], ['R3', 'Name and address of the shop', 'done', 'activity', 'live since May']] },
+  { id: 'M2', title: 'A customer can pay', outcome: 'A real order is paid, and refunded, in the shop.', golive: true, exits: [['One real payment went through', false], ['One refund arrived', false], ['The card form works on a phone', true]], items: [['R4', 'Cart and prices', 'ongoing'], ['R5', 'Checkout', 'ongoing'], ['R6', 'Contract with the payment provider', 'done', 'activity', 'signed'], ['R7', 'Orders', 'ongoing'], ['R8', 'Refunds', 'blocked', 'feature', 'waits for the bank']] },
+  { id: 'M3', title: 'Customers come back', outcome: 'One customer in five orders again within a month.', exits: [['The numbers of a whole month', false]], items: [['R9', 'A better search', 'waiting'], ['R10', 'A letter with news', 'waiting'], ['R11', 'Points for every order', 'dropped']] },
+  { id: 'Later', title: '', outcome: '', exits: [], items: [['R12', 'Shop in other languages', 'waiting']] }];
+function status() {
+  const features = [...YADS.batches.flatMap((b) => b.features).map((f) => ({ id: f.id, title: f.title, state: f.state === 'done' ? 'ongoing' : f.state, word: f.word, depends: f.id === 'F16' ? ['F15'] : [] })), ...OTHERS.map(([id, title, state, depends = []]) => ({ id, title, state, word: '', depends }))]
+    .map((f) => ({ ...f, project: 'shop', items: ITEM[f.id] ? [ITEM[f.id]] : [] })).sort((a, b) => a.id.slice(1) - b.id.slice(1));
+  const words = { done: 'Done', dropped: 'Dropped', blocked: 'Blocked' };
+  const item = ([id, what, state, type = 'feature', note = '']) => {
+    const mine = features.filter((f) => f.items.includes(id));
+    return { id, what, type, note, state, features: mine.map((f) => f.id), word: words[state] ?? (mine.length ? `${mine.filter((f) => f.state === 'done').length} of ${mine.length} features done` : 'No feature yet') };
+  };
+  return { features, roadmap: { goal: 'A small shop that sells online without help.', unread: 0, milestones: PLAN.map((m) => ({ golive: false, reached: m.id === 'M1', ...m, exits: m.exits.map(([text, met]) => ({ text, met })), items: m.items.map(item) })) } };
+}
+function spec(id) {
+  const f = status().features.find((x) => x.id === id) ?? fail('There is no such feature');
+  if (f.state === 'draft') return { sections: [] };
+  return { sections: [{ title: 'Goal', text: `${f.title}.` }, { title: 'User stories', text: '- As a customer, I want this to work **the first time**, so that I can go on with my day.' },
+    { title: 'Acceptance criteria', text: '- **AC1** Given a phone, when the page opens, then everything fits.\n- **AC2** Given a mistake, then a clear message says what to do.' }, ...(f.state === 'done' ? [{ title: 'Result', text: 'Built and merged. `npm test` passes.' }] : [])] };
+}
+
 // ---------- sessions ----------
 const you = (text) => ({ role: 'you', text });
 const claude = (text) => ({ role: 'claude', text });
@@ -158,6 +184,8 @@ const NOT_HERE = 'The demo has no real session behind it, so this does nothing h
 const routes = [
   ['GET', /^\/projects\/demo\/skills$/, () => [{ name: 'review', about: 'Review the latest changes', kind: 'skill' }, { name: 'compact', about: 'Shorten the conversation so far', kind: 'command' }]],
   ['GET', /^\/projects\/demo\/toolbox$/, () => TOOLBOX],
+  ['GET', /^\/projects\/demo\/status$/, () => status()],
+  ['GET', /^\/projects\/demo\/status\/(F\d+)$/, ([id]) => spec(id)],
   ['GET', /^\/projects\/demo\/files\/states$/, () => ({ files: [...FILES.map((f) => ({ path: f.path, state: f.state || 'changed' })), { path: 'node_modules/', state: 'ignored' }, { path: '.env', state: 'ignored' }] })],
   ['POST', /^\/projects\/demo\/files$/, (_, q, b) => {
     const list = TREE[b.path] ?? fail('This folder no longer exists');

@@ -118,3 +118,20 @@ function newFile(root, file) {
   if (body.subarray(0, 8000).includes(0)) return 'A new binary file.';
   return body.toString('utf8').replace(/\n$/, '').split('\n').map((l) => `+${l}`).join('\n');
 }
+
+/** The commit `branch` is at on the remote, or else here. Null when there is none. */
+export async function tipOf(dir, branch) {
+  if (!/^\w[\w./-]*$/.test(branch)) return null;
+  for (const ref of [`refs/remotes/origin/${branch}`, `refs/heads/${branch}`]) {
+    const hash = await git(dir, 'rev-parse', '--verify', '-q', `${ref}^{commit}`).then((s) => s.trim(), () => '');
+    if (isHash(hash)) return hash;
+  }
+  return null;
+}
+/** A file in a commit, its path from `dir`. Empty when it is not there. */
+export const textAt = (dir, hash, file) => git(dir, 'show', ...PLAIN, `${hash}:./${file}`).catch(() => '');
+/** The lines that start with `start` in some folders of a commit, as [file, line]. */
+export async function linesAt(dir, hash, start, ...folders) {
+  const out = await git(dir, 'grep', '-z', '-I', '-E', '--no-color', '--no-textconv', '-e', `^${start}`, hash, '--', ...folders).catch(() => ''); // it fails when nothing is found
+  return out.split('\n').filter(Boolean).map((l) => l.slice(hash.length + 1).split('\0'));
+}

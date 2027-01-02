@@ -24,7 +24,7 @@ A second copy that leaves the user's projects and sessions alone:
 | `start.js` | What `npm start` runs: keeps `server.js` running through a restart. A change here needs a new `npm start` |
 | `server.js` | HTTP API, storage (`data/agents-spy.json`), tmux sessions, terminal sockets |
 | `activity.js` | Finds running sessions (`claude agents --json`) and reads Claude's transcripts: chats, agents, activity, model and effort. Remote Control is on while Claude's `sessions/<pid>.json` has a `bridgeSessionId` |
-| `yads.js` | The run of `/yads:implements` in a project: its batches and features, from the Markdown records YADS keeps in `.project/worktrees`, and which session does it, from the transcript. A run lasts until its records say merged or are cleaned up, not until its claim is released. Also counts the backlog: features picked up by a run, of all that are active. Only reads |
+| `yads.js` | The run of `/yads:implements` in a project: its batches and features, from the Markdown records YADS keeps in `.project/worktrees`, and which session does it, from the transcript. A run lasts until its records say merged or are cleaned up, not until its claim is released. Also counts the backlog: features picked up by a run, of all that are active. And the Status panel: milestones from `roadmap.md`, by the rules of YADS's `roadmap.sh`, except that an item is done once all its features are; every feature, and its spec. What is merged is read from the integration branch through `git.js`, because a run puts other commits in the main checkout. Only reads |
 | `screen.js` | Reads Claude's terminal screen, to turn its questions and menus into buttons |
 | `git.js` | Read-only git: graph, commit, changes, state of each file |
 | `skills.js`, `tokens.js`, `stones.js`, `system.js` | Skills list, token counts, tokens per project for the banner, CPU/GPU/memory |
@@ -42,12 +42,13 @@ Session state comes from hooks that write one word to `data/state/<session>`, co
 
 | File | |
 |---|---|
-| `app.js` | State, routes (`#/p/<project>/<session, git, files, skills or terminal>/<agent>`), board, strip, notes, panel, terminals, themes |
+| `app.js` | State, routes (`#/p/<project>/<session, git, files, skills, status or terminal>/<agent>`), board, strip, notes, panel, terminals, themes |
 | `chat.js`, `controls.js`, `find.js`, `markdown.js` | The chat, its mode/model/effort buttons, search, Markdown to DOM |
 | `git.js` | The Git panel |
 | `files.js` | The Files panel, laid out like VS Code's explorer. Files, Git and Skills are on `--term`, the background of the terminal |
 | `viewer.js` | The file shown in the Files panel, coloured by highlight.js, whose HTML is rebuilt as nodes |
 | `toolbox.js` | The Skills panel |
+| `status.js` | The Status panel: the milestones of YADS as a road, laid out for the width of the panel, and its features, in the three colours of a run |
 | `demo.js` | The Demo project. It answers `/api` requests in the page, so nothing reaches the server |
 | `egypt.js`, `whip.js` | Egypt: artwork, chains, whip and motion |
 | `sound.js`, `tick.js` | The sounds when a session needs you or goes idle; a clock that also runs on time in a background tab |
@@ -92,7 +93,7 @@ Every illustrated theme must have all of this, at the standard of the others. `s
    at any width.
 8. **A look**: light and dark colours, a display font (bundled, never from the web), terminal colours, an ornament in the header line,
    its own words for the count, the colour of an urgent note (`--urgent`, `--urgent-ink`),
-   and those of a YADS run (`--waiting`, `--ongoing`, `--done` on `.build`; a grey, a colour of the theme but never red, and a green that suits it): easy to tell apart, readable as small text, and not the colour of "needs you".
+   and those of a YADS run (`--waiting`, `--ongoing`, `--done` on `.build` and `#status`; a grey, a colour of the theme but never red, and a green that suits it): easy to tell apart, readable as small text, and not the colour of "needs you".
 9. **Card frames**: the border of a card is a thing from the theme, not a line with an ornament next to it: one for sessions (a stage with
    its curtain), one for agents (a piano with its keys) and one for notes (sheet music). Recognisable at a glance, and simple. See below.
 10. **Its place in the docs**: the tables here and in README.md.

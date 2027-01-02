@@ -18,6 +18,7 @@ import { createGit } from '/git.js';
 import { copyButton } from '/markdown.js';
 import { drawWhips } from '/whip.js';
 import { createToolbox } from '/toolbox.js';
+import { createStatus } from '/status.js';
 import { createFiles } from '/files.js';
 import { createBanter } from '/banter.js';
 import { EVENTS, SOUND_NAMES, chooseSound, chosenSound, playSound, ringFor } from '/sound.js';
@@ -127,6 +128,7 @@ const ICONS = { // 24x24, filled, even-odd so inner shapes are holes
   again: 'M12 4.500a7.500 7.500 0 0 1 5.600 2.500L20.500 4v7h-7l2.700-2.700A5.500 5.500 0 1 0 17.300 13.500h2.100A7.500 7.500 0 1 1 12 4.500Z',
   boxes: 'M3 3h8v8H3Z M13 3h8v8h-8Z M3 13h8v8H3Z M13 13h8v8h-8Z', // the overview: a box per project
   play: 'M7 4.500L19.500 12 7 19.500Z',
+  steps: 'M3 4h5v5H3Z M11 5.400h10v2.200H11Z M3 10.500h5v5H3Z M4.600 12.100v1.800h1.800v-1.800Z M11 11.900h10v2.200H11Z M3 17h5v5H3Z M4.600 18.600v1.800h1.800v-1.800Z M11 18.400h10v2.200H11Z', // one done, two to go
   flag: 'M5 2h2v1.2h12.5L16.3 8l3.2 4.800H7V22H5Z',
   trash: 'M9 3h6l1 2h4v2H4V5h4Z M5.5 8.5h13L17.6 21H6.4Z M9 11v7.5h1.6V11Z M13.4 11v7.5H15V11Z',
   user: 'M16.5 7.5a4.5 4.5 0 1 0-9 0 4.5 4.5 0 1 0 9 0Z M3.5 21c0-4.6 3.6-7.5 8.5-7.5s8.5 2.900 8.5 7.500Z',
@@ -241,8 +243,9 @@ function route() {
   const git = !!project && sid === 'git'; // the project's commits, in the panel a chat would use
   const files = !!project && sid === 'files'; // its folder tree
   const tools = !!project && sid === 'skills'; // what Claude can use in it
+  const status = !!project && sid === 'status'; // its milestones and features, when it uses YADS
   const shell = sid === 'terminal' && !!project?.terminal; // a terminal in the project's folder, as long as it runs
-  return { project, session, agent: session && aid, git, files, tools, shell, panel: git || files || tools || shell || !!session };
+  return { project, session, agent: session && aid, git, files, tools, status, shell, panel: git || files || tools || status || shell || !!session };
 }
 const go = (pid, sid, aid) => { location.hash = pid ? `/p/${[pid, sid, aid].filter(Boolean).join('/')}` : '/'; };
 
@@ -764,6 +767,7 @@ function toolbar(p) {
     h('button', { class: 'withicon', disabled: p.missing, title: 'The folders and files of this project', onclick: () => go(p.id, 'files') }, icon('folder'), 'Files'),
     h('button', { class: 'withicon', disabled: p.missing, title: 'Skills, MCP servers, plugins and agents Claude can use here', onclick: () => go(p.id, 'skills') }, icon('spark'), 'Skills'),
     h('button', { class: 'withicon', onclick: () => editNote(p) }, icon('pencil'), 'Add note'),
+    p.backlog && h('button', { class: 'withicon', disabled: p.missing, title: 'Milestones and features of YADS', onclick: () => go(p.id, 'status') }, icon('steps'), 'Status'),
     p.backlog && h('span', { class: 'yadscount', title: p.backlog.total ? `YADS backlog: ${p.backlog.taken} of ${plural(p.backlog.total, 'feature')} picked up by a run` : 'No features in the YADS backlog' }, 'Backlog: ', h('b', {}, p.backlog.total ? `${p.backlog.taken}/${p.backlog.total}` : 'empty')),
     p.missing && h('span', { style: 'color:var(--bad)' }, `Folder is missing: ${p.path}`),
     p.demo ? h('span', { class: 'dim right' }, 'An example: nothing here is real') : h('button', { class: 'withicon right', onclick: () => editProject(p) }, icon('cog'), 'Settings'),
@@ -1143,6 +1147,20 @@ function renderTools(p) {
   }
   toolPanel.show(p);
 }
+const statusPanel = createStatus({ h, api, plural });
+page.append(statusPanel.el);
+function renderStatus(p) {
+  viewed = null;
+  shown = null;
+  chat.show(null);
+  const sig = JSON.stringify(['status', p.id, p.name]);
+  if (termBar.dataset.sig !== sig) {
+    termBar.dataset.sig = sig;
+    barStart.replaceChildren(h('div', { class: 'titles' }, h('strong', { class: 'clip' }, `Status: ${p.name}`), h('div', { class: 'under' }, h('span', { class: 'clip dim' }, 'Milestones and features of YADS'))));
+    barEnd.replaceChildren(closePanel({ projectId: p.id }, 'Close'));
+  }
+  statusPanel.show(p);
+}
 /** The project's own terminal. It has no chat, so the terminal fills the panel. */
 function renderShell(p) {
   viewed = null;
@@ -1272,14 +1290,14 @@ function slidePanel(on) {
   page.classList.toggle('open', on);
   page.inert = !on;
   // It keeps its content until it is out of sight.
-  if (!on) emptied = setTimeout(() => { shown = null; viewed = null; delete termBar.dataset.sig; chat.show(null); gitPanel.show(null); filePanel.show(null); toolPanel.show(null); }, 300);
+  if (!on) emptied = setTimeout(() => { shown = null; viewed = null; delete termBar.dataset.sig; chat.show(null); gitPanel.show(null); filePanel.show(null); toolPanel.show(null); statusPanel.show(null); }, 300);
 }
 
 // ---------- render & refresh ----------
 let boardOf = null;
 function render() {
   if (!loaded) return;
-  const { project, session, agent, git, files, tools, shell, panel } = route();
+  const { project, session, agent, git, files, tools, status, shell, panel } = route();
   for (const t of [...terms.values()]) { // drop terminals whose session ended
     if (!data.sessions.some((s) => s.id === t.id) && !data.projects.some((p) => p.terminal && t.id === `t-${p.id}`)) { terms.delete(t.id); t.ws?.close(); t.term.dispose(); t.el.remove(); }
   }
@@ -1289,13 +1307,16 @@ function render() {
     page.classList.toggle('showgit', git);
     page.classList.toggle('showfiles', files);
     page.classList.toggle('showtools', tools);
+    page.classList.toggle('showstatus', status);
     gitPanel.el.hidden = !git;
     filePanel.el.hidden = !files;
     toolPanel.el.hidden = !tools;
-    page.setAttribute('aria-label', git ? 'Git' : files ? 'Files' : tools ? 'Skills' : shell ? 'Terminal' : 'Session');
+    statusPanel.el.hidden = !status;
+    page.setAttribute('aria-label', git ? 'Git' : files ? 'Files' : tools ? 'Skills' : status ? 'Status' : shell ? 'Terminal' : 'Session');
     if (!git) gitPanel.show(null);
     if (!files) filePanel.show(null);
     if (!tools) toolPanel.show(null);
+    if (!status) statusPanel.show(null);
   }
   $('#view').inert = panel && narrow.matches; // fully covered
   if (project) {
@@ -1306,6 +1327,7 @@ function render() {
     if (git) renderGit(project);
     if (files) renderFiles(project);
     if (tools) renderTools(project);
+    if (status) renderStatus(project);
     if (shell) renderShell(project);
     if (openedAt !== location.hash) { openedAt = location.hash; terminalOpen = !agent; }
     if (panel) page.classList.toggle('agentterm', !!agent && !(terminalOpen && hasTerminal(session)));

@@ -16,7 +16,7 @@ import { toolbox } from './toolbox.js';
 import { create, listFolder, readFile } from './files.js';
 import { iconFile } from './icons.js';
 import { agentChat, inspect, messages, runningSessions, transcript, transcriptDir } from './activity.js';
-import { backlogOf, implementing } from './yads.js';
+import { backlogOf, featureOf, implementing, overviewOf } from './yads.js';
 import * as repo from './git.js';
 import { STATE_FILE_VAR, moveData, moveSessions } from './rename.js';
 
@@ -183,8 +183,8 @@ async function liveSessions() {
   return sessions;
 }
 
-function backlog(project) {
-  try { return backlogOf(project.path); } catch (e) { console.error(`YADS backlog of ${project.name}: ${e.message}`); return null; }
+async function backlog(project) {
+  try { return await backlogOf(project.path); } catch (e) { console.error(`YADS backlog of ${project.name}: ${e.message}`); return null; }
 }
 
 // `from` is set only by openExternal: { copy, cwd }.
@@ -484,13 +484,13 @@ const unlessKnown = (got, q) => (got.rev === q.have ? { ...got, messages: null }
 
 const routes = [
   ['GET', '/api/state', async () => {
-    const [sessions, terminals, gits] = await Promise.all([
-      liveSessions(), openTerminals(), Promise.all(db.projects.map((p) => gitInfo(p.path))),
+    const [sessions, terminals, gits, backlogs] = await Promise.all([
+      liveSessions(), openTerminals(), Promise.all(db.projects.map((p) => gitInfo(p.path))), Promise.all(db.projects.map(backlog)),
     ]);
     return {
       sessions,
       usage: usage(),
-      projects: db.projects.map((p, i) => ({ ...p, git: gits[i], terminal: terminals.has(terminalId(p)), stones: stones(p.id, transcriptDir(p.path)), backlog: backlog(p), missing: !fs.existsSync(p.path) })),
+      projects: db.projects.map((p, i) => ({ ...p, git: gits[i], terminal: terminals.has(terminalId(p)), stones: stones(p.id, transcriptDir(p.path)), backlog: backlogs[i], missing: !fs.existsSync(p.path) })),
     };
   }],
   ['GET', '/api/system', async () => systemLoad()],
@@ -504,6 +504,8 @@ const routes = [
     const p = find(db.projects, pid, 'Project');
     return toolbox(p.path, transcriptDir(p.path), cleanEnv());
   }],
+  ['GET', '/api/projects/:pid/status', async ({ pid }) => (await overviewOf(find(db.projects, pid, 'Project').path)) ?? { roadmap: null, features: [] }],
+  ['GET', '/api/projects/:pid/status/:fid', async ({ pid, fid }) => featureOf(find(db.projects, pid, 'Project').path, fid)],
   ['GET', '/api/projects/:pid/files', async ({ pid }, q) => {
     const p = find(db.projects, pid, 'Project');
     try { return await listFolder(p.path, q.path); } catch (e) { throw e.status ? new HttpError(e.status, e.message) : e; }
@@ -624,6 +626,7 @@ const STATIC = {
   '/viewer.js': [path.join(ROOT, 'public/viewer.js'), 'text/javascript'],
   '/files.js': [path.join(ROOT, 'public/files.js'), 'text/javascript'],
   '/toolbox.js': [path.join(ROOT, 'public/toolbox.js'), 'text/javascript'],
+  '/status.js': [path.join(ROOT, 'public/status.js'), 'text/javascript'],
   '/sound.js': [path.join(ROOT, 'public/sound.js'), 'text/javascript'],
   '/tick.js': [path.join(ROOT, 'public/tick.js'), 'text/javascript'],
   '/banter.js': [path.join(ROOT, 'public/banter.js'), 'text/javascript'],

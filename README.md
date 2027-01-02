@@ -22,7 +22,10 @@ The demo is made up: it uses no tokens and touches no files.
   Sessions started in another terminal appear too, with a dashed border: read along, copy them, or move them here.
 - **YADS.** While a session builds features with `/yads:implements` of the YADS plugin, a card above it lists the batches of that
   run and the features in each, in three colours: waiting, ongoing and done. Click it for the name of each batch and feature, and click a feature for its description. It stays until the run is merged. It only reads the records YADS keeps in `.project/worktrees`.
-  Right of **Add note**, **Backlog: 4/7** says that runs have picked up 4 of the 7 features that are not merged yet, or that it is empty.
+  Right of **Status**, **Backlog: 4/7** says that runs have picked up 4 of the 7 features that are not merged yet, or that it is empty.
+- **Status.** In a project that uses YADS, the **Status** button, left of the backlog counter, opens its milestones and features.
+  **Milestones** draws the roadmap of `/yads:milestone` as a road with a stop for each one. The ring on a stop counts its items that are done, and the road is green as far as the work is. Click a stop for its items with their features, and what is left to reach it. An item is done once all its features are merged.
+  **Features** lists them all by state: in progress, blocked, to do, drafts and done. Click one to read its spec and its result. It only reads.
 - **Remote control.** A small phone on a session's card, and in its panel, shows that Claude Code's Remote Control is on for it.
 - **Portraits.** Click the picture of a session or an agent to give it another look. Your browser remembers it.
 - **Claude's terminal.** Click a session to open its real terminal in a panel over the board.
